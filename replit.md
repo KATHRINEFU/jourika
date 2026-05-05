@@ -15,7 +15,7 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild
-- **AI**: image generation auto-routes — when `OPENAI_API_KEY` is set the image client calls OpenAI directly with `gpt-image-2-2026-04-21`; otherwise it falls back to the Replit AI Integrations proxy with `gpt-image-1` (env: AI_INTEGRATIONS_OPENAI_BASE_URL, AI_INTEGRATIONS_OPENAI_API_KEY). The gpt-4o-mini place extractor always uses the proxy.
+- **AI**: image generation auto-routes — when `OPENAI_API_KEY` is set the image client calls OpenAI directly with `gpt-image-2` via the Images endpoint; otherwise it falls back to the Replit AI Integrations proxy with `gpt-image-1` (env: AI_INTEGRATIONS_OPENAI_BASE_URL, AI_INTEGRATIONS_OPENAI_API_KEY). The gpt-4o-mini place extractor always uses the proxy.
 
 ## Artifacts
 
