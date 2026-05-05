@@ -102,3 +102,8 @@ export interface ErrorResponse {
   error: string;
   message: string;
 }
+
+export type DeleteGeneration200 = {
+  /** ID of the deleted generation */
+  id: string;
+};

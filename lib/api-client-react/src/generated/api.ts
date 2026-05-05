@@ -17,6 +17,7 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  DeleteGeneration200,
   ErrorResponse,
   GenerateItineraryRequest,
   GenerateItineraryResponse,
@@ -342,3 +343,88 @@ export function useGetGenerationHistory<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Removes a generation record from history.
+ * @summary Delete a past generation
+ */
+export const getDeleteGenerationUrl = (id: string) => {
+  return `/api/itinerary/history/${id}`;
+};
+
+export const deleteGeneration = async (
+  id: string,
+  options?: RequestInit,
+): Promise<DeleteGeneration200> => {
+  return customFetch<DeleteGeneration200>(getDeleteGenerationUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteGenerationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGeneration>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteGeneration>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteGeneration"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteGeneration>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteGeneration(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteGenerationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteGeneration>>
+>;
+
+export type DeleteGenerationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a past generation
+ */
+export const useDeleteGeneration = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGeneration>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteGeneration>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteGenerationMutationOptions(options));
+};

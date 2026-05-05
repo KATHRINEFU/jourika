@@ -95,3 +95,15 @@ export const GetGenerationHistoryResponseItem = zod.object({
 export const GetGenerationHistoryResponse = zod.array(
   GetGenerationHistoryResponseItem,
 );
+
+/**
+ * Removes a generation record from history.
+ * @summary Delete a past generation
+ */
+export const DeleteGenerationParams = zod.object({
+  id: zod.coerce.string().describe("Generation record ID (UUID)"),
+});
+
+export const DeleteGenerationResponse = zod.object({
+  id: zod.string().describe("ID of the deleted generation"),
+});

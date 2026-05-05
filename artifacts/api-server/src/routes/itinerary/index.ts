@@ -4,7 +4,7 @@ import { generationsTable } from "@workspace/db";
 import { GenerateItineraryImageBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { extractPlaces } from "../../lib/geo/extract-places";
 import { geocodeBatch } from "../../lib/geo/geocode";
 import { buildGeoContext } from "../../lib/geo/build-context";
@@ -193,6 +193,30 @@ itineraryRouter.get("/itinerary/history", async (req, res) => {
   } catch (err) {
     req.log.error(err, "Failed to get generation history");
     res.status(500).json({ error: "internal_error", message: "Failed to get history" });
+  }
+});
+
+// DELETE /api/itinerary/history/:id
+itineraryRouter.delete("/itinerary/history/:id", async (req, res) => {
+  const id = req.params.id;
+  if (!id || typeof id !== "string") {
+    res.status(400).json({ error: "validation_error", message: "id required" });
+    return;
+  }
+  try {
+    const result = await db
+      .delete(generationsTable)
+      .where(eq(generationsTable.id, id))
+      .returning({ id: generationsTable.id });
+    if (result.length === 0) {
+      res.status(404).json({ error: "not_found", message: "Generation not found" });
+      return;
+    }
+    req.log.info({ id }, "generation deleted");
+    res.json({ id: result[0].id });
+  } catch (err) {
+    req.log.error({ err, id }, "Failed to delete generation");
+    res.status(500).json({ error: "internal_error", message: "Failed to delete generation" });
   }
 });
 

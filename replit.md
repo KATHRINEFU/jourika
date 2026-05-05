@@ -37,6 +37,7 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 - `GET /api/itinerary/styles` — returns 5 illustration styles (anime, vintage, watercolor, isometric, Chinese ink)
 - `POST /api/itinerary/generate` — generates illustrated map via gpt-image-1; body: `{ itinerary, styleId, language, imageSize }`
 - `GET /api/itinerary/history` — returns last 20 generations from DB
+- `DELETE /api/itinerary/history/:id` — removes a generation row by id; returns `{id}` on success, 404 if not found
 
 ## Database
 

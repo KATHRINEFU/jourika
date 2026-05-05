@@ -8,6 +8,7 @@ import {
   useGenerateItineraryImage,
   useGetGenerationHistory,
   getGetGenerationHistoryQueryKey,
+  useDeleteGeneration,
 } from "@workspace/api-client-react";
 import type {
   GenerateItineraryRequestImageSize,
@@ -24,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image } from "lucide-react";
+import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, Trash2, X, Maximize2 } from "lucide-react";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -319,6 +320,98 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
 };
 
+type ActionLabels = {
+  deleteJourney: string;
+  deleteConfirm: string;
+  deleteSuccessTitle: string;
+  deleteSuccessDesc: string;
+  closeLightbox: string;
+  enlargeImage: string;
+};
+
+const ACTION_LABELS: Record<LanguageCode, ActionLabels> = {
+  en: {
+    deleteJourney: "Delete journey",
+    deleteConfirm: "Delete this past journey? This cannot be undone.",
+    deleteSuccessTitle: "Journey deleted",
+    deleteSuccessDesc: "The map was removed from your history.",
+    closeLightbox: "Close",
+    enlargeImage: "Click to enlarge",
+  },
+  zh: {
+    deleteJourney: "删除地图",
+    deleteConfirm: "删除这段过往旅程？此操作无法撤销。",
+    deleteSuccessTitle: "已删除",
+    deleteSuccessDesc: "该地图已从历史记录中移除。",
+    closeLightbox: "关闭",
+    enlargeImage: "点击放大",
+  },
+  es: {
+    deleteJourney: "Eliminar viaje",
+    deleteConfirm: "¿Eliminar este viaje pasado? Esta acción no se puede deshacer.",
+    deleteSuccessTitle: "Viaje eliminado",
+    deleteSuccessDesc: "El mapa fue eliminado del historial.",
+    closeLightbox: "Cerrar",
+    enlargeImage: "Haz clic para ampliar",
+  },
+  fr: {
+    deleteJourney: "Supprimer le voyage",
+    deleteConfirm: "Supprimer ce voyage passé ? Cette action est irréversible.",
+    deleteSuccessTitle: "Voyage supprimé",
+    deleteSuccessDesc: "La carte a été retirée de votre historique.",
+    closeLightbox: "Fermer",
+    enlargeImage: "Cliquez pour agrandir",
+  },
+  de: {
+    deleteJourney: "Reise löschen",
+    deleteConfirm: "Diese vergangene Reise löschen? Dies kann nicht rückgängig gemacht werden.",
+    deleteSuccessTitle: "Reise gelöscht",
+    deleteSuccessDesc: "Die Karte wurde aus dem Verlauf entfernt.",
+    closeLightbox: "Schließen",
+    enlargeImage: "Zum Vergrößern klicken",
+  },
+  ja: {
+    deleteJourney: "旅を削除",
+    deleteConfirm: "この過去の旅を削除しますか？元に戻せません。",
+    deleteSuccessTitle: "削除しました",
+    deleteSuccessDesc: "地図を履歴から削除しました。",
+    closeLightbox: "閉じる",
+    enlargeImage: "クリックで拡大",
+  },
+  ko: {
+    deleteJourney: "여행 삭제",
+    deleteConfirm: "이 지난 여행을 삭제할까요? 되돌릴 수 없습니다.",
+    deleteSuccessTitle: "삭제됨",
+    deleteSuccessDesc: "지도가 기록에서 제거되었습니다.",
+    closeLightbox: "닫기",
+    enlargeImage: "클릭하여 확대",
+  },
+  pt: {
+    deleteJourney: "Excluir viagem",
+    deleteConfirm: "Excluir esta viagem passada? Isso não pode ser desfeito.",
+    deleteSuccessTitle: "Viagem excluída",
+    deleteSuccessDesc: "O mapa foi removido do histórico.",
+    closeLightbox: "Fechar",
+    enlargeImage: "Clique para ampliar",
+  },
+  it: {
+    deleteJourney: "Elimina viaggio",
+    deleteConfirm: "Eliminare questo viaggio passato? L'azione non è reversibile.",
+    deleteSuccessTitle: "Viaggio eliminato",
+    deleteSuccessDesc: "La mappa è stata rimossa dalla cronologia.",
+    closeLightbox: "Chiudi",
+    enlargeImage: "Clicca per ingrandire",
+  },
+  ar: {
+    deleteJourney: "حذف الرحلة",
+    deleteConfirm: "حذف هذه الرحلة السابقة؟ لا يمكن التراجع عن هذا الإجراء.",
+    deleteSuccessTitle: "تم الحذف",
+    deleteSuccessDesc: "تمت إزالة الخريطة من السجل.",
+    closeLightbox: "إغلاق",
+    enlargeImage: "اضغط للتكبير",
+  },
+};
+
 const DATE_LOCALES: Record<LanguageCode, Locale> = {
   en: enUS,
   zh: zhCN,
@@ -344,12 +437,61 @@ export default function Home() {
   const { toast } = useToast();
   const { language, setLanguage } = useLanguage();
   const t = TRANSLATIONS[language];
+  const a = ACTION_LABELS[language];
 
   const [itinerary, setItinerary] = useState("");
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1024");
 
   const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string } | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<{ base64: string; alt: string } | null>(null);
+
+  // Close the lightbox on Escape key.
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxImage(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxImage]);
+
+  const deleteMutation = useDeleteGeneration({
+    mutation: {
+      onSuccess: (data) => {
+        // Use functional state updates so we compare against the latest
+        // currentResult (avoids a stale-closure mismatch if the user changed
+        // selection while the request was in flight). Only close the lightbox
+        // when the result it was showing is the one we just removed.
+        let clearedCurrent = false;
+        setCurrentResult(prev => {
+          if (prev && prev.id === data.id) {
+            clearedCurrent = true;
+            return null;
+          }
+          return prev;
+        });
+        if (clearedCurrent) setLightboxImage(null);
+        queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
+        toast({
+          title: a.deleteSuccessTitle,
+          description: a.deleteSuccessDesc,
+        });
+      },
+      onError: (error) => {
+        toast({
+          variant: "destructive",
+          title: t.errorTitle,
+          description: error.message || t.errorDesc,
+        });
+      },
+    },
+  });
+
+  const handleDeleteJourney = (id: string) => {
+    if (!window.confirm(a.deleteConfirm)) return;
+    deleteMutation.mutate({ id });
+  };
 
   const { data: styles, isLoading: isLoadingStyles } = useGetStyles({
     query: { queryKey: getGetStylesQueryKey() }
@@ -604,14 +746,28 @@ export default function Home() {
             <div className="sticky top-24">
               {currentResult ? (
                 <div className="space-y-4 animate-in fade-in zoom-in duration-500">
-                  <div className="rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-white p-2">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxImage({
+                      base64: currentResult.imageBase64,
+                      alt: currentResult.title
+                        ? `${currentResult.styleName} · ${currentResult.title}`
+                        : currentResult.styleName,
+                    })}
+                    aria-label={a.enlargeImage}
+                    className="group relative block w-full rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-white p-2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    data-testid="button-enlarge-result"
+                  >
                     <img
                       src={`data:image/png;base64,${currentResult.imageBase64}`}
                       alt="Generated Travel Map"
                       data-testid="img-result"
                       className="w-full h-auto object-cover rounded-xl"
                     />
-                  </div>
+                    <div className="absolute top-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none">
+                      <Maximize2 className="w-4 h-4" />
+                    </div>
+                  </button>
                   <div className="flex items-center justify-between px-2">
                     <div className="space-y-1">
                       <div className="font-serif font-medium text-lg">{
@@ -664,35 +820,60 @@ export default function Home() {
                   ? getStyleTranslation(matchedStyle, language).name
                   : record.styleName;
                 const heading = record.title ? `${localizedName} · ${record.title}` : localizedName;
+                const isDeleting = deleteMutation.isPending && deleteMutation.variables?.id === record.id;
                 return (
-                  <button
+                  <div
                     key={record.id}
-                    onClick={() => {
-                      setCurrentResult({
-                        id: record.id,
-                        imageBase64: record.imageBase64,
-                        styleId: record.styleId,
-                        styleName: localizedName,
-                        title: record.title ?? null,
-                        createdAt: record.createdAt
-                      });
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="group text-left space-y-3 cursor-pointer"
+                    className={`group relative space-y-3 transition-opacity ${isDeleting ? "opacity-50 pointer-events-none" : ""}`}
+                    data-testid={`history-card-${record.id}`}
                   >
-                    <div className="aspect-square rounded-xl overflow-hidden border border-border/50 bg-white p-1 shadow-sm transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-md">
-                      <img
-                        src={`data:image/png;base64,${record.imageBase64}`}
-                        alt={heading}
-                        className="w-full h-full object-cover rounded-lg"
-                      />
-                    </div>
-                    <div>
-                      <div className="font-serif font-medium line-clamp-1">{heading}</div>
-                      <div className="text-xs text-muted-foreground truncate">{record.itinerary}</div>
-                      <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
-                    </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentResult({
+                          id: record.id,
+                          imageBase64: record.imageBase64,
+                          styleId: record.styleId,
+                          styleName: localizedName,
+                          title: record.title ?? null,
+                          createdAt: record.createdAt
+                        });
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="block w-full text-left cursor-pointer"
+                    >
+                      <div className="aspect-square rounded-xl overflow-hidden border border-border/50 bg-white p-1 shadow-sm transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-md">
+                        <img
+                          src={`data:image/png;base64,${record.imageBase64}`}
+                          alt={heading}
+                          className="w-full h-full object-cover rounded-lg"
+                        />
+                      </div>
+                      <div className="mt-3">
+                        <div className="font-serif font-medium line-clamp-1">{heading}</div>
+                        <div className="text-xs text-muted-foreground truncate">{record.itinerary}</div>
+                        <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteJourney(record.id);
+                      }}
+                      disabled={isDeleting}
+                      aria-label={a.deleteJourney}
+                      title={a.deleteJourney}
+                      data-testid={`button-delete-${record.id}`}
+                      className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/95 text-red-600 shadow-md opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 hover:bg-red-50 transition-opacity disabled:opacity-50"
+                    >
+                      {isDeleting ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -703,6 +884,34 @@ export default function Home() {
           )}
         </section>
       </main>
+
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-150"
+          onClick={() => setLightboxImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.alt}
+          data-testid="lightbox-overlay"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            aria-label={a.closeLightbox}
+            className="absolute top-4 right-4 z-10 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            data-testid="button-close-lightbox"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={`data:image/png;base64,${lightboxImage.base64}`}
+            alt={lightboxImage.alt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-full object-contain rounded-lg shadow-2xl cursor-default"
+            data-testid="img-lightbox"
+          />
+        </div>
+      )}
     </div>
   );
 }
