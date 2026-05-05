@@ -136,6 +136,14 @@ export default function HomeScreen() {
         },
       });
 
+      // Server may return an error envelope inside a 200 response when the
+      // long-running generation fails after headers have been flushed for
+      // proxy keepalive. Treat that as a thrown error.
+      const maybeError = result as unknown as { error?: string; message?: string };
+      if (maybeError && typeof maybeError.error === "string") {
+        throw new Error(maybeError.message ?? "generation_failed");
+      }
+
       const style = styles.find((s) => s.id === selectedStyleId);
       setResultImage({
         base64: result.imageBase64,

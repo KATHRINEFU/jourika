@@ -53,6 +53,19 @@ export default function Home() {
   const generateMutation = useGenerateItineraryImage({
     mutation: {
       onSuccess: (data) => {
+        // Server may return an error envelope inside a 200 response when the
+        // long-running generation fails after headers have been flushed for
+        // proxy keepalive. Detect that case and route to the error toast.
+        const maybeError = data as unknown as { error?: string; message?: string };
+        if (maybeError && typeof maybeError.error === "string") {
+          toast({
+            variant: "destructive",
+            title: language === 'zh' ? "生成失败" : "Generation failed",
+            description: maybeError.message || (language === 'zh' ? "发生了未知错误。" : "An unknown error occurred."),
+          });
+          return;
+        }
+
         // Refresh history
         queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
         

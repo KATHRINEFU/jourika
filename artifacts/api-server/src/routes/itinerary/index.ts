@@ -46,6 +46,21 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
     return;
   }
 
+  // gpt-image-2 generations regularly take 100-250s, which exceeds the
+  // ~90s idle-timeout on the public-facing reverse proxy. Flush 200 OK
+  // headers immediately and trickle a whitespace byte every 20s to keep the
+  // connection alive. Leading whitespace is valid JSON, so the final body
+  // still parses cleanly on the client. Errors after headers are flushed
+  // are returned as a 200 body containing an `{ error, message }` envelope
+  // (the client checks for this).
+  res.status(200);
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.flushHeaders();
+  const keepalive = setInterval(() => {
+    if (!res.writableEnded) res.write(" ");
+  }, 20_000);
+
   try {
     const langInstruction =
       language === "zh"
@@ -115,16 +130,30 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
       })
       .returning();
 
-    res.json({
-      id: record.id,
-      imageBase64,
-      prompt,
-      styleId,
-      createdAt: record.createdAt.toISOString(),
-    });
+    clearInterval(keepalive);
+    res.end(
+      JSON.stringify({
+        id: record.id,
+        imageBase64,
+        prompt,
+        styleId,
+        createdAt: record.createdAt.toISOString(),
+      })
+    );
   } catch (err) {
+    clearInterval(keepalive);
     req.log.error(err, "Failed to generate itinerary image");
-    res.status(500).json({ error: "generation_failed", message: "Image generation failed. Please try again." });
+    // Headers were already flushed as 200, so we cannot change the status
+    // code. Embed an error envelope in the JSON body; the client checks for
+    // `data.error` and surfaces it via the existing error toast.
+    if (!res.writableEnded) {
+      res.end(
+        JSON.stringify({
+          error: "generation_failed",
+          message: "Image generation failed. Please try again.",
+        })
+      );
+    }
   }
 });
 
