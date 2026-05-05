@@ -6,7 +6,7 @@ export const STYLES = [
     description: "A stunning blend of anime illustration and photorealistic scenes — iconic Japanese animation style meets real-world landscapes.",
     descriptionCn: "动漫风格与写实风景的完美融合，标志性的日本动画风格与真实世界景色交汇。",
     promptSuffix:
-      "Style: blend anime illustration with photorealistic scenery — cel-shaded characters and landmarks with vibrant anime colors, yet detailed realistic backgrounds. Include a hand-drawn route line in warm orange, cute chibi-style icons at each stop, speech bubbles with tips in the local language, a decorative compass rose, and soft watercolor wash on the map background. The overall feel should be like a Studio Ghibli travel poster.",
+      "Style: blend anime illustration with photorealistic scenery — cel-shaded characters and landmarks with vibrant anime colors, yet detailed realistic backgrounds. Use a DISTINCT color for each day's route and stops (e.g. Day 1 warm orange, Day 2 teal, Day 3 magenta, Day 4 lime, Day 5 violet, etc.) and include a small color-coded day legend in a corner. Each stop must be placed according to its real relative geographic position — preserve the true bearings and rough proportional distances between stops as described in the geographic context, so the layout reads like an accurate (if stylized) map rather than a random arrangement. Include hand-drawn route lines in each day's color connecting that day's stops in order, cute chibi-style icons at each stop, speech bubbles with tips in the local language, a decorative compass rose, and a soft watercolor wash on the map background. The overall feel should be like a Studio Ghibli travel poster.",
     previewEmoji: "🎨",
   },
   {
