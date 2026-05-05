@@ -142,8 +142,12 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
   lines.push(``);
   lines.push(`Stops with relative positions (from the trip's geographic center):`);
 
-  for (let i = 0; i < stops.length; i++) {
-    const s = stops[i];
+  // Cap detailed listing to keep the geo section within ~250 tokens even for
+  // long itineraries. The bbox + extremes above already convey overall shape.
+  const MAX_DETAILED_STOPS = 12;
+  const detailed = stops.slice(0, MAX_DETAILED_STOPS);
+  for (let i = 0; i < detailed.length; i++) {
+    const s = detailed[i];
     const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
     const compass =
       dist < 0.1
@@ -151,6 +155,13 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
         : bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
     const desc = s.description ? ` (${s.description})` : "";
     lines.push(`${i + 1}. ${s.displayName}${desc} — ${compass === "center" ? "at center" : compass} of the map area, ${distanceLabel(dist)}`);
+  }
+  if (stops.length > MAX_DETAILED_STOPS) {
+    const remainingNames = stops
+      .slice(MAX_DETAILED_STOPS)
+      .map((s) => shortName(s))
+      .join(", ");
+    lines.push(`...plus ${stops.length - MAX_DETAILED_STOPS} more stops along the route: ${remainingNames}.`);
   }
 
   // Canvas placement guidance
