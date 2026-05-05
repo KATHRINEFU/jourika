@@ -865,7 +865,7 @@ export default function Home() {
                       aria-label={a.deleteJourney}
                       title={a.deleteJourney}
                       data-testid={`button-delete-${record.id}`}
-                      className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/95 text-red-600 shadow-md opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 hover:bg-red-50 transition-opacity disabled:opacity-50"
+                      className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-9 h-9 rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white/90 opacity-90 group-hover:opacity-100 hover:bg-red-700 hover:scale-110 focus:opacity-100 focus:outline-none focus-visible:ring-red-300 transition-all disabled:opacity-50 disabled:hover:scale-100"
                     >
                       {isDeleting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
