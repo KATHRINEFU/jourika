@@ -51,7 +51,8 @@ The `/api/itinerary/generate` endpoint enriches every prompt with real geography
 1. **Extract** — gpt-4o-mini reads the user's itinerary and returns structured stops (name, kind, day) as JSON.
 2. **Geocode** — Each unique place is looked up in the `places` cache; misses fan out to Google Maps Geocoding API in parallel and are upserted.
 3. **Build context** — A `GEOGRAPHIC LAYOUT` paragraph is appended to the image prompt: region label, total span, N/S/E/W envelope (described by extreme stops), per-stop compass + distance from centroid, canvas-corner placement hints, and overall route direction.
-4. **Fail-soft** — Any pipeline error is logged and skipped; image generation still runs without geo context.
+4. **Outlier-aware framing** — `detectOutliers()` finds stops whose nearest-neighbor distance is >500km AND >10× the median nearest-neighbor distance (with a 100m duplicate-location guard so round-trip airport entries don't mask each other). It only commits to outlier framing when inliers are ≥75% of stops AND outliers collapse to ≤2 unique locations. Outliers (e.g., transcontinental flight endpoints like PEK on a SF Bay trip) are described as labeled inset arrows on the map edge instead of dragging the bbox/centroid into the ocean.
+5. **Fail-soft** — Any pipeline error is logged and skipped; image generation still runs without geo context.
 
 Code lives in `artifacts/api-server/src/lib/geo/` (`extract-places.ts`, `geocode.ts`, `build-context.ts`, `types.ts`). Required secret: `GOOGLE_MAPS_API_KEY`.
 

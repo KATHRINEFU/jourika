@@ -77,6 +77,82 @@ function regionLabel(stops: GeocodedStop[]): string {
   return "various locations";
 }
 
+/**
+ * Identify outlier stops that should be excluded from the map's primary frame
+ * (e.g., a transcontinental flight bookending a city trip). For each stop we
+ * compute the distance to its nearest neighbor; stops whose nearest-neighbor
+ * distance is much larger than the median spacing are flagged as outliers.
+ */
+function detectOutliers(stops: GeocodedStop[]): {
+  inliers: GeocodedStop[];
+  outliers: GeocodedStop[];
+} {
+  if (stops.length < 4) return { inliers: stops, outliers: [] };
+
+  // For each stop, find the distance to its nearest *distinct* neighbor.
+  // Stops within 100m of each other (e.g., a round-trip airport that appears
+  // on both Day 1 and the last day) are treated as the same location so a
+  // duplicated outlier doesn't shield itself from detection.
+  const nearestDist: number[] = stops.map((s, i) => {
+    let best = Infinity;
+    for (let j = 0; j < stops.length; j++) {
+      if (i === j) continue;
+      const d = haversineKm(
+        { lat: s.latitude, lng: s.longitude },
+        { lat: stops[j].latitude, lng: stops[j].longitude }
+      );
+      if (d < 0.1) continue; // same location — ignore
+      if (d < best) best = d;
+    }
+    return best === Infinity ? 0 : best;
+  });
+
+  const sorted = [...nearestDist].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)] || 0;
+  // A candidate is "remote" when its nearest neighbor is BOTH far in absolute
+  // terms (>500km, i.e. clearly beyond a long road-trip leg) AND much farther
+  // than typical spacing (>10× median). 500km is intentionally conservative:
+  // a Tokyo→Kyoto→Hiroshima style side trip stays on-map; only true long-haul
+  // jumps (intercontinental flights, etc.) qualify.
+  const inliers: GeocodedStop[] = [];
+  const outliers: GeocodedStop[] = [];
+  for (let i = 0; i < stops.length; i++) {
+    const isOutlier =
+      nearestDist[i] > 500 && nearestDist[i] > 10 * Math.max(median, 1);
+    if (isOutlier) outliers.push(stops[i]);
+    else inliers.push(stops[i]);
+  }
+
+  // Only commit to the outlier framing when there's a clearly dominant
+  // cluster: inliers must be ≥75% of stops AND the outliers must collapse to
+  // ≤2 unique locations (e.g., a single round-trip airport pair). Otherwise
+  // we keep all stops to avoid silently suppressing legitimately-spread trips.
+  const inlierFraction = inliers.length / stops.length;
+  const uniqueOutlierLocs = new Set(
+    outliers.map((o) => `${o.latitude.toFixed(2)},${o.longitude.toFixed(2)}`)
+  ).size;
+  if (
+    inliers.length < 2 ||
+    inlierFraction < 0.75 ||
+    uniqueOutlierLocs > 2
+  ) {
+    return { inliers: stops, outliers: [] };
+  }
+  return { inliers, outliers };
+}
+
+/** Return outliers deduped by display name (a round-trip flight produces dup entries). */
+function dedupeByName<T extends { displayName: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const it of items) {
+    if (seen.has(it.displayName)) continue;
+    seen.add(it.displayName);
+    out.push(it);
+  }
+  return out;
+}
+
 export function buildGeoContext(stops: GeocodedStop[]): string {
   if (stops.length === 0) return "";
 
@@ -91,8 +167,12 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
     ].join("\n");
   }
 
-  const lats = stops.map((s) => s.latitude);
-  const lngs = stops.map((s) => s.longitude);
+  // Outlier-aware framing: keep the map focused on the dense cluster and
+  // describe long-haul connections (e.g., transcontinental flights) separately.
+  const { inliers: framingStops, outliers } = detectOutliers(stops);
+
+  const lats = framingStops.map((s) => s.latitude);
+  const lngs = framingStops.map((s) => s.longitude);
   const minLat = Math.min(...lats);
   const maxLat = Math.max(...lats);
   const minLng = Math.min(...lngs);
@@ -105,14 +185,12 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
   // Diagonal of bounding box as the trip span
   const span = haversineKm({ lat: minLat, lng: minLng }, { lat: maxLat, lng: maxLng });
 
-  // Identify the N/S/E/W extreme stops directly from the coordinate extremes.
-  // This works correctly even for clustered geometries where no single stop
-  // sits near a true corner of the bounding box.
-  let southStop = stops[0];
-  let northStop = stops[0];
-  let westStop = stops[0];
-  let eastStop = stops[0];
-  for (const s of stops) {
+  // N/S/E/W extreme stops within the framing cluster (excludes outliers).
+  let southStop = framingStops[0];
+  let northStop = framingStops[0];
+  let westStop = framingStops[0];
+  let eastStop = framingStops[0];
+  for (const s of framingStops) {
     if (s.latitude < southStop.latitude) southStop = s;
     if (s.latitude > northStop.latitude) northStop = s;
     if (s.longitude < westStop.longitude) westStop = s;
@@ -120,12 +198,20 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
   }
   const shortName = (s: GeocodedStop) => s.displayName.split(",")[0];
 
+  const uniqueOutliers = dedupeByName(outliers);
   const lines: string[] = [];
   lines.push(`GEOGRAPHIC LAYOUT (use these to position stops accurately on the map):`);
-  lines.push(`- Region: ${regionLabel(stops)}`);
-  lines.push(`- Total span: ${spanLabel(span)}`);
 
-  // Describe the geographic envelope when the trip covers more than a single point.
+  if (uniqueOutliers.length > 0) {
+    lines.push(
+      `- Map focus: frame the map on the ${regionLabel(framingStops)} cluster (${spanLabel(span)}). Do NOT zoom out to fit long-haul flight endpoints — show those as inset arrows on the map edge.`
+    );
+  } else {
+    lines.push(`- Region: ${regionLabel(framingStops)}`);
+    lines.push(`- Total span: ${spanLabel(span)}`);
+  }
+
+  // Describe the geographic envelope when the framed area covers more than a single point.
   if (span > 1) {
     const extremes: string[] = [];
     if (southStop !== northStop) {
@@ -139,13 +225,29 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
     }
   }
 
+  // Long-haul connections (transcontinental flights, etc.) — described
+  // separately so they don't dominate the bbox / compass framing.
+  if (uniqueOutliers.length > 0) {
+    const conns = uniqueOutliers.map((o) => {
+      const dist = haversineKm(
+        { lat: centroid.lat, lng: centroid.lng },
+        { lat: o.latitude, lng: o.longitude }
+      );
+      const compass = bearingToCompass(centroid.lat, centroid.lng, o.latitude, o.longitude);
+      const where = [o.region, o.countryCode].filter(Boolean).join(", ");
+      return `${shortName(o)}${where ? ` (${where})` : ""} — ${compass}, ${distanceLabel(dist)}`;
+    });
+    lines.push(
+      `- Long-haul connections (show as labeled arrows leaving the map, not as on-map stops): ${conns.join("; ")}`
+    );
+  }
+
   lines.push(``);
   lines.push(`Stops with relative positions (from the trip's geographic center):`);
 
-  // Cap detailed listing to keep the geo section within ~250 tokens even for
-  // long itineraries. The bbox + extremes above already convey overall shape.
+  // Cap detailed listing to keep the geo section within ~250 tokens.
   const MAX_DETAILED_STOPS = 12;
-  const detailed = stops.slice(0, MAX_DETAILED_STOPS);
+  const detailed = framingStops.slice(0, MAX_DETAILED_STOPS);
   for (let i = 0; i < detailed.length; i++) {
     const s = detailed[i];
     const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
@@ -156,19 +258,18 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
     const desc = s.description ? ` (${s.description})` : "";
     lines.push(`${i + 1}. ${s.displayName}${desc} — ${compass === "center" ? "at center" : compass} of the map area, ${distanceLabel(dist)}`);
   }
-  if (stops.length > MAX_DETAILED_STOPS) {
-    const remainingNames = stops
+  if (framingStops.length > MAX_DETAILED_STOPS) {
+    const remainingNames = framingStops
       .slice(MAX_DETAILED_STOPS)
       .map((s) => shortName(s))
       .join(", ");
-    lines.push(`...plus ${stops.length - MAX_DETAILED_STOPS} more stops along the route: ${remainingNames}.`);
+    lines.push(`...plus ${framingStops.length - MAX_DETAILED_STOPS} more stops along the route: ${remainingNames}.`);
   }
 
-  // Canvas placement guidance
+  // Canvas placement guidance — pulled from inliers only.
   lines.push(``);
   const placementHints: string[] = [];
-  for (const s of stops.slice(0, 4)) {
-    // limit to first few to save tokens
+  for (const s of framingStops.slice(0, 4)) {
     const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
     if (dist < 0.1) continue;
     const compass = bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
@@ -178,17 +279,17 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
     lines.push(`Canvas placement: ${placementHints.join("; ")}.`);
   }
 
-  // Route direction (first → last)
-  if (stops.length >= 2) {
-    const first = stops[0];
-    const last = stops[stops.length - 1];
+  // Route direction (first → last) within the inlier cluster.
+  if (framingStops.length >= 2) {
+    const first = framingStops[0];
+    const last = framingStops[framingStops.length - 1];
     const routeDist = haversineKm(
       { lat: first.latitude, lng: first.longitude },
       { lat: last.latitude, lng: last.longitude }
     );
     if (routeDist > 0.5) {
       const routeCompass = bearingToCompass(first.latitude, first.longitude, last.latitude, last.longitude);
-      lines.push(`Route direction: trip flows from ${first.displayName.split(",")[0]} toward the ${routeCompass} ending at ${last.displayName.split(",")[0]}.`);
+      lines.push(`Route direction: trip flows from ${shortName(first)} toward the ${routeCompass} ending at ${shortName(last)}.`);
     }
   }
 
