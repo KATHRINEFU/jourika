@@ -68,12 +68,15 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         geoContext = buildGeoContext(result.stops);
         const tBuildContext = Date.now() - t2;
 
+        const lookups = result.cacheHits + result.cacheMisses;
+        const cacheHitRate = lookups > 0 ? result.cacheHits / lookups : 0;
         req.log.info(
           {
             extractedCount: extracted.length,
             geocodedCount: result.stops.length,
             cacheHits: result.cacheHits,
             cacheMisses: result.cacheMisses,
+            cacheHitRate: Number(cacheHitRate.toFixed(3)),
             apiSuccesses: result.apiSuccesses,
             apiFailures: result.apiFailures,
             extractMs: tExtract,
