@@ -125,10 +125,12 @@ export default function HomeScreen() {
 
     try {
       const result = await generateMutation.mutateAsync({
-        itinerary: itinerary.trim(),
-        styleId: selectedStyleId,
-        language,
-        imageSize: selectedSize as "1024x1024" | "1536x1024" | "1024x1536",
+        data: {
+          itinerary: itinerary.trim(),
+          styleId: selectedStyleId,
+          language,
+          imageSize: selectedSize as "1024x1024" | "1536x1024" | "1024x1536",
+        },
       });
 
       const style = styles.find((s) => s.id === selectedStyleId);
