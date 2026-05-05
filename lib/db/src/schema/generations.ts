@@ -10,6 +10,7 @@ export const generationsTable = pgTable("generations", {
   prompt: text("prompt").notNull(),
   imageBase64: text("image_base64").notNull(),
   language: text("language").notNull().default("en"),
+  geoContext: text("geo_context"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

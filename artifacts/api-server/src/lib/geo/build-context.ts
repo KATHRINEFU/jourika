@@ -1,0 +1,178 @@
+import type { GeocodedStop } from "./types";
+
+const EARTH_R_KM = 6371;
+
+function toRad(d: number): number {
+  return (d * Math.PI) / 180;
+}
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sa =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_R_KM * Math.asin(Math.sqrt(sa));
+}
+
+function bearingToCompass(fromLat: number, fromLng: number, toLat: number, toLng: number): string {
+  const dLng = toRad(toLng - fromLng);
+  const lat1 = toRad(fromLat);
+  const lat2 = toRad(toLat);
+  const y = Math.sin(dLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  let bearing = (Math.atan2(y, x) * 180) / Math.PI;
+  bearing = (bearing + 360) % 360;
+  // 8-point compass
+  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return dirs[Math.round(bearing / 45) % 8];
+}
+
+function compassToCanvasCorner(compass: string): string {
+  switch (compass) {
+    case "N": return "top-center";
+    case "NE": return "upper-right";
+    case "E": return "right-center";
+    case "SE": return "lower-right";
+    case "S": return "bottom-center";
+    case "SW": return "lower-left";
+    case "W": return "left-center";
+    case "NW": return "upper-left";
+    default: return "center";
+  }
+}
+
+function spanLabel(km: number): string {
+  if (km < 5) return "very compact (~city block scale)";
+  if (km < 30) return `compact city scale (~${Math.round(km)}km)`;
+  if (km < 150) return `regional (~${Math.round(km)}km)`;
+  if (km < 800) return `multi-region (~${Math.round(km)}km)`;
+  if (km < 3000) return `national (~${Math.round(km)}km)`;
+  if (km < 8000) return `continental (~${Math.round(km)}km)`;
+  return `intercontinental (~${Math.round(km)}km)`;
+}
+
+function distanceLabel(km: number): string {
+  if (km < 0.5) return "right at center";
+  if (km < 5) return "nearby (a short walk)";
+  if (km < 30) return `~${Math.round(km)}km out`;
+  if (km < 150) return `~${Math.round(km / 10) * 10}km out`;
+  return `~${Math.round(km / 100) * 100}km out`;
+}
+
+function regionLabel(stops: GeocodedStop[]): string {
+  const countries = new Set(stops.map((s) => s.countryCode).filter(Boolean));
+  const regions = new Set(stops.map((s) => s.region).filter(Boolean));
+  if (countries.size > 1) return `multi-country trip (${Array.from(countries).join(", ")})`;
+  if (regions.size === 1) {
+    const region = Array.from(regions)[0];
+    const country = Array.from(countries)[0];
+    return country ? `${region}, ${country}` : (region as string);
+  }
+  if (regions.size > 1) {
+    const country = Array.from(countries)[0] ?? "";
+    return `multiple regions${country ? ` in ${country}` : ""} (${Array.from(regions).join(", ")})`;
+  }
+  if (countries.size === 1) return Array.from(countries)[0] as string;
+  return "various locations";
+}
+
+export function buildGeoContext(stops: GeocodedStop[]): string {
+  if (stops.length === 0) return "";
+
+  // Single stop — minimal context
+  if (stops.length === 1) {
+    const s = stops[0];
+    const where = [s.region, s.countryCode].filter(Boolean).join(", ");
+    return [
+      `GEOGRAPHIC LAYOUT (use this to anchor the map):`,
+      `- Single destination: ${s.displayName}${where ? ` — in ${where}` : ""}.`,
+      `- The map should center on this location, with ${s.description ?? "the landmark"} prominently featured.`,
+    ].join("\n");
+  }
+
+  const lats = stops.map((s) => s.latitude);
+  const lngs = stops.map((s) => s.longitude);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+  const centroid = {
+    lat: (minLat + maxLat) / 2,
+    lng: (minLng + maxLng) / 2,
+  };
+
+  // Diagonal of bounding box as the trip span
+  const span = haversineKm({ lat: minLat, lng: minLng }, { lat: maxLat, lng: maxLng });
+
+  // Find the SW-most and NE-most stops to describe the bbox
+  let swStop = stops[0];
+  let neStop = stops[0];
+  let minSum = Infinity;
+  let maxSum = -Infinity;
+  for (const s of stops) {
+    const swSum = s.latitude + s.longitude;
+    const neSum = s.latitude + s.longitude;
+    if (swSum < minSum) {
+      minSum = swSum;
+      swStop = s;
+    }
+    if (neSum > maxSum) {
+      maxSum = neSum;
+      neStop = s;
+    }
+  }
+
+  const lines: string[] = [];
+  lines.push(`GEOGRAPHIC LAYOUT (use these to position stops accurately on the map):`);
+  lines.push(`- Region: ${regionLabel(stops)}`);
+  lines.push(`- Total span: ${spanLabel(span)}`);
+
+  if (swStop !== neStop) {
+    lines.push(`- Bounding box: SW corner near ${swStop.displayName}, NE corner near ${neStop.displayName}`);
+  }
+
+  lines.push(``);
+  lines.push(`Stops with relative positions (from the trip's geographic center):`);
+
+  for (let i = 0; i < stops.length; i++) {
+    const s = stops[i];
+    const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
+    const compass =
+      dist < 0.1
+        ? "center"
+        : bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
+    const desc = s.description ? ` (${s.description})` : "";
+    lines.push(`${i + 1}. ${s.displayName}${desc} — ${compass === "center" ? "at center" : compass} of the map area, ${distanceLabel(dist)}`);
+  }
+
+  // Canvas placement guidance
+  lines.push(``);
+  const placementHints: string[] = [];
+  for (const s of stops.slice(0, 4)) {
+    // limit to first few to save tokens
+    const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
+    if (dist < 0.1) continue;
+    const compass = bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
+    placementHints.push(`${s.displayName.split(",")[0]} in the ${compassToCanvasCorner(compass)}`);
+  }
+  if (placementHints.length > 0) {
+    lines.push(`Canvas placement: ${placementHints.join("; ")}.`);
+  }
+
+  // Route direction (first → last)
+  if (stops.length >= 2) {
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const routeDist = haversineKm(
+      { lat: first.latitude, lng: first.longitude },
+      { lat: last.latitude, lng: last.longitude }
+    );
+    if (routeDist > 0.5) {
+      const routeCompass = bearingToCompass(first.latitude, first.longitude, last.latitude, last.longitude);
+      lines.push(`Route direction: trip flows from ${first.displayName.split(",")[0]} toward the ${routeCompass} ending at ${last.displayName.split(",")[0]}.`);
+    }
+  }
+
+  return lines.join("\n");
+}

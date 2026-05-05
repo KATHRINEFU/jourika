@@ -5,6 +5,9 @@ import { GenerateItineraryImageBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
 import { desc } from "drizzle-orm";
+import { extractPlaces } from "../../lib/geo/extract-places";
+import { geocodeBatch } from "../../lib/geo/geocode";
+import { buildGeoContext } from "../../lib/geo/build-context";
 
 const itineraryRouter = Router();
 
@@ -49,7 +52,45 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         ? "Write all text labels, place names, tips, and annotations on the image in Chinese (中文)."
         : "Write all text labels, place names, tips, and annotations in English.";
 
-    const prompt = `Create a beautiful illustrated travel itinerary map for the following trip:\n\n${itinerary}\n\n${langInstruction}\n\n${style.promptSuffix}\n\nImportant: Show all stops on the map with a clear route connecting them in order. At each stop, include a small illustrated icon of the most iconic sight and 1-2 practical travel tips. Make the route path clearly visible. The overall composition should be a shareable, poster-quality travel illustration.`;
+    // ---- Geographic enrichment (best-effort; never blocks generation) ----
+    let geoContext = "";
+    try {
+      const t0 = Date.now();
+      const extracted = await extractPlaces(itinerary, req.log);
+      const tExtract = Date.now() - t0;
+
+      if (extracted.length > 0) {
+        const t1 = Date.now();
+        const result = await geocodeBatch(extracted, req.log);
+        const tGeocode = Date.now() - t1;
+
+        geoContext = buildGeoContext(result.stops);
+
+        req.log.info(
+          {
+            extractedCount: extracted.length,
+            geocodedCount: result.stops.length,
+            cacheHits: result.cacheHits,
+            cacheMisses: result.cacheMisses,
+            apiSuccesses: result.apiSuccesses,
+            apiFailures: result.apiFailures,
+            extractMs: tExtract,
+            geocodeMs: tGeocode,
+            geoContextChars: geoContext.length,
+          },
+          "geo enrichment complete"
+        );
+      } else {
+        req.log.info({ extractMs: tExtract }, "geo enrichment: no places extracted");
+      }
+    } catch (err) {
+      req.log.warn({ err }, "geo enrichment failed — falling back to plain prompt");
+      geoContext = "";
+    }
+
+    const geoSection = geoContext ? `\n\n---\n${geoContext}\n---\n` : "";
+
+    const prompt = `Create a beautiful illustrated travel itinerary map for the following trip:\n\n${itinerary}\n\n${langInstruction}\n\n${style.promptSuffix}\n\nImportant: Show all stops on the map with a clear route connecting them in order. At each stop, include a small illustrated icon of the most iconic sight and 1-2 practical travel tips. Make the route path clearly visible. The overall composition should be a shareable, poster-quality travel illustration.${geoSection}`;
 
     const buffer = await generateImageBuffer(prompt, imageSize as "1024x1024" | "1536x1024" | "1024x1536");
     const imageBase64 = buffer.toString("base64");
@@ -63,6 +104,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         prompt,
         imageBase64,
         language,
+        geoContext: geoContext || null,
       })
       .returning();
 
