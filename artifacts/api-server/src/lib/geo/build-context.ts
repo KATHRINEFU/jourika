@@ -196,7 +196,6 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
     if (s.longitude < westStop.longitude) westStop = s;
     if (s.longitude > eastStop.longitude) eastStop = s;
   }
-  const shortName = (s: GeocodedStop) => s.displayName.split(",")[0];
 
   const uniqueOutliers = dedupeByName(outliers);
   const lines: string[] = [];
@@ -215,10 +214,10 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
   if (span > 1) {
     const extremes: string[] = [];
     if (southStop !== northStop) {
-      extremes.push(`${shortName(southStop)} (south) to ${shortName(northStop)} (north)`);
+      extremes.push(`${placeName(southStop)} (south) to ${placeName(northStop)} (north)`);
     }
     if (westStop !== eastStop) {
-      extremes.push(`${shortName(westStop)} (west) to ${shortName(eastStop)} (east)`);
+      extremes.push(`${placeName(westStop)} (west) to ${placeName(eastStop)} (east)`);
     }
     if (extremes.length > 0) {
       lines.push(`- Bounding box: ${extremes.join("; ")}`);
@@ -235,63 +234,182 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
       );
       const compass = bearingToCompass(centroid.lat, centroid.lng, o.latitude, o.longitude);
       const where = [o.region, o.countryCode].filter(Boolean).join(", ");
-      return `${shortName(o)}${where ? ` (${where})` : ""} — ${compass}, ${distanceLabel(dist)}`;
+      return `${placeName(o)}${where ? ` (${where})` : ""} — ${compass}, ${distanceLabel(dist)}`;
     });
     lines.push(
       `- Long-haul connections (show as labeled arrows leaving the map, not as on-map stops): ${conns.join("; ")}`
     );
   }
 
-  lines.push(``);
-  lines.push(`Stops with relative positions (from the trip's geographic center):`);
+  // Group stops by day so the model gets per-day cluster placement guidance
+  // (this is what gets the routes color-coded correctly and prevents days
+  // bleeding into each other's regions of the map).
+  const dayGroups = new Map<number, GeocodedStop[]>();
+  for (const s of framingStops) {
+    const arr = dayGroups.get(s.day) ?? [];
+    arr.push(s);
+    dayGroups.set(s.day, arr);
+  }
+  const dayNumbers = Array.from(dayGroups.keys())
+    .filter((d) => d > 0)
+    .sort((a, b) => a - b);
 
-  // Cap detailed listing to keep the geo section within ~250 tokens.
-  const MAX_DETAILED_STOPS = 12;
-  const detailed = framingStops.slice(0, MAX_DETAILED_STOPS);
-  for (let i = 0; i < detailed.length; i++) {
-    const s = detailed[i];
-    const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
-    const compass =
-      dist < 0.1
-        ? "center"
-        : bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
-    const desc = s.description ? ` (${s.description})` : "";
-    lines.push(`${i + 1}. ${s.displayName}${desc} — ${compass === "center" ? "at center" : compass} of the map area, ${distanceLabel(dist)}`);
-  }
-  if (framingStops.length > MAX_DETAILED_STOPS) {
-    const remainingNames = framingStops
-      .slice(MAX_DETAILED_STOPS)
-      .map((s) => shortName(s))
-      .join(", ");
-    lines.push(`...plus ${framingStops.length - MAX_DETAILED_STOPS} more stops along the route: ${remainingNames}.`);
-  }
-
-  // Canvas placement guidance — pulled from inliers only.
-  lines.push(``);
-  const placementHints: string[] = [];
-  for (const s of framingStops.slice(0, 4)) {
-    const dist = haversineKm({ lat: centroid.lat, lng: centroid.lng }, { lat: s.latitude, lng: s.longitude });
-    if (dist < 0.1) continue;
-    const compass = bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
-    placementHints.push(`${s.displayName.split(",")[0]} in the ${compassToCanvasCorner(compass)}`);
-  }
-  if (placementHints.length > 0) {
-    lines.push(`Canvas placement: ${placementHints.join("; ")}.`);
-  }
-
-  // Route direction (first → last) within the inlier cluster.
-  if (framingStops.length >= 2) {
-    const first = framingStops[0];
-    const last = framingStops[framingStops.length - 1];
-    const routeDist = haversineKm(
-      { lat: first.latitude, lng: first.longitude },
-      { lat: last.latitude, lng: last.longitude }
+  if (dayNumbers.length >= 2) {
+    lines.push(``);
+    lines.push(
+      `Per-day clusters — each day's stops belong together and must share a single distinct route color. Place each day's cluster in its own region of the map; DO NOT mix stops from different days into the same area:`
     );
-    if (routeDist > 0.5) {
-      const routeCompass = bearingToCompass(first.latitude, first.longitude, last.latitude, last.longitude);
-      lines.push(`Route direction: trip flows from ${shortName(first)} toward the ${routeCompass} ending at ${shortName(last)}.`);
+
+    const anchorDay = dayNumbers[0];
+    const anchorStops = dayGroups.get(anchorDay)!;
+    const anchorCenter = clusterCenter(anchorStops);
+
+    for (const day of dayNumbers) {
+      const dayStops = dayGroups.get(day)!;
+      const dc = clusterCenter(dayStops);
+      const names = dayStops.map(placeName).join(", ");
+
+      let placement: string;
+      if (day === anchorDay) {
+        const distFromCentroid = haversineKm(dc, centroid);
+        const corner =
+          distFromCentroid < 0.5
+            ? "center of the map"
+            : `${compassToCanvasCorner(
+                bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng)
+              )} of the map`;
+        placement = `the trip's anchor cluster → draw in the ${corner}`;
+      } else {
+        const distFromAnchor = haversineKm(dc, anchorCenter);
+        const compassFromAnchor = bearingToCompass(
+          anchorCenter.lat,
+          anchorCenter.lng,
+          dc.lat,
+          dc.lng
+        );
+        const distFromCentroid = haversineKm(dc, centroid);
+        const corner =
+          distFromCentroid < 0.5
+            ? "center of the map"
+            : `${compassToCanvasCorner(
+                bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng)
+              )} of the map`;
+        placement = `~${Math.round(distFromAnchor)}km ${compassFromAnchor} of Day ${anchorDay} → draw in the ${corner}`;
+      }
+
+      const internalSpan =
+        dc.spanKm > 1 ? `, spans ~${Math.round(dc.spanKm)}km internally` : ``;
+      lines.push(`- Day ${day}: ${names} — ${placement}${internalSpan}.`);
+    }
+
+    // Inter-day route direction (anchor → last day).
+    const lastDay = dayNumbers[dayNumbers.length - 1];
+    if (lastDay !== anchorDay) {
+      const lastCenter = clusterCenter(dayGroups.get(lastDay)!);
+      const totalRouteDist = haversineKm(anchorCenter, lastCenter);
+      if (totalRouteDist > 0.5) {
+        const overallDir = bearingToCompass(
+          anchorCenter.lat,
+          anchorCenter.lng,
+          lastCenter.lat,
+          lastCenter.lng
+        );
+        lines.push(``);
+        lines.push(
+          `Route direction: trip starts on Day ${anchorDay} and progresses through each day's cluster in numerical order, ending on Day ${lastDay} ~${Math.round(totalRouteDist)}km ${overallDir} of the start.`
+        );
+      }
+    }
+  } else {
+    // Single day or no day labels — fall back to a flat per-stop list with
+    // user-friendly names.
+    lines.push(``);
+    lines.push(`Stops with relative positions (from the trip's geographic center):`);
+
+    const MAX_DETAILED_STOPS = 16;
+    const detailed = framingStops.slice(0, MAX_DETAILED_STOPS);
+    for (let i = 0; i < detailed.length; i++) {
+      const s = detailed[i];
+      const dist = haversineKm(
+        { lat: centroid.lat, lng: centroid.lng },
+        { lat: s.latitude, lng: s.longitude }
+      );
+      const compass =
+        dist < 0.1
+          ? "center"
+          : bearingToCompass(centroid.lat, centroid.lng, s.latitude, s.longitude);
+      const desc = s.description ? ` (${s.description})` : "";
+      lines.push(
+        `${i + 1}. ${placeName(s)}${desc} — ${compass === "center" ? "at center" : compass} of the map area, ${distanceLabel(dist)}`
+      );
+    }
+    if (framingStops.length > MAX_DETAILED_STOPS) {
+      const remainingNames = framingStops
+        .slice(MAX_DETAILED_STOPS)
+        .map(placeName)
+        .join(", ");
+      lines.push(
+        `...plus ${framingStops.length - MAX_DETAILED_STOPS} more stops along the route: ${remainingNames}.`
+      );
+    }
+
+    if (framingStops.length >= 2) {
+      const first = framingStops[0];
+      const last = framingStops[framingStops.length - 1];
+      const routeDist = haversineKm(
+        { lat: first.latitude, lng: first.longitude },
+        { lat: last.latitude, lng: last.longitude }
+      );
+      if (routeDist > 0.5) {
+        const routeCompass = bearingToCompass(
+          first.latitude,
+          first.longitude,
+          last.latitude,
+          last.longitude
+        );
+        lines.push(
+          `Route direction: trip flows from ${placeName(first)} toward the ${routeCompass} ending at ${placeName(last)}.`
+        );
+      }
     }
   }
 
   return lines.join("\n");
+}
+
+/**
+ * Render a stop with a recognizable, model-friendly name. Prefer the user's
+ * original wording (`raw`) — e.g. "stanford university", "apple park visitor
+ * center" — over the geocoder's formatted address ("450 Jane Stanford Way,
+ * Stanford, CA 94305, USA"), which is opaque to the image model and was
+ * causing it to ignore the geographic context entirely.
+ */
+function placeName(s: GeocodedStop): string {
+  const raw = s.raw?.trim();
+  if (raw && raw.length > 0) return raw;
+  const canonicalShort = s.canonical?.split(",")[0]?.trim();
+  if (canonicalShort) return canonicalShort;
+  return s.displayName.split(",")[0].trim();
+}
+
+/** Center & internal span (bbox diagonal) of a group of stops. */
+function clusterCenter(stops: GeocodedStop[]): {
+  lat: number;
+  lng: number;
+  spanKm: number;
+} {
+  const lats = stops.map((s) => s.latitude);
+  const lngs = stops.map((s) => s.longitude);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+  return {
+    lat: (minLat + maxLat) / 2,
+    lng: (minLng + maxLng) / 2,
+    spanKm: haversineKm(
+      { lat: minLat, lng: minLng },
+      { lat: maxLat, lng: maxLng }
+    ),
+  };
 }
