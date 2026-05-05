@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Travel Itinerary Image Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: itinerary
+    description: Travel itinerary image generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /itinerary/styles:
+    get:
+      operationId: getStyles
+      tags: [itinerary]
+      summary: Get available illustration styles
+      description: Returns all preset illustration styles with sample prompts
+      responses:
+        "200":
+          description: List of styles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Style"
+
+  /itinerary/generate:
+    post:
+      operationId: generateItineraryImage
+      tags: [itinerary]
+      summary: Generate a travel itinerary illustration
+      description: Generates an illustrated map/route image from a text itinerary using GPT-image-1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateItineraryRequest"
+      responses:
+        "200":
+          description: Generated image result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateItineraryResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /itinerary/history:
+    get:
+      operationId: getGenerationHistory
+      tags: [itinerary]
+      summary: Get recent generation history
+      description: Returns the most recent itinerary image generations
+      responses:
+        "200":
+          description: Generation history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GenerationRecord"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +101,121 @@ components:
       required:
         - status
 
+    Style:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique style identifier
+        name:
+          type: string
+          description: Display name (English)
+        nameCn:
+          type: string
+          description: Display name (Chinese)
+        description:
+          type: string
+          description: Style description (English)
+        descriptionCn:
+          type: string
+          description: Style description (Chinese)
+        promptSuffix:
+          type: string
+          description: Style-specific prompt instructions appended to the user's itinerary
+        previewEmoji:
+          type: string
+          description: Emoji representing the style
+      required:
+        - id
+        - name
+        - nameCn
+        - description
+        - descriptionCn
+        - promptSuffix
+        - previewEmoji
+
+    GenerateItineraryRequest:
+      type: object
+      properties:
+        itinerary:
+          type: string
+          description: User's travel itinerary text (supports English and Chinese)
+        styleId:
+          type: string
+          description: Style ID to use for image generation
+        language:
+          type: string
+          enum: [en, zh]
+          description: UI language preference
+        imageSize:
+          type: string
+          enum: ["1024x1024", "1536x1024", "1024x1536"]
+          description: Output image size (default 1536x1024 landscape)
+      required:
+        - itinerary
+        - styleId
+
+    GenerateItineraryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Generation record ID
+        imageBase64:
+          type: string
+          description: Base64-encoded PNG image
+        prompt:
+          type: string
+          description: The full prompt used for generation
+        styleId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - imageBase64
+        - prompt
+        - styleId
+        - createdAt
+
+    GenerationRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        itinerary:
+          type: string
+        styleId:
+          type: string
+        styleName:
+          type: string
+        prompt:
+          type: string
+        imageBase64:
+          type: string
+        language:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - itinerary
+        - styleId
+        - styleName
+        - prompt
+        - imageBase64
+        - language
+        - createdAt
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

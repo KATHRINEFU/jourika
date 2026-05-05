@@ -1,0 +1,109 @@
+import { Router } from "express";
+import { db } from "@workspace/db";
+import { generationsTable } from "@workspace/db";
+import { GenerateItineraryImageBody } from "@workspace/api-zod";
+import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
+import { STYLES } from "./styles";
+import { desc } from "drizzle-orm";
+
+const itineraryRouter = Router();
+
+// GET /api/itinerary/styles
+itineraryRouter.get("/itinerary/styles", async (req, res) => {
+  try {
+    const styles = STYLES.map(({ id, name, nameCn, description, descriptionCn, promptSuffix, previewEmoji }) => ({
+      id,
+      name,
+      nameCn,
+      description,
+      descriptionCn,
+      promptSuffix,
+      previewEmoji,
+    }));
+    res.json(styles);
+  } catch (err) {
+    req.log.error(err, "Failed to get styles");
+    res.status(500).json({ error: "internal_error", message: "Failed to get styles" });
+  }
+});
+
+// POST /api/itinerary/generate
+itineraryRouter.post("/itinerary/generate", async (req, res) => {
+  const parsed = GenerateItineraryImageBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "validation_error", message: parsed.error.message });
+    return;
+  }
+
+  const { itinerary, styleId, language = "en", imageSize = "1536x1024" } = parsed.data;
+
+  const style = STYLES.find((s) => s.id === styleId);
+  if (!style) {
+    res.status(400).json({ error: "invalid_style", message: `Style '${styleId}' not found` });
+    return;
+  }
+
+  try {
+    const langInstruction =
+      language === "zh"
+        ? "Write all text labels, place names, tips, and annotations on the image in Chinese (中文)."
+        : "Write all text labels, place names, tips, and annotations in English.";
+
+    const prompt = `Create a beautiful illustrated travel itinerary map for the following trip:\n\n${itinerary}\n\n${langInstruction}\n\n${style.promptSuffix}\n\nImportant: Show all stops on the map with a clear route connecting them in order. At each stop, include a small illustrated icon of the most iconic sight and 1-2 practical travel tips. Make the route path clearly visible. The overall composition should be a shareable, poster-quality travel illustration.`;
+
+    const buffer = await generateImageBuffer(prompt, imageSize as "1024x1024" | "1536x1024" | "1024x1536");
+    const imageBase64 = buffer.toString("base64");
+
+    const [record] = await db
+      .insert(generationsTable)
+      .values({
+        itinerary,
+        styleId,
+        styleName: style.name,
+        prompt,
+        imageBase64,
+        language,
+      })
+      .returning();
+
+    res.json({
+      id: record.id,
+      imageBase64,
+      prompt,
+      styleId,
+      createdAt: record.createdAt.toISOString(),
+    });
+  } catch (err) {
+    req.log.error(err, "Failed to generate itinerary image");
+    res.status(500).json({ error: "generation_failed", message: "Image generation failed. Please try again." });
+  }
+});
+
+// GET /api/itinerary/history
+itineraryRouter.get("/itinerary/history", async (req, res) => {
+  try {
+    const records = await db
+      .select()
+      .from(generationsTable)
+      .orderBy(desc(generationsTable.createdAt))
+      .limit(20);
+
+    res.json(
+      records.map((r) => ({
+        id: r.id,
+        itinerary: r.itinerary,
+        styleId: r.styleId,
+        styleName: r.styleName,
+        prompt: r.prompt,
+        imageBase64: r.imageBase64,
+        language: r.language,
+        createdAt: r.createdAt.toISOString(),
+      }))
+    );
+  } catch (err) {
+    req.log.error(err, "Failed to get generation history");
+    res.status(500).json({ error: "internal_error", message: "Failed to get history" });
+  }
+});
+
+export default itineraryRouter;

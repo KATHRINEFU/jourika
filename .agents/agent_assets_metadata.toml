@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Uf7qs0ViCmyk_MhnK4Zno"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "travel viz app icon"

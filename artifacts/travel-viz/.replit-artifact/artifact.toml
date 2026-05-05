@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Travel Itinerary Visualizer"
+version = "1.0.0"
+id = "artifacts/travel-viz"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18857
+
+[services.development]
+run = "pnpm --filter @workspace/travel-viz run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/travel-viz", "run", "build" ]
+publicDir = "artifacts/travel-viz/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18857"
+BASE_PATH = "/"
