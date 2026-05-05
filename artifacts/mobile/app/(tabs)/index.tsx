@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useQueryClient } from "@tanstack/react-query";
 import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
@@ -173,6 +174,7 @@ export default function HomeScreen() {
     }
   }, [resultImage, isChinese]);
 
+  const tabBarHeight = useBottomTabBarHeight();
   const styles_data = styles;
   const isGenerating = generateMutation.isPending;
 
@@ -467,11 +469,25 @@ export default function HomeScreen() {
           </View>
         )}
 
-        <View style={{ height: 24 + insets.bottom }} />
+        {/* Spacer so last item isn't behind the generate button + tab bar */}
+        <View style={{ height: 80 + tabBarHeight }} />
       </ScrollView>
 
-      {/* Generate Button */}
-      <View style={{ paddingBottom: insets.bottom > 0 ? insets.bottom : 16 }}>
+      {/* Generate Button — sits above the tab bar */}
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: tabBarHeight,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: 12,
+          backgroundColor: colors.background,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+        }}
+      >
         <TouchableOpacity
           style={[s.generateBtn, isGenerating && s.generateBtnDisabled]}
           onPress={handleGenerate}
