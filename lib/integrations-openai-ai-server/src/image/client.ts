@@ -14,10 +14,27 @@ if (!process.env.AI_INTEGRATIONS_OPENAI_API_KEY) {
   );
 }
 
+/**
+ * `openai` always points at the Replit AI Integrations proxy and is the
+ * default client used by other parts of the codebase (e.g. the gpt-4o-mini
+ * place extractor).
+ */
 export const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
+
+/**
+ * `imageClient` is used specifically for image generation. When a
+ * user-provided `OPENAI_API_KEY` is present we call OpenAI directly so we can
+ * use models the Replit AI Integrations proxy doesn't yet allowlist (e.g.
+ * gpt-image-2 snapshots). Otherwise we fall back to the proxy + gpt-image-1.
+ */
+const useDirectOpenAI = Boolean(process.env.OPENAI_API_KEY);
+const imageClient = useDirectOpenAI
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : openai;
+const imageModel = useDirectOpenAI ? "gpt-image-2-2026-04-21" : "gpt-image-1";
 
 export type ImageSize = "1024x1024" | "1536x1024" | "1024x1536" | "auto";
 
@@ -25,8 +42,8 @@ export async function generateImageBuffer(
   prompt: string,
   size: ImageSize = "1024x1024"
 ): Promise<Buffer> {
-  const response = await openai.images.generate({
-    model: "gpt-image-1",
+  const response = await imageClient.images.generate({
+    model: imageModel,
     prompt,
     size,
   });
@@ -47,8 +64,8 @@ export async function editImages(
     )
   );
 
-  const response = await openai.images.edit({
-    model: "gpt-image-1",
+  const response = await imageClient.images.edit({
+    model: imageModel,
     image: images,
     prompt,
   });
