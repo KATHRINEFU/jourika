@@ -142,50 +142,52 @@ export async function geocodeBatch(
       })
     );
 
-    // Step 3: write to cache
-    for (const { key, stop, result } of fetched) {
-      if (!result) {
-        apiFailures++;
-        continue;
-      }
-      apiSuccesses++;
-      const { countryCode, region } = extractCountryAndRegion(result.address_components);
-      const description = describeFromTypes(result.types);
-      const bbox = result.geometry.viewport;
+    // Step 3: write to cache (upserts run in parallel)
+    await Promise.all(
+      fetched.map(async ({ key, stop, result }) => {
+        if (!result) {
+          apiFailures++;
+          return;
+        }
+        apiSuccesses++;
+        const { countryCode, region } = extractCountryAndRegion(result.address_components);
+        const description = describeFromTypes(result.types);
+        const bbox = result.geometry.viewport;
 
-      try {
-        const [inserted] = await db
-          .insert(placesTable)
-          .values({
-            normalizedName: key,
-            displayName: result.formatted_address,
-            latitude: result.geometry.location.lat,
-            longitude: result.geometry.location.lng,
-            bboxNorth: bbox?.northeast.lat ?? null,
-            bboxSouth: bbox?.southwest.lat ?? null,
-            bboxEast: bbox?.northeast.lng ?? null,
-            bboxWest: bbox?.southwest.lng ?? null,
-            countryCode,
-            region,
-            featureType: stop.kind,
-            description,
-            googlePlaceId: result.place_id,
-            source: "google",
-            hits: 1,
-          })
-          .onConflictDoUpdate({
-            target: placesTable.normalizedName,
-            set: {
-              hits: sql`${placesTable.hits} + 1`,
-              updatedAt: new Date(),
-            },
-          })
-          .returning();
-        cache.set(key, inserted);
-      } catch (err) {
-        logger.warn({ err, key }, "geocodeBatch: insert failed");
-      }
-    }
+        try {
+          const [inserted] = await db
+            .insert(placesTable)
+            .values({
+              normalizedName: key,
+              displayName: result.formatted_address,
+              latitude: result.geometry.location.lat,
+              longitude: result.geometry.location.lng,
+              bboxNorth: bbox?.northeast.lat ?? null,
+              bboxSouth: bbox?.southwest.lat ?? null,
+              bboxEast: bbox?.northeast.lng ?? null,
+              bboxWest: bbox?.southwest.lng ?? null,
+              countryCode,
+              region,
+              featureType: stop.kind,
+              description,
+              googlePlaceId: result.place_id,
+              source: "google",
+              hits: 1,
+            })
+            .onConflictDoUpdate({
+              target: placesTable.normalizedName,
+              set: {
+                hits: sql`${placesTable.hits} + 1`,
+                updatedAt: new Date(),
+              },
+            })
+            .returning();
+          cache.set(key, inserted);
+        } catch (err) {
+          logger.warn({ err, key }, "geocodeBatch: insert failed");
+        }
+      })
+    );
   }
 
   // Bump hits for pre-existing cache hits (best-effort, fire and forget).
