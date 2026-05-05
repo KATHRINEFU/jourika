@@ -26,15 +26,24 @@ export const openai = new OpenAI({
 
 /**
  * `imageClient` is used specifically for image generation. When a
- * user-provided `OPENAI_API_KEY` is present we call OpenAI directly so we can
- * use models the Replit AI Integrations proxy doesn't yet allowlist (e.g.
- * gpt-image-2 snapshots). Otherwise we fall back to the proxy + gpt-image-1.
+ * user-provided `OPENAI_API_KEY` is present we call OpenAI directly (so the
+ * call shows under the user's own organization/billing); otherwise we use
+ * the Replit AI Integrations proxy.
+ *
+ * Model is `gpt-image-1` in both cases. We previously tried
+ * `gpt-image-2-2026-04-21` here, but that model is a Responses-API-native
+ * model that streams `partial_image` events — calling it through the
+ * synchronous `/v1/images/generations` endpoint causes OpenAI to drop the
+ * TLS connection at ~3 minutes (ECONNRESET) and also classifies the call
+ * under "Responses and Chat Completions" in the OpenAI dashboard rather
+ * than "Images". `gpt-image-1` is a genuine Images-API model: faster
+ * (~60-90s), reliable, and correctly categorized.
  */
 const useDirectOpenAI = Boolean(process.env.OPENAI_API_KEY);
 const imageClient = useDirectOpenAI
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   : openai;
-const imageModel = useDirectOpenAI ? "gpt-image-2-2026-04-21" : "gpt-image-1";
+const imageModel = "gpt-image-1";
 
 export type ImageSize = "1024x1024" | "1536x1024" | "1024x1536" | "auto";
 
