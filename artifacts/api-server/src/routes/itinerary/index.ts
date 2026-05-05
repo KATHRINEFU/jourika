@@ -64,7 +64,9 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         const result = await geocodeBatch(extracted, req.log);
         const tGeocode = Date.now() - t1;
 
+        const t2 = Date.now();
         geoContext = buildGeoContext(result.stops);
+        const tBuildContext = Date.now() - t2;
 
         req.log.info(
           {
@@ -76,6 +78,8 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
             apiFailures: result.apiFailures,
             extractMs: tExtract,
             geocodeMs: tGeocode,
+            buildContextMs: tBuildContext,
+            totalEnrichmentMs: Date.now() - t0,
             geoContextChars: geoContext.length,
           },
           "geo enrichment complete"

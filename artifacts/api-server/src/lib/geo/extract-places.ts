@@ -49,7 +49,46 @@ export async function extractPlaces(
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: itinerary },
       ],
-      response_format: { type: "json_object" },
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "extracted_stops",
+          strict: true,
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["stops"],
+            properties: {
+              stops: {
+                type: "array",
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["day", "raw", "canonical", "kind"],
+                  properties: {
+                    day: { type: "integer", minimum: 0 },
+                    raw: { type: "string", minLength: 1 },
+                    canonical: { type: "string", minLength: 1 },
+                    kind: {
+                      type: "string",
+                      enum: [
+                        "airport",
+                        "hotel",
+                        "landmark",
+                        "neighborhood",
+                        "natural",
+                        "restaurant",
+                        "transit",
+                        "region",
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
       temperature: 0,
     });
 
