@@ -14,9 +14,11 @@ import {
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -73,6 +75,7 @@ export default function HomeScreen() {
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string>("1536x1024");
   const [resultImage, setResultImage] = useState<{ base64: string; id: string; styleName: string; prompt: string } | null>(null);
+  const [fullScreenVisible, setFullScreenVisible] = useState(false);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   const loadingInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -153,24 +156,37 @@ export default function HomeScreen() {
     }
   }, [itinerary, selectedStyleId, selectedSize, language, generateMutation, queryClient, startLoadingMessages, stopLoadingMessages, styles, isChinese]);
 
-  const handleDownload = useCallback(async () => {
-    if (!resultImage) return;
+  const handleDownload = useCallback(async (imageData?: typeof resultImage) => {
+    const target = imageData ?? resultImage;
+    if (!target) return;
     try {
-      const filename = `travel-map-${Date.now()}.png`;
-      const fileUri = `${FileSystem.documentDirectory}${filename}`;
-      await FileSystem.writeAsStringAsync(fileUri, resultImage.base64, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-      const isAvailable = await Sharing.isAvailableAsync();
-      if (isAvailable) {
-        await Sharing.shareAsync(fileUri, { mimeType: "image/png" });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (Platform.OS === "web") {
+        // Web: create a temporary anchor and trigger download
+        const link = document.createElement("a");
+        link.href = `data:image/png;base64,${target.base64}`;
+        link.download = `travel-map-${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else {
-        Alert.alert(
-          isChinese ? "已保存" : "Saved",
-          isChinese ? "图片已保存到设备" : "Image saved to device."
-        );
+        const filename = `travel-map-${Date.now()}.png`;
+        const fileUri = `${FileSystem.documentDirectory}${filename}`;
+        await FileSystem.writeAsStringAsync(fileUri, target.base64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        const isAvailable = await Sharing.isAvailableAsync();
+        if (isAvailable) {
+          await Sharing.shareAsync(fileUri, { mimeType: "image/png" });
+        } else {
+          Alert.alert(
+            isChinese ? "已保存" : "Saved",
+            isChinese ? "图片已保存到设备" : "Image saved to device."
+          );
+        }
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch {
       Alert.alert(isChinese ? "保存失败" : "Save Failed", isChinese ? "无法保存图片" : "Could not save the image.");
     }
@@ -414,15 +430,36 @@ export default function HomeScreen() {
         {/* Result Image */}
         {resultImage && (
           <View style={s.resultCard}>
-            <Image
-              source={{ uri: `data:image/png;base64,${resultImage.base64}` }}
-              style={s.resultImage}
-              resizeMode="cover"
-              testID="img-result"
-            />
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setFullScreenVisible(true);
+              }}
+            >
+              <Image
+                source={{ uri: `data:image/png;base64,${resultImage.base64}` }}
+                style={s.resultImage}
+                resizeMode="cover"
+                testID="img-result"
+              />
+              {/* Tap-to-expand hint */}
+              <View style={{
+                position: "absolute", bottom: 8, right: 8,
+                backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 8,
+                padding: 5,
+              }}>
+                <Feather name="maximize-2" size={14} color="#fff" />
+              </View>
+            </TouchableOpacity>
             <View style={s.resultFooter}>
               <Text style={s.resultStyle}>{resultImage.styleName}</Text>
-              <TouchableOpacity style={s.downloadBtn} onPress={handleDownload} testID="button-download" activeOpacity={0.8}>
+              <TouchableOpacity
+                style={s.downloadBtn}
+                onPress={() => handleDownload()}
+                testID="button-download"
+                activeOpacity={0.8}
+              >
                 <Feather name="download" size={14} color={colors.foreground} />
                 <Text style={s.downloadBtnText}>{isChinese ? "保存" : "Save"}</Text>
               </TouchableOpacity>
@@ -512,6 +549,110 @@ export default function HomeScreen() {
           )}
         </TouchableOpacity>
       </View>
+
+      {/* Full-Screen Image Viewer */}
+      <Modal
+        visible={fullScreenVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setFullScreenVisible(false)}
+      >
+        <View style={{
+          flex: 1,
+          backgroundColor: "rgba(0,0,0,0.96)",
+          justifyContent: "center",
+          alignItems: "center",
+        }}>
+          <StatusBar hidden />
+
+          {/* Close button */}
+          <TouchableOpacity
+            onPress={() => {
+              setFullScreenVisible(false);
+              Haptics.selectionAsync();
+            }}
+            style={{
+              position: "absolute",
+              top: insets.top + (Platform.OS === "web" ? 67 : 16),
+              left: 20,
+              zIndex: 10,
+              backgroundColor: "rgba(255,255,255,0.15)",
+              borderRadius: 20,
+              padding: 10,
+            }}
+            activeOpacity={0.8}
+          >
+            <Feather name="x" size={22} color="#fff" />
+          </TouchableOpacity>
+
+          {/* Download button */}
+          <TouchableOpacity
+            onPress={() => handleDownload()}
+            style={{
+              position: "absolute",
+              top: insets.top + (Platform.OS === "web" ? 67 : 16),
+              right: 20,
+              zIndex: 10,
+              backgroundColor: "rgba(255,255,255,0.15)",
+              borderRadius: 20,
+              paddingHorizontal: 16,
+              paddingVertical: 10,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+            }}
+            activeOpacity={0.8}
+          >
+            <Feather name="download" size={18} color="#fff" />
+            <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" }}>
+              {isChinese ? "保存" : "Save"}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Style label */}
+          {resultImage && (
+            <Text style={{
+              position: "absolute",
+              top: insets.top + (Platform.OS === "web" ? 67 : 16) + 8,
+              alignSelf: "center",
+              color: "rgba(255,255,255,0.7)",
+              fontSize: 13,
+              fontFamily: "Inter_400Regular",
+            }}>
+              {resultImage.styleName}
+            </Text>
+          )}
+
+          {/* Full image */}
+          {resultImage && (
+            <Image
+              source={{ uri: `data:image/png;base64,${resultImage.base64}` }}
+              style={{
+                width: SCREEN_WIDTH - 0,
+                height: undefined,
+                aspectRatio: (() => {
+                  const [w, h] = (resultImage.id ? "1536x1024" : "1024x1024").split("x").map(Number);
+                  return w / h;
+                })(),
+                maxHeight: Dimensions.get("window").height * 0.8,
+              }}
+              resizeMode="contain"
+            />
+          )}
+
+          {/* Tap anywhere to close hint */}
+          <TouchableOpacity
+            style={{ position: "absolute", bottom: 40 + insets.bottom, alignSelf: "center" }}
+            onPress={() => setFullScreenVisible(false)}
+            activeOpacity={0.7}
+          >
+            <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, fontFamily: "Inter_400Regular" }}>
+              {isChinese ? "点击任意处关闭" : "Tap to close"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
