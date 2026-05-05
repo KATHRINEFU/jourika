@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 export const generationsTable = pgTable("generations", {
   id: uuid("id").defaultRandom().primaryKey(),
   itinerary: text("itinerary").notNull(),
+  title: text("title"),
   styleId: text("style_id").notNull(),
   styleName: text("style_name").notNull(),
   prompt: text("prompt").notNull(),

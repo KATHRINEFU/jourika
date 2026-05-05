@@ -63,6 +63,12 @@ export const GenerateItineraryImageResponse = zod.object({
   imageBase64: zod.string().describe("Base64-encoded PNG image"),
   prompt: zod.string().describe("The full prompt used for generation"),
   styleId: zod.string(),
+  title: zod
+    .string()
+    .nullish()
+    .describe(
+      "Short evocative trip title generated from the itinerary (2-6 words). Null when extraction couldn't derive one.",
+    ),
   createdAt: zod.coerce.date(),
 });
 
@@ -73,6 +79,12 @@ export const GenerateItineraryImageResponse = zod.object({
 export const GetGenerationHistoryResponseItem = zod.object({
   id: zod.string(),
   itinerary: zod.string(),
+  title: zod
+    .string()
+    .nullish()
+    .describe(
+      "Short evocative trip title (2-6 words). Null on legacy records or when extraction couldn't derive one.",
+    ),
   styleId: zod.string(),
   styleName: zod.string(),
   prompt: zod.string(),

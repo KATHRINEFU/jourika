@@ -9,6 +9,8 @@
 export interface GenerationRecord {
   id: string;
   itinerary: string;
+  /** Short evocative trip title (2-6 words). Null on legacy records or when extraction couldn't derive one. */
+  title?: string | null;
   styleId: string;
   styleName: string;
   prompt: string;

@@ -75,14 +75,16 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
 
     // ---- Geographic enrichment (best-effort; never blocks generation) ----
     let geoContext = "";
+    let title: string | null = null;
     try {
       const t0 = Date.now();
       const extracted = await extractPlaces(itinerary, req.log);
       const tExtract = Date.now() - t0;
+      title = extracted.title;
 
-      if (extracted.length > 0) {
+      if (extracted.stops.length > 0) {
         const t1 = Date.now();
-        const result = await geocodeBatch(extracted, req.log);
+        const result = await geocodeBatch(extracted.stops, req.log);
         const tGeocode = Date.now() - t1;
 
         const t2 = Date.now();
@@ -93,7 +95,8 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         const cacheHitRate = lookups > 0 ? result.cacheHits / lookups : 0;
         req.log.info(
           {
-            extractedCount: extracted.length,
+            title,
+            extractedCount: extracted.stops.length,
             geocodedCount: result.stops.length,
             cacheHits: result.cacheHits,
             cacheMisses: result.cacheMisses,
@@ -109,7 +112,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
           "geo enrichment complete"
         );
       } else {
-        req.log.info({ extractMs: tExtract }, "geo enrichment: no places extracted");
+        req.log.info({ title, extractMs: tExtract }, "geo enrichment: no places extracted");
       }
     } catch (err) {
       req.log.warn({ err }, "geo enrichment failed — falling back to plain prompt");
@@ -127,6 +130,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
       .insert(generationsTable)
       .values({
         itinerary,
+        title,
         styleId,
         styleName: style.translations.en?.name ?? style.id,
         prompt,
@@ -143,6 +147,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         imageBase64,
         prompt,
         styleId,
+        title: record.title,
         createdAt: record.createdAt.toISOString(),
       })
     );
@@ -176,6 +181,7 @@ itineraryRouter.get("/itinerary/history", async (req, res) => {
       records.map((r) => ({
         id: r.id,
         itinerary: r.itinerary,
+        title: r.title,
         styleId: r.styleId,
         styleName: r.styleName,
         prompt: r.prompt,

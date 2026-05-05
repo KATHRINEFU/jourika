@@ -40,7 +40,7 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 
 ## Database
 
-- Table: `generations` — stores id, itinerary, styleId, styleName, language, imageSize, imageBase64 (raw base64), prompt, geoContext, createdAt
+- Table: `generations` — stores id, itinerary, title (nullable), styleId, styleName, language, imageSize, imageBase64 (raw base64), prompt, geoContext, createdAt
 - Table: `places` — geocoding cache keyed by `normalizedName`; stores lat/lng, bbox, country/region, googlePlaceId, hits, source
 - Schema: `lib/db/src/schema/generations.ts`, `lib/db/src/schema/places.ts`
 
@@ -48,7 +48,7 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 
 The `/api/itinerary/generate` endpoint enriches every prompt with real geography before calling gpt-image-1:
 
-1. **Extract** — gpt-4o-mini reads the user's itinerary and returns structured stops (name, kind, day) as JSON.
+1. **Extract** — gpt-4o-mini reads the user's itinerary and returns BOTH a short evocative trip `title` (2-6 words, in the itinerary's language — e.g. "Bay Area Adventure", "湾区三日游") AND structured stops (name, kind, day) as JSON. The title is persisted on the generation row and surfaced as `${styleName} · ${title}` in the past-journeys cards (web + mobile) and on the freshly-generated result heading. Legacy rows have `title=null` and fall back to just the style name.
 2. **Geocode** — Each unique place is looked up in the `places` cache; misses fan out to Google Maps Geocoding API in parallel and are upserted.
 3. **Build context** — A `GEOGRAPHIC LAYOUT` paragraph is appended to the image prompt: region label, total span, N/S/E/W envelope (named by extreme stops), and **per-day cluster summaries** when the itinerary has 2+ labeled days — each day lists its stops, its bbox span, its bearing+distance relative to the first day's anchor cluster (e.g. "Day 3 ~56km SE of Day 1"), and its target canvas region. Single-day or unlabeled itineraries fall back to a flat per-stop list (cap 16). Place names always use the user's `raw` text (e.g. "stanford university"), never the geocoder's formatted street address ("450 Jane Stanford Way"), since the image model can't reason geographically about street numbers it doesn't recognize.
 4. **Outlier-aware framing** — `detectOutliers()` finds stops whose nearest-neighbor distance is >500km AND >10× the median nearest-neighbor distance (with a 100m duplicate-location guard so round-trip airport entries don't mask each other). It only commits to outlier framing when inliers are ≥75% of stops AND outliers collapse to ≤2 unique locations. Outliers (e.g., transcontinental flight endpoints like PEK on a SF Bay trip) are described as labeled inset arrows on the map edge instead of dragging the bbox/centroid into the ocean.

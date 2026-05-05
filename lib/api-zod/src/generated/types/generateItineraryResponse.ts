@@ -14,5 +14,7 @@ export interface GenerateItineraryResponse {
   /** The full prompt used for generation */
   prompt: string;
   styleId: string;
+  /** Short evocative trip title generated from the itinerary (2-6 words). Null when extraction couldn't derive one. */
+  title?: string | null;
   createdAt: Date;
 }

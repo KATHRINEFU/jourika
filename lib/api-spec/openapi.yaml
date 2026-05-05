@@ -170,6 +170,10 @@ components:
           description: The full prompt used for generation
         styleId:
           type: string
+        title:
+          type: string
+          nullable: true
+          description: Short evocative trip title generated from the itinerary (2-6 words). Null when extraction couldn't derive one.
         createdAt:
           type: string
           format: date-time
@@ -187,6 +191,10 @@ components:
           type: string
         itinerary:
           type: string
+        title:
+          type: string
+          nullable: true
+          description: Short evocative trip title (2-6 words). Null on legacy records or when extraction couldn't derive one.
         styleId:
           type: string
         styleName:

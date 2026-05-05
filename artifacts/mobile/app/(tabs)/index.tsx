@@ -74,7 +74,7 @@ export default function HomeScreen() {
   const [itinerary, setItinerary] = useState("");
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string>("1536x1024");
-  const [resultImage, setResultImage] = useState<{ base64: string; id: string; styleName: string; prompt: string } | null>(null);
+  const [resultImage, setResultImage] = useState<{ base64: string; id: string; styleName: string; title?: string | null; prompt: string } | null>(null);
   const [fullScreenVisible, setFullScreenVisible] = useState(false);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   const loadingInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -149,6 +149,7 @@ export default function HomeScreen() {
         base64: result.imageBase64,
         id: result.id,
         styleName: (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? style?.translations?.en?.name ?? "",
+        title: result.title ?? null,
         prompt: result.prompt,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -461,7 +462,9 @@ export default function HomeScreen() {
               </View>
             </TouchableOpacity>
             <View style={s.resultFooter}>
-              <Text style={s.resultStyle}>{resultImage.styleName}</Text>
+              <Text style={s.resultStyle}>
+                {resultImage.title ? `${resultImage.styleName} · ${resultImage.title}` : resultImage.styleName}
+              </Text>
               <TouchableOpacity
                 style={s.downloadBtn}
                 onPress={() => handleDownload()}
@@ -496,6 +499,7 @@ export default function HomeScreen() {
                       base64: item.imageBase64,
                       id: item.id,
                       styleName: (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? item.styleName,
+                      title: item.title ?? null,
                       prompt: item.prompt,
                     });
                     Haptics.selectionAsync();
@@ -507,8 +511,18 @@ export default function HomeScreen() {
                     resizeMode="cover"
                   />
                   <View style={s.historyCardBody}>
-                    <Text style={s.historyCardStyle}>{(isChinese ? styles_data.find((s) => s.id === item.styleId)?.translations?.zh?.name : styles_data.find((s) => s.id === item.styleId)?.translations?.en?.name) ?? item.styleName}</Text>
-                    <Text style={s.historyCardText} numberOfLines={2}>{item.itinerary}</Text>
+                    {(() => {
+                      const style = styles_data.find((s) => s.id === item.styleId);
+                      const localizedName =
+                        (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? item.styleName;
+                      const heading = item.title ? `${localizedName} · ${item.title}` : localizedName;
+                      return (
+                        <>
+                          <Text style={s.historyCardStyle} numberOfLines={1}>{heading}</Text>
+                          <Text style={s.historyCardText} numberOfLines={2}>{item.itinerary}</Text>
+                        </>
+                      );
+                    })()}
                   </View>
                 </TouchableOpacity>
               )}

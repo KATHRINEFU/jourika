@@ -349,7 +349,7 @@ export default function Home() {
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1024");
 
-  const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; createdAt: string; id: string } | null>(null);
+  const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string } | null>(null);
 
   const { data: styles, isLoading: isLoadingStyles } = useGetStyles({
     query: { queryKey: getGetStylesQueryKey() }
@@ -385,6 +385,7 @@ export default function Home() {
           imageBase64: data.imageBase64,
           styleId: data.styleId,
           styleName,
+          title: data.title ?? null,
           createdAt: data.createdAt,
         });
 
@@ -616,7 +617,8 @@ export default function Home() {
                       <div className="font-serif font-medium text-lg">{
                         (() => {
                           const matched = currentResult.styleId ? styles?.find(s => s.id === currentResult.styleId) : undefined;
-                          return matched ? getStyleTranslation(matched, language).name : currentResult.styleName;
+                          const styleName = matched ? getStyleTranslation(matched, language).name : currentResult.styleName;
+                          return currentResult.title ? `${styleName} · ${currentResult.title}` : styleName;
                         })()
                       }</div>
                       <div className="text-xs text-muted-foreground">
@@ -661,6 +663,7 @@ export default function Home() {
                 const localizedName = matchedStyle
                   ? getStyleTranslation(matchedStyle, language).name
                   : record.styleName;
+                const heading = record.title ? `${localizedName} · ${record.title}` : localizedName;
                 return (
                   <button
                     key={record.id}
@@ -670,6 +673,7 @@ export default function Home() {
                         imageBase64: record.imageBase64,
                         styleId: record.styleId,
                         styleName: localizedName,
+                        title: record.title ?? null,
                         createdAt: record.createdAt
                       });
                       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -679,12 +683,12 @@ export default function Home() {
                     <div className="aspect-square rounded-xl overflow-hidden border border-border/50 bg-white p-1 shadow-sm transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-md">
                       <img
                         src={`data:image/png;base64,${record.imageBase64}`}
-                        alt={localizedName}
+                        alt={heading}
                         className="w-full h-full object-cover rounded-lg"
                       />
                     </div>
                     <div>
-                      <div className="font-serif font-medium line-clamp-1">{localizedName}</div>
+                      <div className="font-serif font-medium line-clamp-1">{heading}</div>
                       <div className="text-xs text-muted-foreground truncate">{record.itinerary}</div>
                       <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
                     </div>
