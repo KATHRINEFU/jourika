@@ -1,0 +1,55 @@
+1. 🎨 Anime + Realism (refined)
+Big fix: reduce overload + clarify map layout
+Style: anime-realism hybrid travel map, combining cel-shaded anime characters and landmarks with detailed semi-photorealistic environments.
+Composition: top-down illustrated map with slight perspective, clean and readable layout.
+Color system: assign a distinct color to each day (e.g. warm orange, teal, magenta, lime, violet). Include a small color-coded legend in a corner.
+Geography: preserve relative direction and approximate distances between stops so the layout feels geographically coherent.
+Routes: draw hand-drawn paths in each day’s color connecting stops in sequence.
+Details: chibi-style icons at each stop, small speech bubbles with short local-language tips, decorative compass rose.
+Background: soft watercolor wash texture.
+Overall mood: whimsical, cinematic, reminiscent of a hand-painted anime travel poster (inspired by Studio Ghibli atmosphere).
+Constraints: balanced composition, avoid clutter, maintain legibility of routes and labels.
+2. 📮 Vintage Postcard (refined)
+Big fix: push consistency in era + print style
+Style: mid-century vintage travel postcard (1950s), screen-printed illustration look.
+Color palette: muted sepia, terracotta, faded teal, warm cream tones.
+Composition: poster-style layout with clear focal landmark and surrounding illustrated map elements.
+Texture: aged paper grain, subtle stains, slight color fading.
+Routes: dotted travel lines connecting stops, minimal but clear.
+Details: hand-lettered destination names, postage stamp border, retro compass, small illustrated landmark vignettes.
+Rendering: cross-hatching and flat color blocks, slightly imperfect ink edges.
+Overall mood: nostalgic, romanticized travel advertising.
+Constraints: keep text readable, avoid overcrowding, maintain vintage print authenticity.
+3. 🎭 Watercolor Sketch (refined)
+Big fix: control looseness so it doesn’t become messy
+Style: watercolor and ink travel journal illustration.
+Composition: open sketchbook-style layout, slightly asymmetrical, with breathing space.
+Rendering: loose ink linework with soft watercolor washes that bleed naturally into paper texture.
+Routes: thin hand-drawn ink line connecting stops, with subtle color accents.
+Landmarks: quick expressive sketches, not overly detailed.
+Details: handwritten-style annotations, small arrows, minimal legend.
+Texture: visible paper grain, soft pigment pooling and edge bleeding.
+Overall mood: personal, spontaneous, artistic travel diary.
+Constraints: light, airy composition; avoid heavy saturation or over-detailing.
+4. 🗺️ Isometric Map (refined)
+Big fix: clarify grid + UI elements
+Style: isometric pixel-art travel map with a clean game-like interface.
+Composition: 3D isometric grid layout, consistent perspective across all elements.
+Rendering: crisp pixel-art blocks, bright flat colors, sharp edges.
+Landmarks: simplified into small isometric structures.
+Routes: glowing neon paths connecting stops.
+UI elements: floating location pins with labels, compact info cards for each stop with icons and short tips.
+Background: subtle grid or terrain pattern.
+Overall mood: playful, gamified, highly readable.
+Constraints: clean spacing, avoid visual clutter, ensure labels remain legible.
+5. 🖌️ Chinese Ink Wash (refined)
+Big fix: reduce clash between map + traditional scroll
+Style: traditional Chinese ink wash painting (水墨画), inspired by Song Dynasty landscapes.
+Composition: flowing scroll-like layout with layered depth and negative space.
+Rendering: expressive brushwork, gradients from deep black to light gray, misty atmospheric perspective.
+Landmarks: interpreted as classical mountains, pavilions, rivers, and natural forms.
+Routes: a continuous red thread (红线) weaving through the landscape.
+Details: elegant calligraphy annotations, red seal stamps (印章).
+Texture: rice paper effect, ink diffusion and brush variation.
+Overall mood: serene, poetic, timeless.
+Constraints: minimalistic composition, emphasize empty space, avoid modern visual clutter.

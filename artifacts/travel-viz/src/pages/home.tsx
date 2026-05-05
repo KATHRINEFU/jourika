@@ -671,11 +671,11 @@ export default function Home() {
                     {t.styleLabel}
                   </label>
                   {isLoadingStyles ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      {[1,2,3,4].map(i => <div key={i} className="h-24 bg-muted animate-pulse rounded-lg" />)}
+                    <div className="grid grid-cols-3 gap-2">
+                      {[1,2,3,4,5,6,7,8,9].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-3 gap-2">
                       {styles?.map((style) => {
                         const tr = getStyleTranslation(style, language);
                         return (
@@ -683,14 +683,15 @@ export default function Home() {
                             key={style.id}
                             data-testid={`style-card-${style.id}`}
                             onClick={() => setSelectedStyleId(style.id)}
-                            className={`relative text-left p-3 rounded-xl transition-all duration-200 border-2 ${
+                            title={tr.name}
+                            className={`relative text-center p-2 rounded-xl transition-all duration-200 border-2 ${
                               selectedStyleId === style.id
                                 ? "border-primary bg-primary/5 shadow-sm"
                                 : "border-transparent bg-muted hover:bg-muted/80"
                             }`}
                           >
                             <div className="text-2xl mb-1">{style.previewEmoji}</div>
-                            <div className="font-semibold text-sm">{tr.name}</div>
+                            <div className="font-semibold text-[11px] leading-tight line-clamp-2">{tr.name}</div>
                           </button>
                         );
                       })}
