@@ -105,31 +105,38 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
   // Diagonal of bounding box as the trip span
   const span = haversineKm({ lat: minLat, lng: minLng }, { lat: maxLat, lng: maxLng });
 
-  // Find the SW-most and NE-most stops to describe the bbox
-  let swStop = stops[0];
-  let neStop = stops[0];
-  let minSum = Infinity;
-  let maxSum = -Infinity;
+  // Identify the N/S/E/W extreme stops directly from the coordinate extremes.
+  // This works correctly even for clustered geometries where no single stop
+  // sits near a true corner of the bounding box.
+  let southStop = stops[0];
+  let northStop = stops[0];
+  let westStop = stops[0];
+  let eastStop = stops[0];
   for (const s of stops) {
-    const swSum = s.latitude + s.longitude;
-    const neSum = s.latitude + s.longitude;
-    if (swSum < minSum) {
-      minSum = swSum;
-      swStop = s;
-    }
-    if (neSum > maxSum) {
-      maxSum = neSum;
-      neStop = s;
-    }
+    if (s.latitude < southStop.latitude) southStop = s;
+    if (s.latitude > northStop.latitude) northStop = s;
+    if (s.longitude < westStop.longitude) westStop = s;
+    if (s.longitude > eastStop.longitude) eastStop = s;
   }
+  const shortName = (s: GeocodedStop) => s.displayName.split(",")[0];
 
   const lines: string[] = [];
   lines.push(`GEOGRAPHIC LAYOUT (use these to position stops accurately on the map):`);
   lines.push(`- Region: ${regionLabel(stops)}`);
   lines.push(`- Total span: ${spanLabel(span)}`);
 
-  if (swStop !== neStop) {
-    lines.push(`- Bounding box: SW corner near ${swStop.displayName}, NE corner near ${neStop.displayName}`);
+  // Describe the geographic envelope when the trip covers more than a single point.
+  if (span > 1) {
+    const extremes: string[] = [];
+    if (southStop !== northStop) {
+      extremes.push(`${shortName(southStop)} (south) to ${shortName(northStop)} (north)`);
+    }
+    if (westStop !== eastStop) {
+      extremes.push(`${shortName(westStop)} (west) to ${shortName(eastStop)} (east)`);
+    }
+    if (extremes.length > 0) {
+      lines.push(`- Bounding box: ${extremes.join("; ")}`);
+    }
   }
 
   lines.push(``);

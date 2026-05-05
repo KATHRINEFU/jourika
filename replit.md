@@ -40,8 +40,20 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 
 ## Database
 
-- Table: `generations` — stores id, itinerary, styleId, styleName, language, imageSize, imageBase64 (raw base64), prompt, createdAt
-- Schema: `lib/db/src/schema/generations.ts`
+- Table: `generations` — stores id, itinerary, styleId, styleName, language, imageSize, imageBase64 (raw base64), prompt, geoContext, createdAt
+- Table: `places` — geocoding cache keyed by `normalizedName`; stores lat/lng, bbox, country/region, googlePlaceId, hits, source
+- Schema: `lib/db/src/schema/generations.ts`, `lib/db/src/schema/places.ts`
+
+## Geographic Enrichment
+
+The `/api/itinerary/generate` endpoint enriches every prompt with real geography before calling gpt-image-1:
+
+1. **Extract** — gpt-4o-mini reads the user's itinerary and returns structured stops (name, kind, day) as JSON.
+2. **Geocode** — Each unique place is looked up in the `places` cache; misses fan out to Google Maps Geocoding API in parallel and are upserted.
+3. **Build context** — A `GEOGRAPHIC LAYOUT` paragraph is appended to the image prompt: region label, total span, N/S/E/W envelope (described by extreme stops), per-stop compass + distance from centroid, canvas-corner placement hints, and overall route direction.
+4. **Fail-soft** — Any pipeline error is logged and skipped; image generation still runs without geo context.
+
+Code lives in `artifacts/api-server/src/lib/geo/` (`extract-places.ts`, `geocode.ts`, `build-context.ts`, `types.ts`). Required secret: `GOOGLE_MAPS_API_KEY`.
 
 ## Generated Client
 

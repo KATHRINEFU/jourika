@@ -188,8 +188,10 @@ export async function geocodeBatch(
     }
   }
 
-  // Bump hits for cache hits (best-effort, fire and forget)
-  const hitKeys = uniqueKeys.filter((k) => cache.has(k) && rows.some((r) => r.normalizedName === k));
+  // Bump hits for pre-existing cache hits (best-effort, fire and forget).
+  // Counts at the unique-key level (one increment per key per request),
+  // not per occurrence — sufficient for usage analytics.
+  const hitKeys = uniqueKeys.filter((k) => rows.some((r) => r.normalizedName === k));
   if (hitKeys.length > 0) {
     db.update(placesTable)
       .set({ hits: sql`${placesTable.hits} + 1`, updatedAt: new Date() })
@@ -214,7 +216,6 @@ export async function geocodeBatch(
       bbox: row.bboxNorth != null && row.bboxSouth != null && row.bboxEast != null && row.bboxWest != null
         ? { north: row.bboxNorth, south: row.bboxSouth, east: row.bboxEast, west: row.bboxWest }
         : null,
-      cacheHit: rows.some((r) => r.normalizedName === k),
     });
   }
 

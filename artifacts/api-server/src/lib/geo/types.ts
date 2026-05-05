@@ -23,5 +23,4 @@ export interface GeocodedStop extends ExtractedStop {
   region: string | null;
   description: string | null;
   bbox: { north: number; south: number; east: number; west: number } | null;
-  cacheHit: boolean;
 }
