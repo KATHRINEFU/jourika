@@ -9,21 +9,25 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface StyleTranslation {
+  name: string;
+  description: string;
+}
+
+/**
+ * Map of language code to localized name/description
+ */
+export type StyleTranslations = { [key: string]: StyleTranslation };
+
 export interface Style {
   /** Unique style identifier */
   id: string;
-  /** Display name (English) */
-  name: string;
-  /** Display name (Chinese) */
-  nameCn: string;
-  /** Style description (English) */
-  description: string;
-  /** Style description (Chinese) */
-  descriptionCn: string;
   /** Style-specific prompt instructions appended to the user's itinerary */
   promptSuffix: string;
   /** Emoji representing the style */
   previewEmoji: string;
+  /** Map of language code to localized name/description */
+  translations: StyleTranslations;
 }
 
 /**
@@ -35,6 +39,14 @@ export type GenerateItineraryRequestLanguage =
 export const GenerateItineraryRequestLanguage = {
   en: "en",
   zh: "zh",
+  es: "es",
+  fr: "fr",
+  de: "de",
+  ja: "ja",
+  ko: "ko",
+  pt: "pt",
+  it: "it",
+  ar: "ar",
 } as const;
 
 /**

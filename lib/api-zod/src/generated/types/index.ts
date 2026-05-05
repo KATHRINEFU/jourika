@@ -14,3 +14,5 @@ export * from "./generateItineraryResponse";
 export * from "./generationRecord";
 export * from "./healthStatus";
 export * from "./style";
+export * from "./styleTranslation";
+export * from "./styleTranslations";

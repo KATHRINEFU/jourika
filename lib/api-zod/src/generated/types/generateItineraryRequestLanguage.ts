@@ -15,4 +15,12 @@ export type GenerateItineraryRequestLanguage =
 export const GenerateItineraryRequestLanguage = {
   en: "en",
   zh: "zh",
+  es: "es",
+  fr: "fr",
+  de: "de",
+  ja: "ja",
+  ko: "ko",
+  pt: "pt",
+  it: "it",
+  ar: "ar",
 } as const;

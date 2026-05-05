@@ -21,16 +21,21 @@ export const HealthCheckResponse = zod.object({
  */
 export const GetStylesResponseItem = zod.object({
   id: zod.string().describe("Unique style identifier"),
-  name: zod.string().describe("Display name (English)"),
-  nameCn: zod.string().describe("Display name (Chinese)"),
-  description: zod.string().describe("Style description (English)"),
-  descriptionCn: zod.string().describe("Style description (Chinese)"),
   promptSuffix: zod
     .string()
     .describe(
       "Style-specific prompt instructions appended to the user's itinerary",
     ),
   previewEmoji: zod.string().describe("Emoji representing the style"),
+  translations: zod
+    .record(
+      zod.string(),
+      zod.object({
+        name: zod.string(),
+        description: zod.string(),
+      }),
+    )
+    .describe("Map of language code to localized name\/description"),
 });
 export const GetStylesResponse = zod.array(GetStylesResponseItem);
 
@@ -44,7 +49,7 @@ export const GenerateItineraryImageBody = zod.object({
     .describe("User's travel itinerary text (supports English and Chinese)"),
   styleId: zod.string().describe("Style ID to use for image generation"),
   language: zod
-    .enum(["en", "zh"])
+    .enum(["en", "zh", "es", "fr", "de", "ja", "ko", "pt", "it", "ar"])
     .optional()
     .describe("UI language preference"),
   imageSize: zod

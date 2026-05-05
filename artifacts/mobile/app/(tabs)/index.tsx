@@ -148,7 +148,7 @@ export default function HomeScreen() {
       setResultImage({
         base64: result.imageBase64,
         id: result.id,
-        styleName: isChinese ? (style?.nameCn ?? style?.name ?? "") : (style?.name ?? ""),
+        styleName: (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? style?.translations?.en?.name ?? "",
         prompt: result.prompt,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -400,7 +400,7 @@ export default function HomeScreen() {
                   >
                     <Text style={{ fontSize: 18 }}>{style.previewEmoji}</Text>
                     <Text style={[s.stylePillText, selected && s.stylePillTextSelected]}>
-                      {isChinese ? style.nameCn : style.name}
+                      {(isChinese ? style.translations?.zh?.name : style.translations?.en?.name) ?? style.translations?.en?.name ?? style.id}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -495,7 +495,7 @@ export default function HomeScreen() {
                     setResultImage({
                       base64: item.imageBase64,
                       id: item.id,
-                      styleName: isChinese ? (style?.nameCn ?? item.styleName) : item.styleName,
+                      styleName: (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? item.styleName,
                       prompt: item.prompt,
                     });
                     Haptics.selectionAsync();
@@ -507,7 +507,7 @@ export default function HomeScreen() {
                     resizeMode="cover"
                   />
                   <View style={s.historyCardBody}>
-                    <Text style={s.historyCardStyle}>{isChinese ? (styles_data.find((s) => s.id === item.styleId)?.nameCn ?? item.styleName) : item.styleName}</Text>
+                    <Text style={s.historyCardStyle}>{(isChinese ? styles_data.find((s) => s.id === item.styleId)?.translations?.zh?.name : styles_data.find((s) => s.id === item.styleId)?.translations?.en?.name) ?? item.styleName}</Text>
                     <Text style={s.historyCardText} numberOfLines={2}>{item.itinerary}</Text>
                   </View>
                 </TouchableOpacity>

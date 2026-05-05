@@ -101,38 +101,39 @@ components:
       required:
         - status
 
+    StyleTranslation:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+      required:
+        - name
+        - description
+
     Style:
       type: object
       properties:
         id:
           type: string
           description: Unique style identifier
-        name:
-          type: string
-          description: Display name (English)
-        nameCn:
-          type: string
-          description: Display name (Chinese)
-        description:
-          type: string
-          description: Style description (English)
-        descriptionCn:
-          type: string
-          description: Style description (Chinese)
         promptSuffix:
           type: string
           description: Style-specific prompt instructions appended to the user's itinerary
         previewEmoji:
           type: string
           description: Emoji representing the style
+        translations:
+          type: object
+          description: Map of language code to localized name/description
+          additionalProperties:
+            $ref: "#/components/schemas/StyleTranslation"
       required:
         - id
-        - name
-        - nameCn
-        - description
-        - descriptionCn
         - promptSuffix
         - previewEmoji
+        - translations
 
     GenerateItineraryRequest:
       type: object
@@ -145,7 +146,7 @@ components:
           description: Style ID to use for image generation
         language:
           type: string
-          enum: [en, zh]
+          enum: [en, zh, es, fr, de, ja, ko, pt, it, ar]
           description: UI language preference
         imageSize:
           type: string

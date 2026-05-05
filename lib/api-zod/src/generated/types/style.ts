@@ -5,20 +5,15 @@
  * Travel Itinerary Image Generator API
  * OpenAPI spec version: 0.1.0
  */
+import type { StyleTranslations } from "./styleTranslations";
 
 export interface Style {
   /** Unique style identifier */
   id: string;
-  /** Display name (English) */
-  name: string;
-  /** Display name (Chinese) */
-  nameCn: string;
-  /** Style description (English) */
-  description: string;
-  /** Style description (Chinese) */
-  descriptionCn: string;
   /** Style-specific prompt instructions appended to the user's itinerary */
   promptSuffix: string;
   /** Emoji representing the style */
   previewEmoji: string;
+  /** Map of language code to localized name/description */
+  translations: StyleTranslations;
 }

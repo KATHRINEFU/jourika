@@ -14,14 +14,11 @@ const itineraryRouter = Router();
 // GET /api/itinerary/styles
 itineraryRouter.get("/itinerary/styles", async (req, res) => {
   try {
-    const styles = STYLES.map(({ id, name, nameCn, description, descriptionCn, promptSuffix, previewEmoji }) => ({
+    const styles = STYLES.map(({ id, promptSuffix, previewEmoji, translations }) => ({
       id,
-      name,
-      nameCn,
-      description,
-      descriptionCn,
       promptSuffix,
       previewEmoji,
+      translations,
     }));
     res.json(styles);
   } catch (err) {
@@ -62,10 +59,19 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
   }, 20_000);
 
   try {
-    const langInstruction =
-      language === "zh"
-        ? "Write all text labels, place names, tips, and annotations on the image in Chinese (中文)."
-        : "Write all text labels, place names, tips, and annotations in English.";
+    const LANGUAGE_INSTRUCTIONS: Record<string, string> = {
+      en: "Write all text labels, place names, tips, signage, and annotations on the image in English.",
+      zh: "Write all text labels, place names, tips, signage, and annotations on the image in Chinese (中文).",
+      es: "Write all text labels, place names, tips, signage, and annotations on the image in Spanish (Español).",
+      fr: "Write all text labels, place names, tips, signage, and annotations on the image in French (Français).",
+      de: "Write all text labels, place names, tips, signage, and annotations on the image in German (Deutsch).",
+      ja: "Write all text labels, place names, tips, signage, and annotations on the image in Japanese (日本語).",
+      ko: "Write all text labels, place names, tips, signage, and annotations on the image in Korean (한국어).",
+      pt: "Write all text labels, place names, tips, signage, and annotations on the image in Portuguese (Português).",
+      it: "Write all text labels, place names, tips, signage, and annotations on the image in Italian (Italiano).",
+      ar: "Write all text labels, place names, tips, signage, and annotations on the image in Arabic (العربية), using right-to-left script.",
+    };
+    const langInstruction = LANGUAGE_INSTRUCTIONS[language] ?? LANGUAGE_INSTRUCTIONS.en;
 
     // ---- Geographic enrichment (best-effort; never blocks generation) ----
     let geoContext = "";
@@ -122,7 +128,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
       .values({
         itinerary,
         styleId,
-        styleName: style.name,
+        styleName: style.translations.en?.name ?? style.id,
         prompt,
         imageBase64,
         language,
