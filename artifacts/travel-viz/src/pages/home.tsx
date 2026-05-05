@@ -646,7 +646,7 @@ export default function Home() {
           </p>
         </section>
 
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
           <div className="lg:col-span-5 space-y-6">
             <Card className="border-border/60 shadow-sm">
               <CardContent className="p-6 space-y-6">
@@ -743,10 +743,10 @@ export default function Home() {
             </Card>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="sticky top-24">
+          <div className="lg:col-span-7 lg:h-full">
+            <div className="lg:sticky lg:top-24 lg:h-full">
               {currentResult ? (
-                <div className="space-y-4 animate-in fade-in zoom-in duration-500">
+                <div className="space-y-4 animate-in fade-in zoom-in duration-500 lg:h-full lg:flex lg:flex-col">
                   <button
                     type="button"
                     onClick={() => setLightboxImage({
@@ -756,14 +756,14 @@ export default function Home() {
                         : currentResult.styleName,
                     })}
                     aria-label={a.enlargeImage}
-                    className="group relative block w-full rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-white p-2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="group relative block w-full lg:flex-1 lg:min-h-0 rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-white p-2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                     data-testid="button-enlarge-result"
                   >
                     <img
                       src={`data:image/png;base64,${currentResult.imageBase64}`}
                       alt="Generated Travel Map"
                       data-testid="img-result"
-                      className="w-full h-auto object-cover rounded-xl"
+                      className="w-full h-auto lg:h-full lg:object-contain object-cover rounded-xl"
                     />
                     <div className="absolute top-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none">
                       <Maximize2 className="w-4 h-4" />
@@ -794,7 +794,7 @@ export default function Home() {
                   </div>
                 </div>
               ) : (
-                <div className="aspect-[4/3] rounded-2xl border-2 border-dashed border-border/60 bg-muted/30 flex flex-col items-center justify-center text-muted-foreground p-8 text-center space-y-4">
+                <div className="aspect-[4/3] lg:aspect-auto lg:h-full rounded-2xl border-2 border-dashed border-border/60 bg-muted/30 flex flex-col items-center justify-center text-muted-foreground p-8 text-center space-y-4">
                   <ImageIcon className="w-16 h-16 opacity-20" />
                   <p className="font-serif max-w-sm">{t.emptyResult}</p>
                 </div>
