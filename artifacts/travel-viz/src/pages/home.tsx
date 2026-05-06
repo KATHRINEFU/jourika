@@ -11,7 +11,7 @@ import {
   useDeleteGeneration,
   useUpdateGeneration,
 } from "@workspace/api-client-react";
-import { ShareMenu, ActionsMenu, type JourneyActionLabels } from "@/components/journey-actions";
+import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@/components/journey-actions";
 import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
@@ -491,6 +491,7 @@ export default function Home() {
 
   const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string; itinerary: string } | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{ base64: string; alt: string } | null>(null);
+  const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
 
   // Close the lightbox on Escape key.
   useEffect(() => {
@@ -542,23 +543,42 @@ export default function Home() {
   const updateMutation = useUpdateGeneration({
     mutation: {
       onSuccess: (data) => {
-        queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
+        // Patch the cache in place — don't invalidate, since the optimistic
+        // update already painted the new title and a refetch would briefly
+        // flicker if it lands before the user has time to register the change.
+        queryClient.setQueryData(
+          getGetGenerationHistoryQueryKey(),
+          (old: typeof history | undefined) =>
+            old?.map((r) => (r.id === data.id ? { ...r, ...data } : r))
+        );
         setCurrentResult((prev) =>
           prev && prev.id === data.id ? { ...prev, title: data.title ?? null } : prev
         );
         toast({ title: a.renameSuccessTitle, description: a.renameSuccessDesc });
       },
       onError: (error) => {
+        // Optimistic update failed — refetch to restore truth.
+        queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
         toast({ variant: "destructive", title: t.errorTitle, description: error.message || t.errorDesc });
       },
     },
   });
 
-  const handleRename = (id: string, currentTitle: string | null | undefined) => {
-    const next = window.prompt(a.renamePrompt, currentTitle ?? "");
-    if (next === null) return;
+  const handleRename = (id: string) => {
+    setEditingTitleId(id);
+  };
+
+  const handleSaveTitle = (id: string, next: string, prevTitle: string | null | undefined) => {
+    setEditingTitleId(null);
     const trimmed = next.trim();
-    if (!trimmed || trimmed === (currentTitle ?? "")) return;
+    if (!trimmed || trimmed === (prevTitle ?? "")) return;
+    // Optimistic: paint immediately, then mutate.
+    queryClient.setQueryData(
+      getGetGenerationHistoryQueryKey(),
+      (old: typeof history | undefined) =>
+        old?.map((r) => (r.id === id ? { ...r, title: trimmed } : r))
+    );
+    setCurrentResult((prev) => (prev && prev.id === id ? { ...prev, title: trimmed } : prev));
     updateMutation.mutate({ id, data: { title: trimmed } });
   };
 
@@ -869,7 +889,7 @@ export default function Home() {
                       />
                       <ActionsMenu
                         labels={journeyActionLabels}
-                        onRename={() => handleRename(currentResult.id, currentResult.title)}
+                        onRename={() => handleRename(currentResult.id)}
                         onReuse={() => handleReuseItinerary(currentResult.itinerary)}
                         onDelete={() => handleDeleteJourney(currentResult.id)}
                         isBusy={deleteMutation.isPending && deleteMutation.variables?.id === currentResult.id}
@@ -879,13 +899,32 @@ export default function Home() {
                   </div>
                   <div className="flex items-center justify-between px-2">
                     <div className="space-y-1">
-                      <div className="font-serif font-medium text-lg">{
-                        (() => {
+                      <div className="font-serif font-medium text-lg flex items-center gap-1 flex-wrap">
+                        {(() => {
                           const matched = currentResult.styleId ? styles?.find(s => s.id === currentResult.styleId) : undefined;
                           const styleName = matched ? getStyleTranslation(matched, language).name : currentResult.styleName;
-                          return currentResult.title ? `${styleName} · ${currentResult.title}` : styleName;
-                        })()
-                      }</div>
+                          const isEditingThis = editingTitleId === currentResult.id;
+                          const showTitle = !!currentResult.title || isEditingThis;
+                          return (
+                            <>
+                              <span>{styleName}</span>
+                              {showTitle && <span className="text-muted-foreground">·</span>}
+                              {showTitle && (
+                                <InlineTitle
+                                  value={currentResult.title ?? ""}
+                                  isEditing={isEditingThis}
+                                  onSave={(v) => handleSaveTitle(currentResult.id, v, currentResult.title ?? null)}
+                                  onCancel={() => setEditingTitleId(null)}
+                                  placeholder={a.rename}
+                                  className="font-serif font-medium"
+                                  inputClassName="text-lg"
+                                  testId="result-title"
+                                />
+                              )}
+                            </>
+                          );
+                        })()}
+                      </div>
                       <div className="text-xs text-muted-foreground">
                         {formatDate(currentResult.createdAt)}
                       </div>
@@ -948,8 +987,16 @@ export default function Home() {
                           createdAt: record.createdAt,
                           itinerary: record.itinerary,
                         });
+                        // Also load the past trip into the editor controls so
+                        // the user can tweak and re-generate immediately.
+                        // Set the style id unconditionally — if `styles` is
+                        // still loading the chip will simply highlight once
+                        // the list arrives, rather than silently dropping.
+                        setItinerary(record.itinerary);
+                        setSelectedStyleId(record.styleId);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
+                      data-testid={`button-load-${record.id}`}
                       className="block w-full text-left cursor-pointer"
                     >
                       <div className="aspect-square rounded-xl overflow-hidden border border-border/50 bg-white p-1 shadow-sm transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-md">
@@ -959,12 +1006,37 @@ export default function Home() {
                           className="w-full h-full object-cover rounded-lg"
                         />
                       </div>
-                      <div className="mt-3">
-                        <div className="font-serif font-medium line-clamp-1">{heading}</div>
-                        <div className="text-xs text-muted-foreground truncate">{record.itinerary}</div>
-                        <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
-                      </div>
                     </button>
+                    {/* Title + meta sit OUTSIDE the load-button so the inline
+                        rename input can take focus without bubbling a click
+                        that would re-load the journey. */}
+                    <div className="mt-3">
+                      <div className={`font-serif font-medium flex items-center gap-1 flex-wrap ${editingTitleId === record.id ? "" : "line-clamp-1"}`}>
+                        {(() => {
+                          const isEditingThis = editingTitleId === record.id;
+                          const showTitle = !!record.title || isEditingThis;
+                          return (
+                            <>
+                              <span>{localizedName}</span>
+                              {showTitle && <span className="text-muted-foreground">·</span>}
+                              {showTitle && (
+                                <InlineTitle
+                                  value={record.title ?? ""}
+                                  isEditing={isEditingThis}
+                                  onSave={(v) => handleSaveTitle(record.id, v, record.title)}
+                                  onCancel={() => setEditingTitleId(null)}
+                                  placeholder={a.rename}
+                                  className="font-serif font-medium"
+                                  testId={`history-${record.id}-title`}
+                                />
+                              )}
+                            </>
+                          );
+                        })()}
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">{record.itinerary}</div>
+                      <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
+                    </div>
                     <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
                       <ShareMenu
                         imageBase64={record.imageBase64}
@@ -976,7 +1048,7 @@ export default function Home() {
                       />
                       <ActionsMenu
                         labels={journeyActionLabels}
-                        onRename={() => handleRename(record.id, record.title)}
+                        onRename={() => handleRename(record.id)}
                         onReuse={() => handleReuseItinerary(record.itinerary)}
                         onDelete={() => handleDeleteJourney(record.id)}
                         isBusy={isDeleting}

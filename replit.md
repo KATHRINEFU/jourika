@@ -45,9 +45,11 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 Both the result image and every past-journey card render two hover-revealed icon buttons in the top-right corner via `artifacts/travel-viz/src/components/journey-actions.tsx`:
 
 - **ShareMenu** — Share to X / Threads / Instagram. Each option triggers a same-doc anchor download of the PNG (since the image is base64-only, no public URL) and opens the platform's compose intent (`x.com/intent/post`, `threads.net/intent/post`) prefilled with the journey heading. Instagram has no compose URL — toast prompts the user to attach the downloaded file in the IG app. Custom inline SVG icons for X / Threads / Instagram (lucide doesn't ship Threads).
-- **ActionsMenu** — Rename (window.prompt → PATCH), "Use this itinerary" (loads itinerary text back into the textarea + smooth-scrolls to top), Delete (existing flow). Both menus stop propagation so the parent enlarge/load button doesn't fire when the trigger is clicked.
+- **ActionsMenu** — Rename (toggles `editingTitleId` → inline `<InlineTitle>` input replaces the heading text; Enter/blur saves, Esc cancels), "Use this itinerary" (loads itinerary text back into the textarea + smooth-scrolls to top), Delete (existing flow). Both menus stop propagation so the parent enlarge/load button doesn't fire when the trigger is clicked.
 
-`useUpdateGeneration` invalidates `getGetGenerationHistoryQueryKey()` and patches `currentResult.title` in place on success. `currentResult` now carries `itinerary: string` so Reuse works from the result panel as well as the history grid.
+Rename is **optimistic**: `handleSaveTitle` patches the history list via `queryClient.setQueryData(getGetGenerationHistoryQueryKey(), …)` and patches `currentResult.title` immediately, then fires the mutation. `useUpdateGeneration.onSuccess` re-applies the server payload via `setQueryData` (no `invalidateQueries` — that would trigger a refetch and flicker the freshly-painted title). On error it falls back to `invalidateQueries` to restore truth.
+
+Clicking a past-journey card not only loads its image into the result panel but also calls `setItinerary(record.itinerary)` and `setSelectedStyleId(record.styleId)` (when the style still exists) so the user can tweak and re-generate immediately. The history-card title + meta now sit **outside** the click-target `<button>` so the inline rename input can take focus without bubbling a click that would re-load the journey. `currentResult` carries `itinerary: string` so Reuse works from the result panel as well as the history grid.
 
 ## Database
 

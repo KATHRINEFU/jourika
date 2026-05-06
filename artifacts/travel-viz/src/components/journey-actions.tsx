@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Share2, MoreHorizontal, Pencil, RotateCcw, Trash2, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
@@ -6,6 +7,81 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+
+export function InlineTitle({
+  value,
+  isEditing,
+  onSave,
+  onCancel,
+  placeholder,
+  className,
+  inputClassName,
+  testId,
+}: {
+  value: string;
+  isEditing: boolean;
+  onSave: (next: string) => void;
+  onCancel: () => void;
+  placeholder?: string;
+  className?: string;
+  inputClassName?: string;
+  testId?: string;
+}) {
+  const [local, setLocal] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isEditing) {
+      setLocal(value);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      });
+    }
+  }, [isEditing, value]);
+
+  if (!isEditing) {
+    return (
+      <span className={className} data-testid={testId}>
+        {value || placeholder || ""}
+      </span>
+    );
+  }
+
+  const commit = () => {
+    const trimmed = local.trim();
+    if (!trimmed || trimmed === value) {
+      onCancel();
+    } else {
+      onSave(trimmed);
+    }
+  };
+
+  return (
+    <input
+      ref={inputRef}
+      type="text"
+      value={local}
+      maxLength={120}
+      placeholder={placeholder}
+      data-testid={testId}
+      onChange={(e) => setLocal(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          onCancel();
+        }
+      }}
+      onBlur={commit}
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      className={`bg-background border border-input rounded px-1.5 py-0.5 outline-none focus:ring-2 focus:ring-primary/40 min-w-0 ${inputClassName ?? ""} ${className ?? ""}`}
+    />
+  );
+}
 
 export type JourneyActionLabels = {
   share: string;
