@@ -40,15 +40,22 @@ const proxyImageModel = "gpt-image-1";
 const imageModel = useDirectOpenAI ? directImageModel : proxyImageModel;
 
 export type ImageSize = "1024x1024" | "1536x1024" | "1024x1536" | "auto";
+export type ImageQuality = "low" | "medium" | "high" | "auto";
 
 export async function generateImageBuffer(
   prompt: string,
-  size: ImageSize = "1024x1024"
+  size: ImageSize = "1024x1024",
+  quality: ImageQuality = "medium"
 ): Promise<Buffer> {
+  // Default `quality` is "medium" — the model's `auto` setting biases toward
+  // "high", which makes a single image take 100–250 s on gpt-image-2.
+  // "medium" typically returns in 30–60 s with only modest detail loss for
+  // poster-style illustrations like ours; "low" is ~5× faster than "high".
   const response = await imageClient.images.generate({
     model: imageModel,
     prompt,
     size,
+    quality,
   });
   const base64 = (response.data ?? [])[0]?.b64_json ?? "";
   return Buffer.from(base64, "base64");

@@ -123,8 +123,26 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
 
     const prompt = `Create a beautiful illustrated travel itinerary map for the following trip:\n\n${itinerary}\n\n${langInstruction}\n\n${style.promptSuffix}\n\nImportant: Show all stops on the map with a clear route connecting them in order. At each stop, include a small illustrated icon of the most iconic sight and 1-2 practical travel tips. Make the route path clearly visible. The overall composition should be a shareable, poster-quality travel illustration.${geoSection}`;
 
-    const buffer = await generateImageBuffer(prompt, imageSize as "1024x1024" | "1536x1024" | "1024x1536");
+    // Time the actual image-model call so future slow generations have a
+    // breakdown in the logs (geo enrichment is already logged above).
+    const tImage = Date.now();
+    const buffer = await generateImageBuffer(
+      prompt,
+      imageSize as "1024x1024" | "1536x1024" | "1024x1536",
+      "medium"
+    );
+    const imageMs = Date.now() - tImage;
     const imageBase64 = buffer.toString("base64");
+    req.log.info(
+      {
+        imageMs,
+        imageSize,
+        quality: "medium",
+        imageBytes: buffer.length,
+        promptChars: prompt.length,
+      },
+      "image generation complete"
+    );
 
     const [record] = await db
       .insert(generationsTable)
