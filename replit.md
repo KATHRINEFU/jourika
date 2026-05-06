@@ -51,6 +51,21 @@ Rename is **optimistic**: `handleSaveTitle` patches the history list via `queryC
 
 Clicking a past-journey card not only loads its image into the result panel but also calls `setItinerary(record.itinerary)` and `setSelectedStyleId(record.styleId)` (when the style still exists) so the user can tweak and re-generate immediately. The history-card title + meta now sit **outside** the click-target `<button>` so the inline rename input can take focus without bubbling a click that would re-load the journey. `currentResult` carries `itinerary: string` so Reuse works from the result panel as well as the history grid.
 
+## Reveal screen (post-generation share moment)
+
+After every successful generation `home.tsx` opens a full-screen cinematic `RevealScreen` (`artifacts/travel-viz/src/components/reveal-screen.tsx`) instead of just a success toast. Goal: an emotionally engaging "ta-da" moment that nudges the user to share immediately.
+
+- Dark gradient backdrop (`#0B0B0F → #1A1A24`) with `backdrop-blur-2xl` and a soft radial vignette. Click the backdrop or press Esc to dismiss; body scroll is locked while open.
+- Image reveal: framer-motion animation from `{opacity:0, scale:0.92, blur:8px}` → `{opacity:1, scale:1, blur:0}` over 600ms with `cubic-bezier(0.22,1,0.36,1)`. Image is preloaded via a hidden `Image()` before the animation runs so decode never fights the reveal.
+- Sparkle overlay: 12 SVG four-pointed-star particles placed around the edges of the modal (never the center), animated with framer-motion (opacity 0→0.35→0, scale 0.4→1→0.6, slight rotation, staggered delays, `repeat: 1, repeatType: "reverse"`). Skipped Lottie/`lottie-react` to avoid adding a runtime dep + having to source/host a JSON asset — the framer-motion implementation looks the same and ships ~zero kb.
+- Headline copy ("this is so you." / "want to share it?") fades in with a 300ms delay after the image; en + zh strings are hand-written, all other languages fall back to en via `REVEAL_LABELS[language] ?? REVEAL_LABELS.en`.
+- Three glassmorphism action buttons stagger-slide in from below (80ms apart):
+  - **Share as Story** — generates a 1080×1920 9:16 padded variant via `lib/image-variants.ts` (canvas drops the original onto the same dark gradient with a soft drop-shadow + matching rounded corners) and downloads it.
+  - **Share as Post** — same flow but 1080×1080 1:1.
+  - **Save** — downloads the original PNG.
+
+The success toast that previously fired on generation completion was removed in favor of the reveal — they were redundant. The reveal stores its own `{imageBase64, filename}` snapshot so dismissing it doesn't depend on `currentResult` (which the user can swap by clicking a history card).
+
 ## Database
 
 - Table: `generations` — stores id, itinerary, title (nullable), styleId, styleName, language, imageSize, imageBase64 (raw base64), prompt, geoContext, createdAt

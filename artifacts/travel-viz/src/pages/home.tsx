@@ -12,6 +12,7 @@ import {
   useUpdateGeneration,
 } from "@workspace/api-client-react";
 import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@/components/journey-actions";
+import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
@@ -458,6 +459,35 @@ const ACTION_LABELS: Record<LanguageCode, ActionLabels> = {
   },
 };
 
+// Cinematic reveal modal copy. We only ship hand-crafted strings for the
+// two primary locales (English + Chinese); every other language falls back
+// to English at the call site to avoid bloating this file with translations
+// that the product team hasn't reviewed yet.
+const REVEAL_LABELS: Partial<Record<LanguageCode, RevealLabels>> & { en: RevealLabels } = {
+  en: {
+    headline: "this is so you.",
+    subhead: "want to share it?",
+    shareStory: "Share as Story",
+    sharePost: "Share as Post",
+    save: "Save",
+    close: "Close",
+    variantSavedTitle: "Saved to your device",
+    variantSavedDesc: "Drop it into your Story or feed.",
+    variantFailedTitle: "Couldn't prepare that variant — try again",
+  },
+  zh: {
+    headline: "这就是你。",
+    subhead: "想要分享吗？",
+    shareStory: "分享为快拍",
+    sharePost: "分享为帖子",
+    save: "保存",
+    close: "关闭",
+    variantSavedTitle: "已保存到设备",
+    variantSavedDesc: "可以发到你的快拍或动态啦。",
+    variantFailedTitle: "生成失败，请重试",
+  },
+};
+
 const DATE_LOCALES: Record<LanguageCode, Locale> = {
   en: enUS,
   zh: zhCN,
@@ -492,6 +522,11 @@ export default function Home() {
   const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string; itinerary: string } | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{ base64: string; alt: string } | null>(null);
   const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
+  // Cinematic reveal modal triggered right after a successful generation.
+  // Stores its own snapshot of the freshly-rendered image so dismissing
+  // doesn't depend on currentResult (which the user can swap by clicking a
+  // history card).
+  const [reveal, setReveal] = useState<{ imageBase64: string; filename: string } | null>(null);
   // Coordinates the Share + "..." dropdowns so only one is ever open at a
   // time across the whole page (otherwise both can be visible simultaneously
   // since they're independent Radix DropdownMenu instances). Keys are
@@ -600,6 +635,8 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const revealLabels: RevealLabels = REVEAL_LABELS[language] ?? REVEAL_LABELS.en;
+
   const journeyActionLabels: JourneyActionLabels = {
     share: a.share,
     shareToX: a.shareToX,
@@ -651,9 +688,11 @@ export default function Home() {
           itinerary,
         });
 
-        toast({
-          title: t.successTitle,
-          description: t.successDesc,
+        // Open the cinematic reveal — the success toast becomes redundant
+        // when we have a full-screen celebratory moment, so skip it here.
+        setReveal({
+          imageBase64: data.imageBase64,
+          filename: `journey-${data.id}.png`,
         });
       },
       onError: (error) => {
@@ -1107,6 +1146,15 @@ export default function Home() {
           />
         </div>
       )}
+
+      <RevealScreen
+        open={!!reveal}
+        imageBase64={reveal?.imageBase64 ?? ""}
+        filename={reveal?.filename ?? "journey.png"}
+        labels={revealLabels}
+        onClose={() => setReveal(null)}
+        onToast={toast}
+      />
     </div>
   );
 }
