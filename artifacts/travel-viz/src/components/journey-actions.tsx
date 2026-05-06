@@ -144,6 +144,7 @@ export function ShareMenu({
   imageBase64,
   filename,
   shareText,
+  shareUrl,
   labels,
   onToast,
   testIdPrefix,
@@ -153,6 +154,13 @@ export function ShareMenu({
   imageBase64: string;
   filename: string;
   shareText: string;
+  // Public URL of an HTML page that exposes og:image meta tags pointing
+  // at the generated map. We pass this as `&url=` to X / Threads so their
+  // crawlers can render a "summary_large_image" card with the map inline
+  // — web intents have no way to attach a raw image, this is the only
+  // workaround. When undefined (e.g. ephemeral results not yet persisted)
+  // we omit the url param and the post is text-only.
+  shareUrl?: string;
   labels: JourneyActionLabels;
   onToast: (msg: { title: string; description?: string }) => void;
   testIdPrefix: string;
@@ -164,14 +172,13 @@ export function ShareMenu({
     // available — on macOS desktop it pops the native share sheet instead
     // of going straight to X, which the user found confusing. Going
     // straight to the X / Threads compose tab is more predictable. The
-    // tradeoff: web intents don't accept image attachments, so the image
-    // can't auto-attach to the post. The user can save the image from the
-    // result panel separately if they want to attach it.
+    // image attaches via og:image on shareUrl (see prop comment above).
     const text = encodeURIComponent(shareText);
+    const urlParam = shareUrl ? `&url=${encodeURIComponent(shareUrl)}` : "";
     if (platform === "x") {
-      openCompose(`https://x.com/intent/post?text=${text}`);
+      openCompose(`https://x.com/intent/post?text=${text}${urlParam}`);
     } else if (platform === "threads") {
-      openCompose(`https://www.threads.net/intent/post?text=${text}`);
+      openCompose(`https://www.threads.net/intent/post?text=${text}${urlParam}`);
     } else {
       // Instagram has no web compose URL — download so the user can
       // attach it manually in the IG app.

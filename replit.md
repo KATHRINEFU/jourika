@@ -39,6 +39,12 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 - `GET /api/itinerary/history` — returns last 20 generations from DB
 - `PATCH /api/itinerary/history/:id` — updates a generation's title (body: `{title: string (1-120 chars)}`); returns the full record, 404 if not found
 - `DELETE /api/itinerary/history/:id` — removes a generation row by id; returns `{id}` on success, 404 if not found
+- `GET /api/share/:id` — public HTML landing page for X/Threads/FB crawlers. Renders `<meta property="og:image">` + `twitter:card=summary_large_image` so X embeds the map inline. Humans get an instant `<meta refresh>` + JS bounce to `/`. Validates `:id` is a uuid up-front (404 otherwise) so non-uuid scraper hits don't blow up the drizzle query. See `artifacts/api-server/src/routes/share.ts`.
+- `GET /api/share/:id/image.png` — serves the raw PNG bytes for the share page's og:image. `Cache-Control: public, max-age=31536000, immutable` since the id is immutable.
+
+## Social sharing
+
+X's `/intent/post` web intent has no parameter for image attachments — the only reliable way to get the map into a posted tweet is via og:image on a public landing page. `ShareMenu` in `artifacts/travel-viz/src/components/journey-actions.tsx` builds `https://x.com/intent/post?text=…&url=${origin}/api/share/${id}`; X's crawler fetches that share page and renders a summary_large_image card with the PNG inline. Same trick for Threads. Instagram has no web composer so we still just download the PNG and toast the user. We deliberately do NOT use the Web Share API on desktop — it pops the macOS native share sheet instead of going to X, which the user found confusing. og:image cache caveat: X caches each share URL aggressively (~24h), but every generation has a fresh uuid so this only matters if a row is mutated (rename does not change the image, so it's fine).
 
 ## Journey actions (Share + "...")
 

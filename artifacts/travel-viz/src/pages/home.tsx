@@ -973,6 +973,7 @@ export default function Home() {
                         imageBase64={currentResult.imageBase64}
                         filename={`journey-${currentResult.id}.png`}
                         shareText={buildShareText(currentResult.title || currentResult.styleName)}
+                        shareUrl={`${window.location.origin}/api/share/${currentResult.id}`}
                         labels={journeyActionLabels}
                         onToast={toast}
                         testIdPrefix="result"
@@ -1131,6 +1132,7 @@ export default function Home() {
                         imageBase64={record.imageBase64}
                         filename={`journey-${record.id}.png`}
                         shareText={buildShareText(record.title || record.styleName)}
+                        shareUrl={`${window.location.origin}/api/share/${record.id}`}
                         labels={journeyActionLabels}
                         onToast={toast}
                         testIdPrefix={`history-${record.id}`}
