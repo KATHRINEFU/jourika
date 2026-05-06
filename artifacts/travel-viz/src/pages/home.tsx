@@ -987,13 +987,10 @@ export default function Home() {
                           createdAt: record.createdAt,
                           itinerary: record.itinerary,
                         });
-                        // Also load the past trip into the editor controls so
-                        // the user can tweak and re-generate immediately.
-                        // Set the style id unconditionally — if `styles` is
-                        // still loading the chip will simply highlight once
-                        // the list arrives, rather than silently dropping.
-                        setItinerary(record.itinerary);
-                        setSelectedStyleId(record.styleId);
+                        // Only load the image into the result panel — do NOT
+                        // overwrite whatever the user is currently typing in
+                        // the editor. To reuse the itinerary text, they can
+                        // open the "..." menu → "Use this itinerary".
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                       data-testid={`button-load-${record.id}`}
