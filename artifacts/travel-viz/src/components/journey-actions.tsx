@@ -144,6 +144,8 @@ export function ShareMenu({
   labels,
   onToast,
   testIdPrefix,
+  open,
+  onOpenChange,
 }: {
   imageBase64: string;
   filename: string;
@@ -151,6 +153,8 @@ export function ShareMenu({
   labels: JourneyActionLabels;
   onToast: (msg: { title: string; description?: string }) => void;
   testIdPrefix: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const handleShare = (platform: "x" | "threads" | "instagram") => {
     downloadImage(imageBase64, filename);
@@ -164,7 +168,7 @@ export function ShareMenu({
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -173,7 +177,6 @@ export function ShareMenu({
           data-testid={`${testIdPrefix}-share`}
           onClick={(e) => {
             e.stopPropagation();
-            e.preventDefault();
           }}
           className={buttonClass}
         >
@@ -202,6 +205,8 @@ export function ActionsMenu({
   onDelete,
   isBusy,
   testIdPrefix,
+  open,
+  onOpenChange,
 }: {
   labels: JourneyActionLabels;
   onRename: () => void;
@@ -209,9 +214,16 @@ export function ActionsMenu({
   onDelete: () => void;
   isBusy?: boolean;
   testIdPrefix: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
+  // When the user picks "Rename", we hand focus to the inline title input.
+  // Radix's default behavior is to restore focus to the trigger button on
+  // close, which would immediately steal focus from the input and trigger
+  // its onBlur (collapsing the editor again). We suppress that for rename.
+  const suppressNextAutoFocus = useRef(false);
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -221,15 +233,29 @@ export function ActionsMenu({
           disabled={isBusy}
           onClick={(e) => {
             e.stopPropagation();
-            e.preventDefault();
           }}
           className={buttonClass}
         >
           {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <MoreHorizontal className="w-4 h-4" />}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-        <DropdownMenuItem onSelect={onRename} data-testid={`${testIdPrefix}-rename`}>
+      <DropdownMenuContent
+        align="end"
+        onClick={(e) => e.stopPropagation()}
+        onCloseAutoFocus={(e) => {
+          if (suppressNextAutoFocus.current) {
+            e.preventDefault();
+            suppressNextAutoFocus.current = false;
+          }
+        }}
+      >
+        <DropdownMenuItem
+          onSelect={() => {
+            suppressNextAutoFocus.current = true;
+            onRename();
+          }}
+          data-testid={`${testIdPrefix}-rename`}
+        >
           <Pencil className="w-4 h-4 mr-2" /> {labels.rename}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={onReuse} data-testid={`${testIdPrefix}-reuse`}>

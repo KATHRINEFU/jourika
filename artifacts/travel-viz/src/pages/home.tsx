@@ -492,6 +492,18 @@ export default function Home() {
   const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string; itinerary: string } | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{ base64: string; alt: string } | null>(null);
   const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
+  // Coordinates the Share + "..." dropdowns so only one is ever open at a
+  // time across the whole page (otherwise both can be visible simultaneously
+  // since they're independent Radix DropdownMenu instances). Keys are
+  // `${kind}:${prefix}` e.g. "share:result", "more:history-abc123".
+  const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
+  const menuOpenProps = (kind: "share" | "more", prefix: string) => {
+    const key = `${kind}:${prefix}`;
+    return {
+      open: openMenuKey === key,
+      onOpenChange: (o: boolean) => setOpenMenuKey(o ? key : (cur) => (cur === key ? null : cur)),
+    };
+  };
 
   // Close the lightbox on Escape key.
   useEffect(() => {
@@ -886,6 +898,7 @@ export default function Home() {
                         labels={journeyActionLabels}
                         onToast={toast}
                         testIdPrefix="result"
+                        {...menuOpenProps("share", "result")}
                       />
                       <ActionsMenu
                         labels={journeyActionLabels}
@@ -894,6 +907,7 @@ export default function Home() {
                         onDelete={() => handleDeleteJourney(currentResult.id)}
                         isBusy={deleteMutation.isPending && deleteMutation.variables?.id === currentResult.id}
                         testIdPrefix="result"
+                        {...menuOpenProps("more", "result")}
                       />
                     </div>
                   </div>
@@ -1042,6 +1056,7 @@ export default function Home() {
                         labels={journeyActionLabels}
                         onToast={toast}
                         testIdPrefix={`history-${record.id}`}
+                        {...menuOpenProps("share", `history-${record.id}`)}
                       />
                       <ActionsMenu
                         labels={journeyActionLabels}
@@ -1050,6 +1065,7 @@ export default function Home() {
                         onDelete={() => handleDeleteJourney(record.id)}
                         isBusy={isDeleting}
                         testIdPrefix={`history-${record.id}`}
+                        {...menuOpenProps("more", `history-${record.id}`)}
                       />
                     </div>
                   </div>
