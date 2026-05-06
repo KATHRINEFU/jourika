@@ -105,7 +105,10 @@ function downloadImage(base64: string, filename: string) {
 }
 
 function openCompose(url: string) {
-  window.open(url, "_blank", "noopener,noreferrer,width=600,height=620");
+  // Open in a new browser tab (not a popup window). Omitting the size
+  // features makes the browser respect the user's tab-vs-window preference
+  // and pop-up blockers are far less aggressive about plain `_blank` links.
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function XIcon({ className }: { className?: string }) {
@@ -157,14 +160,22 @@ export function ShareMenu({
   onOpenChange?: (open: boolean) => void;
 }) {
   const handleShare = (platform: "x" | "threads" | "instagram") => {
-    downloadImage(imageBase64, filename);
     const text = encodeURIComponent(shareText);
     if (platform === "x") {
+      // X and Threads have web compose intents — just open them in a new
+      // tab. The user can attach the image manually from the result panel
+      // (Save / right-click) if they want to; auto-downloading every time
+      // they hit Share felt intrusive.
       openCompose(`https://x.com/intent/post?text=${text}`);
     } else if (platform === "threads") {
       openCompose(`https://www.threads.net/intent/post?text=${text}`);
+    } else {
+      // Instagram has no web compose URL, so the only useful thing we can
+      // do is download the file and prompt the user to attach it in the
+      // IG app.
+      downloadImage(imageBase64, filename);
+      onToast({ title: labels.share, description: labels.shareDownloaded });
     }
-    onToast({ title: labels.share, description: labels.shareDownloaded });
   };
 
   return (
