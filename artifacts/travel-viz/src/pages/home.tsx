@@ -37,6 +37,7 @@ type Translation = {
   title: string;
   subtitle: string;
   itineraryLabel: string;
+  clearItinerary: string;
   styleLabel: string;
   sizeLabel: string;
   generateBtn: string;
@@ -65,6 +66,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "Wanderlust Maps",
     subtitle: "Turn your itinerary into a beautiful illustrated map",
     itineraryLabel: "Your Itinerary",
+    clearItinerary: "Clear itinerary",
     styleLabel: "Choose a Style",
     sizeLabel: "Image Size",
     generateBtn: "Generate Map",
@@ -91,6 +93,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "旅行路线生成器",
     subtitle: "将您的行程转化为精美的插画地图",
     itineraryLabel: "您的行程",
+    clearItinerary: "清空行程",
     styleLabel: "选择风格",
     sizeLabel: "图片尺寸",
     generateBtn: "生成地图",
@@ -117,6 +120,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "Mapas de Viaje",
     subtitle: "Convierte tu itinerario en un hermoso mapa ilustrado",
     itineraryLabel: "Tu Itinerario",
+    clearItinerary: "Borrar itinerario",
     styleLabel: "Elige un Estilo",
     sizeLabel: "Tamaño de Imagen",
     generateBtn: "Generar Mapa",
@@ -143,6 +147,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "Cartes de Voyage",
     subtitle: "Transformez votre itinéraire en une belle carte illustrée",
     itineraryLabel: "Votre Itinéraire",
+    clearItinerary: "Effacer l'itinéraire",
     styleLabel: "Choisir un Style",
     sizeLabel: "Taille de l'Image",
     generateBtn: "Générer la Carte",
@@ -169,6 +174,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "Reisekarten",
     subtitle: "Verwandeln Sie Ihre Reiseroute in eine schöne illustrierte Karte",
     itineraryLabel: "Ihre Reiseroute",
+    clearItinerary: "Reiseroute löschen",
     styleLabel: "Stil wählen",
     sizeLabel: "Bildgröße",
     generateBtn: "Karte erstellen",
@@ -195,6 +201,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "旅程マップ",
     subtitle: "旅程を美しいイラストマップに変えましょう",
     itineraryLabel: "旅程",
+    clearItinerary: "旅程をクリア",
     styleLabel: "スタイルを選択",
     sizeLabel: "画像サイズ",
     generateBtn: "マップを生成",
@@ -221,6 +228,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "여행 지도",
     subtitle: "여행 일정을 아름다운 일러스트 지도로 만들어 보세요",
     itineraryLabel: "여행 일정",
+    clearItinerary: "일정 지우기",
     styleLabel: "스타일 선택",
     sizeLabel: "이미지 크기",
     generateBtn: "지도 생성",
@@ -247,6 +255,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "Mapas de Viagem",
     subtitle: "Transforme seu itinerário em um lindo mapa ilustrado",
     itineraryLabel: "Seu Itinerário",
+    clearItinerary: "Limpar itinerário",
     styleLabel: "Escolha um Estilo",
     sizeLabel: "Tamanho da Imagem",
     generateBtn: "Gerar Mapa",
@@ -273,6 +282,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "Mappe di Viaggio",
     subtitle: "Trasforma il tuo itinerario in una bella mappa illustrata",
     itineraryLabel: "Il tuo Itinerario",
+    clearItinerary: "Cancella itinerario",
     styleLabel: "Scegli uno Stile",
     sizeLabel: "Dimensione Immagine",
     generateBtn: "Genera Mappa",
@@ -299,6 +309,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     title: "خرائط الرحلات",
     subtitle: "حوّل خط سيرك إلى خريطة مصورة جميلة",
     itineraryLabel: "خط سيرك",
+    clearItinerary: "مسح خط السير",
     styleLabel: "اختر نمطاً",
     sizeLabel: "حجم الصورة",
     generateBtn: "إنشاء الخريطة",
@@ -815,13 +826,27 @@ export default function Home() {
                     <Map className="w-4 h-4 text-primary" />
                     {t.itineraryLabel}
                   </label>
-                  <Textarea
-                    data-testid="textarea-itinerary"
-                    placeholder={t.placeholder}
-                    value={itinerary}
-                    onChange={(e) => setItinerary(e.target.value)}
-                    className="min-h-[200px] resize-y bg-white focus-visible:ring-primary/50"
-                  />
+                  <div className="relative">
+                    <Textarea
+                      data-testid="textarea-itinerary"
+                      placeholder={t.placeholder}
+                      value={itinerary}
+                      onChange={(e) => setItinerary(e.target.value)}
+                      className="min-h-[200px] resize-y bg-white focus-visible:ring-primary/50 pr-10"
+                    />
+                    {itinerary.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setItinerary("")}
+                        aria-label={t.clearItinerary}
+                        title={t.clearItinerary}
+                        className="absolute top-2 right-2 inline-flex items-center justify-center w-7 h-7 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                        data-testid="button-clear-itinerary"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-3">

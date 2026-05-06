@@ -367,16 +367,39 @@ export default function HomeScreen() {
         {/* Itinerary Input */}
         <View style={s.section}>
           <Text style={s.label}>{isChinese ? "行程内容" : "Your Itinerary"}</Text>
-          <TextInput
-            style={s.textarea}
-            multiline
-            numberOfLines={6}
-            value={itinerary}
-            onChangeText={setItinerary}
-            placeholder={isChinese ? EXAMPLE_ZH : EXAMPLE_EN}
-            placeholderTextColor={colors.mutedForeground}
-            testID="textarea-itinerary"
-          />
+          <View style={{ position: "relative" }}>
+            <TextInput
+              style={[s.textarea, { paddingRight: 40 }]}
+              multiline
+              numberOfLines={6}
+              value={itinerary}
+              onChangeText={setItinerary}
+              placeholder={isChinese ? EXAMPLE_ZH : EXAMPLE_EN}
+              placeholderTextColor={colors.mutedForeground}
+              testID="textarea-itinerary"
+            />
+            {itinerary.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setItinerary("")}
+                accessibilityLabel={isChinese ? "清空行程" : "Clear itinerary"}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 8,
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "rgba(0,0,0,0.06)",
+                }}
+                testID="button-clear-itinerary"
+              >
+                <Text style={{ fontSize: 16, color: colors.mutedForeground, lineHeight: 18 }}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
 
         {/* Style Selector */}
