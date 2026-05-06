@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useQueryClient } from "@tanstack/react-query";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Haptics from "expo-haptics";
 import * as Sharing from "expo-sharing";
 import React, { useCallback, useRef, useState } from "react";
@@ -30,13 +30,24 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   getGetGenerationHistoryQueryKey,
   getGetStylesQueryKey,
+  useDeleteGeneration,
   useGenerateItineraryImage,
   useGetGenerationHistory,
+  useUpdateGeneration,
   useGetStyles,
 } from "@workspace/api-client-react";
 
 import { useColors } from "@/hooks/useColors";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  ActionIconButton,
+  RenameModal,
+  openActionsSheet,
+  openShareSheet,
+  type ActionLabels,
+  type ShareLabels,
+} from "@/components/JourneyActions";
+import { RevealScreen, type RevealLabels } from "@/components/RevealScreen";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -74,8 +85,12 @@ export default function HomeScreen() {
   const [itinerary, setItinerary] = useState("");
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string>("1536x1024");
-  const [resultImage, setResultImage] = useState<{ base64: string; id: string; styleName: string; title?: string | null; prompt: string } | null>(null);
+  const [resultImage, setResultImage] = useState<{ base64: string; id: string; styleId: string; styleName: string; title?: string | null; prompt: string; itinerary: string } | null>(null);
   const [fullScreenVisible, setFullScreenVisible] = useState(false);
+  const [revealVisible, setRevealVisible] = useState(false);
+  const [revealSnapshot, setRevealSnapshot] = useState<{ base64: string; id: string; heading: string } | null>(null);
+  const [renameTargetId, setRenameTargetId] = useState<string | null>(null);
+  const [renameInitialValue, setRenameInitialValue] = useState("");
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   const loadingInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -89,6 +104,8 @@ export default function HomeScreen() {
   });
 
   const generateMutation = useGenerateItineraryImage();
+  const updateMutation = useUpdateGeneration();
+  const deleteMutation = useDeleteGeneration();
 
   const startLoadingMessages = useCallback(() => {
     let idx = 0;
@@ -148,10 +165,24 @@ export default function HomeScreen() {
       setResultImage({
         base64: result.imageBase64,
         id: result.id,
+        styleId: selectedStyleId,
         styleName: (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? style?.translations?.en?.name ?? "",
         title: result.title ?? null,
         prompt: result.prompt,
+        itinerary: itinerary.trim(),
       });
+      // Trigger the reveal with a snapshot so it survives if the user
+      // swaps `resultImage` by tapping a history card during the reveal.
+      const styleName =
+        (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ??
+        style?.translations?.en?.name ??
+        "";
+      setRevealSnapshot({
+        base64: result.imageBase64,
+        id: result.id,
+        heading: result.title || styleName,
+      });
+      setRevealVisible(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
     } catch {
@@ -204,6 +235,144 @@ export default function HomeScreen() {
   const tabBarHeight = useBottomTabBarHeight();
   const styles_data = styles;
   const isGenerating = generateMutation.isPending;
+
+  // Build the journey share caption — mirrors web's buildShareText.
+  const buildShareText = useCallback(
+    (titleOrHeading: string): string => {
+      const trimmed = titleOrHeading.trim();
+      if (isChinese) {
+        return `${trimmed} —— 这就是我心中的完美行程 ✨\nWanderlustAI 帮我做成了一张地图，太上头了 👀`;
+      }
+      return `${trimmed} — this is exactly how I'd do it ✨\nWanderlustAI turned this into a map and now I'm obsessed 👀`;
+    },
+    [isChinese],
+  );
+
+  // Toasts via Alert — keeps things native without pulling in another lib.
+  const toast = useCallback((msg: { title: string; body?: string }) => {
+    Alert.alert(msg.title, msg.body);
+  }, []);
+
+  const shareLabels: ShareLabels = {
+    share: isChinese ? "分享" : "Share",
+    shareToX: isChinese ? "分享到 X" : "Share to X",
+    shareToThreads: isChinese ? "分享到 Threads" : "Share to Threads",
+    shareImage: isChinese ? "分享图片…" : "Share Image…",
+    saveToPhotos: isChinese ? "保存到相册" : "Save to Photos",
+    cancel: isChinese ? "取消" : "Cancel",
+    saved: isChinese ? "已保存到相册" : "Saved to Photos",
+    saveFailed: isChinese ? "保存失败" : "Save Failed",
+    shareFailed: isChinese ? "分享失败" : "Share Failed",
+  };
+
+  const actionLabels: ActionLabels = {
+    actions: isChinese ? "更多操作" : "More",
+    rename: isChinese ? "重命名" : "Rename",
+    reuse: isChinese ? "使用此行程" : "Use this itinerary",
+    delete: isChinese ? "删除" : "Delete",
+    cancel: isChinese ? "取消" : "Cancel",
+    deleteConfirmTitle: isChinese ? "删除这条记录？" : "Delete this journey?",
+    deleteConfirmBody: isChinese ? "此操作无法撤销。" : "This cannot be undone.",
+    renameTitle: isChinese ? "重命名行程" : "Rename journey",
+    renamePlaceholder: isChinese ? "输入新名称" : "Enter a new title",
+    renameSave: isChinese ? "保存" : "Save",
+  };
+
+  const revealLabels: RevealLabels = isChinese
+    ? {
+        hero1: "这就是你的旅程",
+        hero2: "想分享出去吗？",
+        share: "分享",
+        save: "保存",
+        done: "完成",
+      }
+    : {
+        hero1: "this is so you.",
+        hero2: "want to share it?",
+        share: "Share",
+        save: "Save",
+        done: "Done",
+      };
+
+  // Optimistically update history + currentResult title; mirrors web.
+  type HistoryItem = (typeof history)[number];
+  const handleRename = useCallback(
+    (id: string, newTitle: string, prevTitle: string | null) => {
+      const trimmed = newTitle.trim();
+      if (!trimmed || trimmed.length > 120) return;
+      const key = getGetGenerationHistoryQueryKey();
+      queryClient.setQueryData<HistoryItem[]>(key, (old) =>
+        old?.map((r) => (r.id === id ? { ...r, title: trimmed } : r)),
+      );
+      setResultImage((cur) => (cur && cur.id === id ? { ...cur, title: trimmed } : cur));
+      updateMutation.mutate(
+        { id, data: { title: trimmed } },
+        {
+          onSuccess: (updated) => {
+            queryClient.setQueryData<HistoryItem[]>(key, (old) =>
+              old?.map((r) => (r.id === id ? { ...r, ...updated } : r)),
+            );
+          },
+          onError: () => {
+            // Roll back to server truth.
+            queryClient.setQueryData<HistoryItem[]>(key, (old) =>
+              old?.map((r) => (r.id === id ? { ...r, title: prevTitle } : r)),
+            );
+            setResultImage((cur) =>
+              cur && cur.id === id ? { ...cur, title: prevTitle ?? null } : cur,
+            );
+            queryClient.invalidateQueries({ queryKey: key });
+            toast({
+              title: isChinese ? "重命名失败" : "Rename failed",
+            });
+          },
+        },
+      );
+    },
+    [queryClient, updateMutation, isChinese, toast],
+  );
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      const key = getGetGenerationHistoryQueryKey();
+      const prev = queryClient.getQueryData<HistoryItem[]>(key);
+      queryClient.setQueryData<HistoryItem[]>(key, (old) =>
+        old?.filter((r) => r.id !== id),
+      );
+      if (resultImage?.id === id) setResultImage(null);
+      deleteMutation.mutate(
+        { id },
+        {
+          onError: () => {
+            if (prev) queryClient.setQueryData(key, prev);
+            queryClient.invalidateQueries({ queryKey: key });
+            toast({ title: isChinese ? "删除失败" : "Delete failed" });
+          },
+        },
+      );
+    },
+    [queryClient, deleteMutation, resultImage, isChinese, toast],
+  );
+
+  const handleReuse = useCallback(
+    (rec: { itinerary: string; styleId: string }) => {
+      setItinerary(rec.itinerary);
+      if (styles_data.find((s) => s.id === rec.styleId)) {
+        setSelectedStyleId(rec.styleId);
+      }
+      Haptics.selectionAsync().catch(() => {});
+      toast({
+        title: isChinese ? "已加载到输入框" : "Loaded into editor",
+        body: isChinese ? "调整后再次生成" : "Tweak it and generate again.",
+      });
+    },
+    [styles_data, isChinese, toast],
+  );
+
+  const triggerRename = useCallback((id: string, currentTitle: string) => {
+    setRenameTargetId(id);
+    setRenameInitialValue(currentTitle);
+  }, []);
 
   const s = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -475,6 +644,38 @@ export default function HomeScreen() {
                 resizeMode="cover"
                 testID="img-result"
               />
+              {/* Floating action chips: share + more (iOS-26 glassy style). */}
+              <View style={{ position: "absolute", top: 10, right: 10, flexDirection: "row", gap: 8 }}>
+                <ActionIconButton
+                  icon="share"
+                  symbol="square.and.arrow.up"
+                  testID="button-share-result"
+                  accessibilityLabel={shareLabels.share}
+                  onPress={() =>
+                    openShareSheet({
+                      imageBase64: resultImage.base64,
+                      id: resultImage.id,
+                      shareText: buildShareText(resultImage.title || resultImage.styleName),
+                      labels: shareLabels,
+                      onToast: toast,
+                    })
+                  }
+                />
+                <ActionIconButton
+                  icon="more-horizontal"
+                  symbol="ellipsis"
+                  testID="button-actions-result"
+                  accessibilityLabel={actionLabels.actions}
+                  onPress={() =>
+                    openActionsSheet({
+                      labels: actionLabels,
+                      onRename: () => triggerRename(resultImage.id, resultImage.title ?? ""),
+                      onReuse: () => handleReuse({ itinerary: resultImage.itinerary, styleId: resultImage.styleId }),
+                      onDelete: () => handleDelete(resultImage.id),
+                    })
+                  }
+                />
+              </View>
               {/* Tap-to-expand hint */}
               <View style={{
                 position: "absolute", bottom: 8, right: 8,
@@ -485,7 +686,7 @@ export default function HomeScreen() {
               </View>
             </TouchableOpacity>
             <View style={s.resultFooter}>
-              <Text style={s.resultStyle}>
+              <Text style={s.resultStyle} numberOfLines={1}>
                 {resultImage.title ? `${resultImage.styleName} · ${resultImage.title}` : resultImage.styleName}
               </Text>
               <TouchableOpacity
@@ -512,43 +713,74 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 4 }}
               scrollEnabled={history.length > 2}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={s.historyCard}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    const style = styles_data.find((s) => s.id === item.styleId);
-                    setResultImage({
-                      base64: item.imageBase64,
-                      id: item.id,
-                      styleName: (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? item.styleName,
-                      title: item.title ?? null,
-                      prompt: item.prompt,
-                    });
-                    Haptics.selectionAsync();
-                  }}
-                >
-                  <Image
-                    source={{ uri: `data:image/png;base64,${item.imageBase64}` }}
-                    style={s.historyThumb}
-                    resizeMode="cover"
-                  />
-                  <View style={s.historyCardBody}>
-                    {(() => {
-                      const style = styles_data.find((s) => s.id === item.styleId);
-                      const localizedName =
-                        (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? item.styleName;
-                      const heading = item.title ? `${localizedName} · ${item.title}` : localizedName;
-                      return (
-                        <>
-                          <Text style={s.historyCardStyle} numberOfLines={1}>{heading}</Text>
-                          <Text style={s.historyCardText} numberOfLines={2}>{item.itinerary}</Text>
-                        </>
-                      );
-                    })()}
+              renderItem={({ item }) => {
+                const style = styles_data.find((s) => s.id === item.styleId);
+                const localizedName =
+                  (isChinese ? style?.translations?.zh?.name : style?.translations?.en?.name) ?? item.styleName;
+                const heading = item.title ? `${localizedName} · ${item.title}` : localizedName;
+                return (
+                  <View style={s.historyCard}>
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        setResultImage({
+                          base64: item.imageBase64,
+                          id: item.id,
+                          styleId: item.styleId,
+                          styleName: localizedName,
+                          title: item.title ?? null,
+                          prompt: item.prompt,
+                          itinerary: item.itinerary,
+                        });
+                        if (styles_data.find((s) => s.id === item.styleId)) {
+                          setSelectedStyleId(item.styleId);
+                        }
+                        Haptics.selectionAsync();
+                      }}
+                    >
+                      <Image
+                        source={{ uri: `data:image/png;base64,${item.imageBase64}` }}
+                        style={s.historyThumb}
+                        resizeMode="cover"
+                      />
+                      {/* Floating action chips on the thumb */}
+                      <View style={{ position: "absolute", top: 6, right: 6, flexDirection: "row", gap: 6 }}>
+                        <ActionIconButton
+                          icon="share"
+                          symbol="square.and.arrow.up"
+                          accessibilityLabel={shareLabels.share}
+                          onPress={() =>
+                            openShareSheet({
+                              imageBase64: item.imageBase64,
+                              id: item.id,
+                              shareText: buildShareText(item.title || localizedName),
+                              labels: shareLabels,
+                              onToast: toast,
+                            })
+                          }
+                        />
+                        <ActionIconButton
+                          icon="more-horizontal"
+                          symbol="ellipsis"
+                          accessibilityLabel={actionLabels.actions}
+                          onPress={() =>
+                            openActionsSheet({
+                              labels: actionLabels,
+                              onRename: () => triggerRename(item.id, item.title ?? ""),
+                              onReuse: () => handleReuse({ itinerary: item.itinerary, styleId: item.styleId }),
+                              onDelete: () => handleDelete(item.id),
+                            })
+                          }
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    <View style={s.historyCardBody}>
+                      <Text style={s.historyCardStyle} numberOfLines={1}>{heading}</Text>
+                      <Text style={s.historyCardText} numberOfLines={2}>{item.itinerary}</Text>
+                    </View>
                   </View>
-                </TouchableOpacity>
-              )}
+                );
+              }}
             />
           </View>
         )}
@@ -698,6 +930,56 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
       </Modal>
+
+      {/* Cinematic post-generation reveal */}
+      <RevealScreen
+        visible={revealVisible}
+        imageBase64={revealSnapshot?.base64 ?? null}
+        labels={revealLabels}
+        onShare={() => {
+          if (!revealSnapshot) return;
+          openShareSheet({
+            imageBase64: revealSnapshot.base64,
+            id: revealSnapshot.id,
+            shareText: buildShareText(revealSnapshot.heading),
+            labels: shareLabels,
+            onToast: toast,
+          });
+        }}
+        onSave={() => {
+          if (!revealSnapshot) return;
+          // Bypass `handleDownload`'s reliance on `resultImage` so the
+          // reveal saves the originally-revealed image even if the user
+          // swapped the visible journey by tapping a history card.
+          handleDownload({
+            base64: revealSnapshot.base64,
+            id: revealSnapshot.id,
+            styleId: "",
+            styleName: "",
+            title: null,
+            prompt: "",
+            itinerary: "",
+          });
+        }}
+        onDismiss={() => setRevealVisible(false)}
+      />
+
+      {/* Inline rename modal */}
+      <RenameModal
+        visible={renameTargetId !== null}
+        initialValue={renameInitialValue}
+        labels={actionLabels}
+        onCancel={() => setRenameTargetId(null)}
+        onSave={(value) => {
+          if (renameTargetId) {
+            const prev =
+              history.find((r) => r.id === renameTargetId)?.title ??
+              (resultImage?.id === renameTargetId ? resultImage?.title ?? null : null);
+            handleRename(renameTargetId, value, prev);
+          }
+          setRenameTargetId(null);
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }
