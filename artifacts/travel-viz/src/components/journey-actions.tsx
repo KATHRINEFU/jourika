@@ -95,15 +95,6 @@ export type JourneyActionLabels = {
   delete: string;
 };
 
-async function base64ToPngFile(base64: string, filename: string): Promise<File> {
-  // The image is stored as a raw base64 PNG (no data: prefix). Decode to a
-  // Blob then wrap in a File so navigator.share({files}) accepts it.
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return new File([bytes], filename, { type: "image/png" });
-}
-
 function downloadImage(base64: string, filename: string) {
   const a = document.createElement("a");
   a.href = `data:image/png;base64,${base64}`;
@@ -168,49 +159,25 @@ export function ShareMenu({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const handleShare = async (platform: "x" | "threads" | "instagram") => {
-    // X's web intent (and Threads') intentionally doesn't accept an image
-    // URL or upload param — the only way to actually attach the image is
-    // through the OS-level share sheet via the Web Share API with `files`.
-    // When that's available (most mobile browsers + macOS Safari + recent
-    // desktop Chrome) we use it so the user lands in the X app/composer
-    // with the image already attached. When it's not, we fall back to
-    // downloading the image and opening the compose URL in a new tab so
-    // the user can attach it manually.
-    if (platform === "x" || platform === "threads") {
-      const file = await base64ToPngFile(imageBase64, filename);
-      const sharePayload: ShareData = { text: shareText, files: [file] };
-      if (
-        typeof navigator !== "undefined" &&
-        typeof navigator.canShare === "function" &&
-        navigator.canShare(sharePayload) &&
-        typeof navigator.share === "function"
-      ) {
-        try {
-          await navigator.share(sharePayload);
-          return;
-        } catch (err) {
-          // User cancelled or the share sheet errored out — fall through
-          // to the manual flow below. AbortError is a normal cancel.
-          if ((err as DOMException)?.name === "AbortError") return;
-        }
-      }
-      // Fallback: download so the user has the file on disk, then open the
-      // compose tab so they can attach it themselves.
+  const handleShare = (platform: "x" | "threads" | "instagram") => {
+    // We deliberately do NOT use the Web Share API here even when it's
+    // available — on macOS desktop it pops the native share sheet instead
+    // of going straight to X, which the user found confusing. Going
+    // straight to the X / Threads compose tab is more predictable. The
+    // tradeoff: web intents don't accept image attachments, so the image
+    // can't auto-attach to the post. The user can save the image from the
+    // result panel separately if they want to attach it.
+    const text = encodeURIComponent(shareText);
+    if (platform === "x") {
+      openCompose(`https://x.com/intent/post?text=${text}`);
+    } else if (platform === "threads") {
+      openCompose(`https://www.threads.net/intent/post?text=${text}`);
+    } else {
+      // Instagram has no web compose URL — download so the user can
+      // attach it manually in the IG app.
       downloadImage(imageBase64, filename);
-      const text = encodeURIComponent(shareText);
-      const url =
-        platform === "x"
-          ? `https://x.com/intent/post?text=${text}`
-          : `https://www.threads.net/intent/post?text=${text}`;
-      openCompose(url);
       onToast({ title: labels.share, description: labels.shareDownloaded });
-      return;
     }
-    // Instagram has no web compose URL, so the only useful thing we can do
-    // is download the file and prompt the user to attach it in the IG app.
-    downloadImage(imageBase64, filename);
-    onToast({ title: labels.share, description: labels.shareDownloaded });
   };
 
   return (
