@@ -18,7 +18,7 @@ function NativeTabLayout() {
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "map", selected: "map.fill" }} />
-        <Label>Map</Label>
+        <Label>Jourika</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -65,7 +65,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Travel Map",
+          title: "Jourika",
           headerShown: false,
           tabBarIcon: ({ color }) =>
             isIOS ? (

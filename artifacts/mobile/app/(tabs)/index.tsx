@@ -241,9 +241,9 @@ export default function HomeScreen() {
     (titleOrHeading: string): string => {
       const trimmed = titleOrHeading.trim();
       if (isChinese) {
-        return `${trimmed} —— 这就是我心中的完美行程 ✨\nWanderlustAI 帮我做成了一张地图，太上头了 👀`;
+        return `${trimmed} —— 这就是我心中的完美行程 ✨\nJourika 帮我做成了一张地图，太上头了 👀`;
       }
-      return `${trimmed} — this is exactly how I'd do it ✨\nWanderlustAI turned this into a map and now I'm obsessed 👀`;
+      return `${trimmed} — this is exactly how I'd do it ✨\nJourika turned this into a map and now I'm obsessed 👀`;
     },
     [isChinese],
   );
@@ -516,7 +516,7 @@ export default function HomeScreen() {
       <View style={s.header}>
         <View>
           <Text style={s.headerTitle} testID="text-app-title">
-            {isChinese ? "旅行地图生成器" : "Travel Map Maker"}
+            Jourika
           </Text>
           <Text style={s.headerSubtitle}>
             {isChinese ? "输入行程，生成精美插画地图" : "Describe your trip, get an illustrated map"}

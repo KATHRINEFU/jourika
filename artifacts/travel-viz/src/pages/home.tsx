@@ -63,7 +63,7 @@ type Translation = {
 
 const TRANSLATIONS: Record<LanguageCode, Translation> = {
   en: {
-    title: "Wanderlust Maps",
+    title: "Jourika",
     subtitle: "Turn your itinerary into a beautiful illustrated map",
     itineraryLabel: "Your Itinerary",
     clearItinerary: "Clear itinerary",
@@ -657,9 +657,9 @@ export default function Home() {
   const buildShareText = (titleOrHeading: string): string => {
     const trimmed = titleOrHeading.trim();
     if (language === "zh") {
-      return `${trimmed} —— 这就是我心中的完美行程 ✨\nWanderlustAI 帮我做成了一张地图，太上头了 👀`;
+      return `${trimmed} —— 这就是我心中的完美行程 ✨\nJourika 帮我做成了一张地图，太上头了 👀`;
     }
-    return `${trimmed} — this is exactly how I'd do it ✨\nWanderlustAI turned this into a map and now I'm obsessed 👀`;
+    return `${trimmed} — this is exactly how I'd do it ✨\nJourika turned this into a map and now I'm obsessed 👀`;
   };
 
   const journeyActionLabels: JourneyActionLabels = {
@@ -960,7 +960,7 @@ export default function Home() {
                     >
                       <img
                         src={`data:image/png;base64,${currentResult.imageBase64}`}
-                        alt="Generated Travel Map"
+                        alt="Generated Jourika Map"
                         data-testid="img-result"
                         className="w-full h-auto lg:h-full lg:object-contain object-cover rounded-xl"
                       />

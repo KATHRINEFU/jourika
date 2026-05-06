@@ -1,6 +1,6 @@
-# Travel Itinerary Image Generator
+# Jourika
 
-This app generates illustrated maps from travel itineraries using AI, offering five artistic styles.
+**Jourika** generates illustrated maps from travel itineraries using AI, offering five artistic styles.
 
 ## Run & Operate
 

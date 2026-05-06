@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Travel Itinerary Visualizer"
+title = "Jourika"
 version = "1.0.0"
 id = "artifacts/travel-viz"
 router = "path"

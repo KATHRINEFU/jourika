@@ -101,7 +101,7 @@ router.get("/share/:id", async (req, res) => {
     }
     const origin = getPublicOrigin(req);
     const title = row.title?.trim() || row.styleName;
-    const heading = `${title} · WanderlustAI`;
+    const heading = `${title} · Jourika`;
     const description = `An AI-illustrated travel map — ${row.styleName}.`;
     const imageUrl = `${origin}/api/share/${encodeURIComponent(id)}/image.png`;
     // Redirect humans (not crawlers) to the home page so they can play
@@ -134,7 +134,7 @@ router.get("/share/:id", async (req, res) => {
 <link rel="canonical" href="${safeHome}">
 </head>
 <body>
-<p>Redirecting to <a href="${safeHome}">WanderlustAI</a>…</p>
+<p>Redirecting to <a href="${safeHome}">Jourika</a>…</p>
 <script>window.location.replace(${JSON.stringify(`${origin}/`)});</script>
 </body>
 </html>`;
