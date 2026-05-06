@@ -85,6 +85,15 @@ export interface GenerateItineraryResponse {
   createdAt: string;
 }
 
+export interface UpdateGenerationRequest {
+  /**
+   * New short title for the journey (1-120 chars).
+   * @minLength 1
+   * @maxLength 120
+   */
+  title: string;
+}
+
 export interface GenerationRecord {
   id: string;
   itinerary: string;

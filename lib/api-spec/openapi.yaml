@@ -92,6 +92,49 @@ paths:
                   $ref: "#/components/schemas/GenerationRecord"
 
   /itinerary/history/{id}:
+    patch:
+      operationId: updateGeneration
+      tags: [itinerary]
+      summary: Update a past generation
+      description: Updates editable fields (currently just title) on a generation record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Generation record ID (UUID)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGenerationRequest"
+      responses:
+        "200":
+          description: Updated record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerationRecord"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     delete:
       operationId: deleteGeneration
       tags: [itinerary]
@@ -228,6 +271,17 @@ components:
         - prompt
         - styleId
         - createdAt
+
+    UpdateGenerationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: New short title for the journey (1-120 chars).
+      required:
+        - title
 
     GenerationRecord:
       type: object

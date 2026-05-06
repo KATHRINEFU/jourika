@@ -9,7 +9,9 @@ import {
   useGetGenerationHistory,
   getGetGenerationHistoryQueryKey,
   useDeleteGeneration,
+  useUpdateGeneration,
 } from "@workspace/api-client-react";
+import { ShareMenu, ActionsMenu, type JourneyActionLabels } from "@/components/journey-actions";
 import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
@@ -25,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, Trash2, X, Maximize2 } from "lucide-react";
+import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2 } from "lucide-react";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -327,88 +329,132 @@ type ActionLabels = {
   deleteSuccessDesc: string;
   closeLightbox: string;
   enlargeImage: string;
+  share: string;
+  shareToX: string;
+  shareToThreads: string;
+  shareToInstagram: string;
+  shareDownloaded: string;
+  more: string;
+  rename: string;
+  renamePrompt: string;
+  renameSuccessTitle: string;
+  renameSuccessDesc: string;
+  reuse: string;
+  reuseSuccessTitle: string;
+  reuseSuccessDesc: string;
+  delete: string;
 };
 
 const ACTION_LABELS: Record<LanguageCode, ActionLabels> = {
   en: {
-    deleteJourney: "Delete journey",
-    deleteConfirm: "Delete this past journey? This cannot be undone.",
-    deleteSuccessTitle: "Journey deleted",
-    deleteSuccessDesc: "The map was removed from your history.",
-    closeLightbox: "Close",
-    enlargeImage: "Click to enlarge",
+    deleteJourney: "Delete journey", deleteConfirm: "Delete this past journey? This cannot be undone.",
+    deleteSuccessTitle: "Journey deleted", deleteSuccessDesc: "The map was removed from your history.",
+    closeLightbox: "Close", enlargeImage: "Click to enlarge",
+    share: "Share", shareToX: "Share to X", shareToThreads: "Share to Threads", shareToInstagram: "Share to Instagram",
+    shareDownloaded: "Image downloaded — attach it in the post.",
+    more: "More options", rename: "Rename", renamePrompt: "Enter a new title:",
+    renameSuccessTitle: "Renamed", renameSuccessDesc: "The journey title was updated.",
+    reuse: "Use this itinerary", reuseSuccessTitle: "Itinerary loaded", reuseSuccessDesc: "Your itinerary text was loaded into the editor.",
+    delete: "Delete",
   },
   zh: {
-    deleteJourney: "删除地图",
-    deleteConfirm: "删除这段过往旅程？此操作无法撤销。",
-    deleteSuccessTitle: "已删除",
-    deleteSuccessDesc: "该地图已从历史记录中移除。",
-    closeLightbox: "关闭",
-    enlargeImage: "点击放大",
+    deleteJourney: "删除地图", deleteConfirm: "删除这段过往旅程？此操作无法撤销。",
+    deleteSuccessTitle: "已删除", deleteSuccessDesc: "该地图已从历史记录中移除。",
+    closeLightbox: "关闭", enlargeImage: "点击放大",
+    share: "分享", shareToX: "分享到 X", shareToThreads: "分享到 Threads", shareToInstagram: "分享到 Instagram",
+    shareDownloaded: "图片已下载——可在分享窗口中附上。",
+    more: "更多操作", rename: "重命名", renamePrompt: "请输入新标题：",
+    renameSuccessTitle: "已重命名", renameSuccessDesc: "旅程标题已更新。",
+    reuse: "再次使用此行程", reuseSuccessTitle: "已加载行程", reuseSuccessDesc: "行程文字已填入编辑框。",
+    delete: "删除",
   },
   es: {
-    deleteJourney: "Eliminar viaje",
-    deleteConfirm: "¿Eliminar este viaje pasado? Esta acción no se puede deshacer.",
-    deleteSuccessTitle: "Viaje eliminado",
-    deleteSuccessDesc: "El mapa fue eliminado del historial.",
-    closeLightbox: "Cerrar",
-    enlargeImage: "Haz clic para ampliar",
+    deleteJourney: "Eliminar viaje", deleteConfirm: "¿Eliminar este viaje pasado? Esta acción no se puede deshacer.",
+    deleteSuccessTitle: "Viaje eliminado", deleteSuccessDesc: "El mapa fue eliminado del historial.",
+    closeLightbox: "Cerrar", enlargeImage: "Haz clic para ampliar",
+    share: "Compartir", shareToX: "Compartir en X", shareToThreads: "Compartir en Threads", shareToInstagram: "Compartir en Instagram",
+    shareDownloaded: "Imagen descargada — adjúntala en la publicación.",
+    more: "Más opciones", rename: "Renombrar", renamePrompt: "Introduce un nuevo título:",
+    renameSuccessTitle: "Renombrado", renameSuccessDesc: "El título del viaje fue actualizado.",
+    reuse: "Reutilizar este itinerario", reuseSuccessTitle: "Itinerario cargado", reuseSuccessDesc: "Tu itinerario fue cargado en el editor.",
+    delete: "Eliminar",
   },
   fr: {
-    deleteJourney: "Supprimer le voyage",
-    deleteConfirm: "Supprimer ce voyage passé ? Cette action est irréversible.",
-    deleteSuccessTitle: "Voyage supprimé",
-    deleteSuccessDesc: "La carte a été retirée de votre historique.",
-    closeLightbox: "Fermer",
-    enlargeImage: "Cliquez pour agrandir",
+    deleteJourney: "Supprimer le voyage", deleteConfirm: "Supprimer ce voyage passé ? Cette action est irréversible.",
+    deleteSuccessTitle: "Voyage supprimé", deleteSuccessDesc: "La carte a été retirée de votre historique.",
+    closeLightbox: "Fermer", enlargeImage: "Cliquez pour agrandir",
+    share: "Partager", shareToX: "Partager sur X", shareToThreads: "Partager sur Threads", shareToInstagram: "Partager sur Instagram",
+    shareDownloaded: "Image téléchargée — joignez-la à la publication.",
+    more: "Plus d'options", rename: "Renommer", renamePrompt: "Entrez un nouveau titre :",
+    renameSuccessTitle: "Renommé", renameSuccessDesc: "Le titre du voyage a été mis à jour.",
+    reuse: "Réutiliser cet itinéraire", reuseSuccessTitle: "Itinéraire chargé", reuseSuccessDesc: "Votre itinéraire a été chargé dans l'éditeur.",
+    delete: "Supprimer",
   },
   de: {
-    deleteJourney: "Reise löschen",
-    deleteConfirm: "Diese vergangene Reise löschen? Dies kann nicht rückgängig gemacht werden.",
-    deleteSuccessTitle: "Reise gelöscht",
-    deleteSuccessDesc: "Die Karte wurde aus dem Verlauf entfernt.",
-    closeLightbox: "Schließen",
-    enlargeImage: "Zum Vergrößern klicken",
+    deleteJourney: "Reise löschen", deleteConfirm: "Diese vergangene Reise löschen? Dies kann nicht rückgängig gemacht werden.",
+    deleteSuccessTitle: "Reise gelöscht", deleteSuccessDesc: "Die Karte wurde aus dem Verlauf entfernt.",
+    closeLightbox: "Schließen", enlargeImage: "Zum Vergrößern klicken",
+    share: "Teilen", shareToX: "Auf X teilen", shareToThreads: "Auf Threads teilen", shareToInstagram: "Auf Instagram teilen",
+    shareDownloaded: "Bild heruntergeladen — füge es im Beitrag bei.",
+    more: "Weitere Optionen", rename: "Umbenennen", renamePrompt: "Neuen Titel eingeben:",
+    renameSuccessTitle: "Umbenannt", renameSuccessDesc: "Der Reisetitel wurde aktualisiert.",
+    reuse: "Diese Reiseroute erneut verwenden", reuseSuccessTitle: "Route geladen", reuseSuccessDesc: "Deine Reiseroute wurde in den Editor geladen.",
+    delete: "Löschen",
   },
   ja: {
-    deleteJourney: "旅を削除",
-    deleteConfirm: "この過去の旅を削除しますか？元に戻せません。",
-    deleteSuccessTitle: "削除しました",
-    deleteSuccessDesc: "地図を履歴から削除しました。",
-    closeLightbox: "閉じる",
-    enlargeImage: "クリックで拡大",
+    deleteJourney: "旅を削除", deleteConfirm: "この過去の旅を削除しますか？元に戻せません。",
+    deleteSuccessTitle: "削除しました", deleteSuccessDesc: "地図を履歴から削除しました。",
+    closeLightbox: "閉じる", enlargeImage: "クリックで拡大",
+    share: "シェア", shareToX: "X にシェア", shareToThreads: "Threads にシェア", shareToInstagram: "Instagram にシェア",
+    shareDownloaded: "画像をダウンロードしました — 投稿に添付してください。",
+    more: "その他", rename: "名前を変更", renamePrompt: "新しいタイトルを入力：",
+    renameSuccessTitle: "変更しました", renameSuccessDesc: "旅のタイトルを更新しました。",
+    reuse: "この行程を再利用", reuseSuccessTitle: "行程を読み込みました", reuseSuccessDesc: "行程テキストをエディタに読み込みました。",
+    delete: "削除",
   },
   ko: {
-    deleteJourney: "여행 삭제",
-    deleteConfirm: "이 지난 여행을 삭제할까요? 되돌릴 수 없습니다.",
-    deleteSuccessTitle: "삭제됨",
-    deleteSuccessDesc: "지도가 기록에서 제거되었습니다.",
-    closeLightbox: "닫기",
-    enlargeImage: "클릭하여 확대",
+    deleteJourney: "여행 삭제", deleteConfirm: "이 지난 여행을 삭제할까요? 되돌릴 수 없습니다.",
+    deleteSuccessTitle: "삭제됨", deleteSuccessDesc: "지도가 기록에서 제거되었습니다.",
+    closeLightbox: "닫기", enlargeImage: "클릭하여 확대",
+    share: "공유", shareToX: "X에 공유", shareToThreads: "Threads에 공유", shareToInstagram: "Instagram에 공유",
+    shareDownloaded: "이미지가 다운로드되었습니다 — 게시물에 첨부하세요.",
+    more: "더 보기", rename: "이름 변경", renamePrompt: "새 제목 입력:",
+    renameSuccessTitle: "변경됨", renameSuccessDesc: "여행 제목이 업데이트되었습니다.",
+    reuse: "이 일정 다시 사용", reuseSuccessTitle: "일정 불러옴", reuseSuccessDesc: "일정 텍스트가 편집기에 로드되었습니다.",
+    delete: "삭제",
   },
   pt: {
-    deleteJourney: "Excluir viagem",
-    deleteConfirm: "Excluir esta viagem passada? Isso não pode ser desfeito.",
-    deleteSuccessTitle: "Viagem excluída",
-    deleteSuccessDesc: "O mapa foi removido do histórico.",
-    closeLightbox: "Fechar",
-    enlargeImage: "Clique para ampliar",
+    deleteJourney: "Excluir viagem", deleteConfirm: "Excluir esta viagem passada? Isso não pode ser desfeito.",
+    deleteSuccessTitle: "Viagem excluída", deleteSuccessDesc: "O mapa foi removido do histórico.",
+    closeLightbox: "Fechar", enlargeImage: "Clique para ampliar",
+    share: "Compartilhar", shareToX: "Compartilhar no X", shareToThreads: "Compartilhar no Threads", shareToInstagram: "Compartilhar no Instagram",
+    shareDownloaded: "Imagem baixada — anexe-a na publicação.",
+    more: "Mais opções", rename: "Renomear", renamePrompt: "Digite um novo título:",
+    renameSuccessTitle: "Renomeado", renameSuccessDesc: "O título da viagem foi atualizado.",
+    reuse: "Reutilizar este itinerário", reuseSuccessTitle: "Itinerário carregado", reuseSuccessDesc: "Seu itinerário foi carregado no editor.",
+    delete: "Excluir",
   },
   it: {
-    deleteJourney: "Elimina viaggio",
-    deleteConfirm: "Eliminare questo viaggio passato? L'azione non è reversibile.",
-    deleteSuccessTitle: "Viaggio eliminato",
-    deleteSuccessDesc: "La mappa è stata rimossa dalla cronologia.",
-    closeLightbox: "Chiudi",
-    enlargeImage: "Clicca per ingrandire",
+    deleteJourney: "Elimina viaggio", deleteConfirm: "Eliminare questo viaggio passato? L'azione non è reversibile.",
+    deleteSuccessTitle: "Viaggio eliminato", deleteSuccessDesc: "La mappa è stata rimossa dalla cronologia.",
+    closeLightbox: "Chiudi", enlargeImage: "Clicca per ingrandire",
+    share: "Condividi", shareToX: "Condividi su X", shareToThreads: "Condividi su Threads", shareToInstagram: "Condividi su Instagram",
+    shareDownloaded: "Immagine scaricata — allegala al post.",
+    more: "Altre opzioni", rename: "Rinomina", renamePrompt: "Inserisci un nuovo titolo:",
+    renameSuccessTitle: "Rinominato", renameSuccessDesc: "Il titolo del viaggio è stato aggiornato.",
+    reuse: "Riutilizza questo itinerario", reuseSuccessTitle: "Itinerario caricato", reuseSuccessDesc: "L'itinerario è stato caricato nell'editor.",
+    delete: "Elimina",
   },
   ar: {
-    deleteJourney: "حذف الرحلة",
-    deleteConfirm: "حذف هذه الرحلة السابقة؟ لا يمكن التراجع عن هذا الإجراء.",
-    deleteSuccessTitle: "تم الحذف",
-    deleteSuccessDesc: "تمت إزالة الخريطة من السجل.",
-    closeLightbox: "إغلاق",
-    enlargeImage: "اضغط للتكبير",
+    deleteJourney: "حذف الرحلة", deleteConfirm: "حذف هذه الرحلة السابقة؟ لا يمكن التراجع عن هذا الإجراء.",
+    deleteSuccessTitle: "تم الحذف", deleteSuccessDesc: "تمت إزالة الخريطة من السجل.",
+    closeLightbox: "إغلاق", enlargeImage: "اضغط للتكبير",
+    share: "مشاركة", shareToX: "مشاركة على X", shareToThreads: "مشاركة على Threads", shareToInstagram: "مشاركة على Instagram",
+    shareDownloaded: "تم تنزيل الصورة — أرفقها في المنشور.",
+    more: "خيارات أخرى", rename: "إعادة تسمية", renamePrompt: "أدخل عنوانًا جديدًا:",
+    renameSuccessTitle: "تمت إعادة التسمية", renameSuccessDesc: "تم تحديث عنوان الرحلة.",
+    reuse: "إعادة استخدام هذه الرحلة", reuseSuccessTitle: "تم تحميل الرحلة", reuseSuccessDesc: "تم تحميل نص الرحلة في المحرر.",
+    delete: "حذف",
   },
 };
 
@@ -443,7 +489,7 @@ export default function Home() {
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1024");
 
-  const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string } | null>(null);
+  const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string; itinerary: string } | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{ base64: string; alt: string } | null>(null);
 
   // Close the lightbox on Escape key.
@@ -493,6 +539,47 @@ export default function Home() {
     deleteMutation.mutate({ id });
   };
 
+  const updateMutation = useUpdateGeneration({
+    mutation: {
+      onSuccess: (data) => {
+        queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
+        setCurrentResult((prev) =>
+          prev && prev.id === data.id ? { ...prev, title: data.title ?? null } : prev
+        );
+        toast({ title: a.renameSuccessTitle, description: a.renameSuccessDesc });
+      },
+      onError: (error) => {
+        toast({ variant: "destructive", title: t.errorTitle, description: error.message || t.errorDesc });
+      },
+    },
+  });
+
+  const handleRename = (id: string, currentTitle: string | null | undefined) => {
+    const next = window.prompt(a.renamePrompt, currentTitle ?? "");
+    if (next === null) return;
+    const trimmed = next.trim();
+    if (!trimmed || trimmed === (currentTitle ?? "")) return;
+    updateMutation.mutate({ id, data: { title: trimmed } });
+  };
+
+  const handleReuseItinerary = (text: string) => {
+    setItinerary(text);
+    toast({ title: a.reuseSuccessTitle, description: a.reuseSuccessDesc });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const journeyActionLabels: JourneyActionLabels = {
+    share: a.share,
+    shareToX: a.shareToX,
+    shareToThreads: a.shareToThreads,
+    shareToInstagram: a.shareToInstagram,
+    shareDownloaded: a.shareDownloaded,
+    more: a.more,
+    rename: a.rename,
+    reuse: a.reuse,
+    delete: a.delete,
+  };
+
   const { data: styles, isLoading: isLoadingStyles } = useGetStyles({
     query: { queryKey: getGetStylesQueryKey() }
   });
@@ -529,6 +616,7 @@ export default function Home() {
           styleName,
           title: data.title ?? null,
           createdAt: data.createdAt,
+          itinerary,
         });
 
         toast({
@@ -747,28 +835,48 @@ export default function Home() {
             <div className="lg:sticky lg:top-24 lg:h-full">
               {currentResult ? (
                 <div className="space-y-4 animate-in fade-in zoom-in duration-500 lg:h-full lg:flex lg:flex-col">
-                  <button
-                    type="button"
-                    onClick={() => setLightboxImage({
-                      base64: currentResult.imageBase64,
-                      alt: currentResult.title
-                        ? `${currentResult.styleName} · ${currentResult.title}`
-                        : currentResult.styleName,
-                    })}
-                    aria-label={a.enlargeImage}
-                    className="group relative block w-full lg:flex-1 lg:min-h-0 rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-white p-2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                    data-testid="button-enlarge-result"
-                  >
-                    <img
-                      src={`data:image/png;base64,${currentResult.imageBase64}`}
-                      alt="Generated Travel Map"
-                      data-testid="img-result"
-                      className="w-full h-auto lg:h-full lg:object-contain object-cover rounded-xl"
-                    />
-                    <div className="absolute top-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none">
-                      <Maximize2 className="w-4 h-4" />
+                  <div className="group relative w-full lg:flex-1 lg:min-h-0">
+                    <button
+                      type="button"
+                      onClick={() => setLightboxImage({
+                        base64: currentResult.imageBase64,
+                        alt: currentResult.title
+                          ? `${currentResult.styleName} · ${currentResult.title}`
+                          : currentResult.styleName,
+                      })}
+                      aria-label={a.enlargeImage}
+                      className="block w-full lg:h-full rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-white p-2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                      data-testid="button-enlarge-result"
+                    >
+                      <img
+                        src={`data:image/png;base64,${currentResult.imageBase64}`}
+                        alt="Generated Travel Map"
+                        data-testid="img-result"
+                        className="w-full h-auto lg:h-full lg:object-contain object-cover rounded-xl"
+                      />
+                      <div className="absolute bottom-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none">
+                        <Maximize2 className="w-4 h-4" />
+                      </div>
+                    </button>
+                    <div className="absolute top-4 right-4 z-10 flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
+                      <ShareMenu
+                        imageBase64={currentResult.imageBase64}
+                        filename={`journey-${currentResult.id}.png`}
+                        shareText={currentResult.title ? `${currentResult.styleName} · ${currentResult.title}` : currentResult.styleName}
+                        labels={journeyActionLabels}
+                        onToast={toast}
+                        testIdPrefix="result"
+                      />
+                      <ActionsMenu
+                        labels={journeyActionLabels}
+                        onRename={() => handleRename(currentResult.id, currentResult.title)}
+                        onReuse={() => handleReuseItinerary(currentResult.itinerary)}
+                        onDelete={() => handleDeleteJourney(currentResult.id)}
+                        isBusy={deleteMutation.isPending && deleteMutation.variables?.id === currentResult.id}
+                        testIdPrefix="result"
+                      />
                     </div>
-                  </button>
+                  </div>
                   <div className="flex items-center justify-between px-2">
                     <div className="space-y-1">
                       <div className="font-serif font-medium text-lg">{
@@ -837,7 +945,8 @@ export default function Home() {
                           styleId: record.styleId,
                           styleName: localizedName,
                           title: record.title ?? null,
-                          createdAt: record.createdAt
+                          createdAt: record.createdAt,
+                          itinerary: record.itinerary,
                         });
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
@@ -856,24 +965,24 @@ export default function Home() {
                         <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
                       </div>
                     </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteJourney(record.id);
-                      }}
-                      disabled={isDeleting}
-                      aria-label={a.deleteJourney}
-                      title={a.deleteJourney}
-                      data-testid={`button-delete-${record.id}`}
-                      className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-700/85 text-white shadow-md opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 hover:bg-gray-800 transition-opacity disabled:opacity-50"
-                    >
-                      {isDeleting ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-4 h-4" />
-                      )}
-                    </button>
+                    <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
+                      <ShareMenu
+                        imageBase64={record.imageBase64}
+                        filename={`journey-${record.id}.png`}
+                        shareText={heading}
+                        labels={journeyActionLabels}
+                        onToast={toast}
+                        testIdPrefix={`history-${record.id}`}
+                      />
+                      <ActionsMenu
+                        labels={journeyActionLabels}
+                        onRename={() => handleRename(record.id, record.title)}
+                        onReuse={() => handleReuseItinerary(record.itinerary)}
+                        onDelete={() => handleDeleteJourney(record.id)}
+                        isBusy={isDeleting}
+                        testIdPrefix={`history-${record.id}`}
+                      />
+                    </div>
                   </div>
                 );
               })}

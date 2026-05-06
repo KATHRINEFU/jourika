@@ -24,6 +24,7 @@ import type {
   GenerationRecord,
   HealthStatus,
   Style,
+  UpdateGenerationRequest,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -343,6 +344,94 @@ export function useGetGenerationHistory<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Updates editable fields (currently just title) on a generation record.
+ * @summary Update a past generation
+ */
+export const getUpdateGenerationUrl = (id: string) => {
+  return `/api/itinerary/history/${id}`;
+};
+
+export const updateGeneration = async (
+  id: string,
+  updateGenerationRequest: UpdateGenerationRequest,
+  options?: RequestInit,
+): Promise<GenerationRecord> => {
+  return customFetch<GenerationRecord>(getUpdateGenerationUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateGenerationRequest),
+  });
+};
+
+export const getUpdateGenerationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGeneration>>,
+    TError,
+    { id: string; data: BodyType<UpdateGenerationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateGeneration>>,
+  TError,
+  { id: string; data: BodyType<UpdateGenerationRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateGeneration"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateGeneration>>,
+    { id: string; data: BodyType<UpdateGenerationRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateGeneration(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateGenerationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateGeneration>>
+>;
+export type UpdateGenerationMutationBody = BodyType<UpdateGenerationRequest>;
+export type UpdateGenerationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a past generation
+ */
+export const useUpdateGeneration = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGeneration>>,
+    TError,
+    { id: string; data: BodyType<UpdateGenerationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateGeneration>>,
+  TError,
+  { id: string; data: BodyType<UpdateGenerationRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateGenerationMutationOptions(options));
+};
 
 /**
  * Removes a generation record from history.

@@ -17,3 +17,4 @@ export * from "./healthStatus";
 export * from "./style";
 export * from "./styleTranslation";
 export * from "./styleTranslations";
+export * from "./updateGenerationRequest";

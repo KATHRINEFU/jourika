@@ -97,6 +97,41 @@ export const GetGenerationHistoryResponse = zod.array(
 );
 
 /**
+ * Updates editable fields (currently just title) on a generation record.
+ * @summary Update a past generation
+ */
+export const UpdateGenerationParams = zod.object({
+  id: zod.coerce.string().describe("Generation record ID (UUID)"),
+});
+
+export const updateGenerationBodyTitleMax = 120;
+
+export const UpdateGenerationBody = zod.object({
+  title: zod
+    .string()
+    .min(1)
+    .max(updateGenerationBodyTitleMax)
+    .describe("New short title for the journey (1-120 chars)."),
+});
+
+export const UpdateGenerationResponse = zod.object({
+  id: zod.string(),
+  itinerary: zod.string(),
+  title: zod
+    .string()
+    .nullish()
+    .describe(
+      "Short evocative trip title (2-6 words). Null on legacy records or when extraction couldn't derive one.",
+    ),
+  styleId: zod.string(),
+  styleName: zod.string(),
+  prompt: zod.string(),
+  imageBase64: zod.string(),
+  language: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
  * Removes a generation record from history.
  * @summary Delete a past generation
  */

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { generationsTable } from "@workspace/db";
-import { GenerateItineraryImageBody } from "@workspace/api-zod";
+import { GenerateItineraryImageBody, UpdateGenerationBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
 import { desc, eq } from "drizzle-orm";
@@ -193,6 +193,51 @@ itineraryRouter.get("/itinerary/history", async (req, res) => {
   } catch (err) {
     req.log.error(err, "Failed to get generation history");
     res.status(500).json({ error: "internal_error", message: "Failed to get history" });
+  }
+});
+
+// PATCH /api/itinerary/history/:id
+itineraryRouter.patch("/itinerary/history/:id", async (req, res) => {
+  const id = req.params.id;
+  if (!id || typeof id !== "string") {
+    res.status(400).json({ error: "validation_error", message: "id required" });
+    return;
+  }
+  const parsed = UpdateGenerationBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "validation_error", message: parsed.error.message });
+    return;
+  }
+  const newTitle = parsed.data.title.trim();
+  if (!newTitle) {
+    res.status(400).json({ error: "validation_error", message: "title cannot be empty" });
+    return;
+  }
+  try {
+    const [updated] = await db
+      .update(generationsTable)
+      .set({ title: newTitle })
+      .where(eq(generationsTable.id, id))
+      .returning();
+    if (!updated) {
+      res.status(404).json({ error: "not_found", message: "Generation not found" });
+      return;
+    }
+    req.log.info({ id, newTitle }, "generation renamed");
+    res.json({
+      id: updated.id,
+      itinerary: updated.itinerary,
+      title: updated.title,
+      styleId: updated.styleId,
+      styleName: updated.styleName,
+      prompt: updated.prompt,
+      imageBase64: updated.imageBase64,
+      language: updated.language,
+      createdAt: updated.createdAt.toISOString(),
+    });
+  } catch (err) {
+    req.log.error({ err, id }, "Failed to update generation");
+    res.status(500).json({ error: "internal_error", message: "Failed to update generation" });
   }
 });
 

@@ -37,7 +37,17 @@ pnpm workspace monorepo — Travel itinerary illustrated map generator using gpt
 - `GET /api/itinerary/styles` — returns 5 illustration styles (anime, vintage, watercolor, isometric, Chinese ink)
 - `POST /api/itinerary/generate` — generates illustrated map via gpt-image-1; body: `{ itinerary, styleId, language, imageSize }`
 - `GET /api/itinerary/history` — returns last 20 generations from DB
+- `PATCH /api/itinerary/history/:id` — updates a generation's title (body: `{title: string (1-120 chars)}`); returns the full record, 404 if not found
 - `DELETE /api/itinerary/history/:id` — removes a generation row by id; returns `{id}` on success, 404 if not found
+
+## Journey actions (Share + "...")
+
+Both the result image and every past-journey card render two hover-revealed icon buttons in the top-right corner via `artifacts/travel-viz/src/components/journey-actions.tsx`:
+
+- **ShareMenu** — Share to X / Threads / Instagram. Each option triggers a same-doc anchor download of the PNG (since the image is base64-only, no public URL) and opens the platform's compose intent (`x.com/intent/post`, `threads.net/intent/post`) prefilled with the journey heading. Instagram has no compose URL — toast prompts the user to attach the downloaded file in the IG app. Custom inline SVG icons for X / Threads / Instagram (lucide doesn't ship Threads).
+- **ActionsMenu** — Rename (window.prompt → PATCH), "Use this itinerary" (loads itinerary text back into the textarea + smooth-scrolls to top), Delete (existing flow). Both menus stop propagation so the parent enlarge/load button doesn't fire when the trigger is clicked.
+
+`useUpdateGeneration` invalidates `getGetGenerationHistoryQueryKey()` and patches `currentResult.title` in place on success. `currentResult` now carries `itinerary: string` so Reuse works from the result panel as well as the history grid.
 
 ## Database
 
