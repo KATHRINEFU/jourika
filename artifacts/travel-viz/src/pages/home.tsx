@@ -648,6 +648,20 @@ export default function Home() {
 
   const revealLabels: RevealLabels = REVEAL_LABELS[language] ?? REVEAL_LABELS.en;
 
+  // Build the social-share copy. We hand-craft templates for en + zh and
+  // fall back to en for everything else so the post still reads naturally
+  // on X/Threads. The journey title (e.g. "Classic Paris Experience") is
+  // the most evocative thing we have without re-parsing the itinerary, so
+  // it leads the line; if the model didn't return a title we drop back to
+  // the style name only.
+  const buildShareText = (titleOrHeading: string): string => {
+    const trimmed = titleOrHeading.trim();
+    if (language === "zh") {
+      return `${trimmed} —— 这就是我心中的完美行程 ✨\nWanderlustAI 帮我做成了一张地图，太上头了 👀`;
+    }
+    return `${trimmed} — this is exactly how I'd do it ✨\nWanderlustAI turned this into a map and now I'm obsessed 👀`;
+  };
+
   const journeyActionLabels: JourneyActionLabels = {
     share: a.share,
     shareToX: a.shareToX,
@@ -958,7 +972,7 @@ export default function Home() {
                       <ShareMenu
                         imageBase64={currentResult.imageBase64}
                         filename={`journey-${currentResult.id}.png`}
-                        shareText={currentResult.title ? `${currentResult.styleName} · ${currentResult.title}` : currentResult.styleName}
+                        shareText={buildShareText(currentResult.title || currentResult.styleName)}
                         labels={journeyActionLabels}
                         onToast={toast}
                         testIdPrefix="result"
@@ -1116,7 +1130,7 @@ export default function Home() {
                       <ShareMenu
                         imageBase64={record.imageBase64}
                         filename={`journey-${record.id}.png`}
-                        shareText={heading}
+                        shareText={buildShareText(record.title || record.styleName)}
                         labels={journeyActionLabels}
                         onToast={toast}
                         testIdPrefix={`history-${record.id}`}
