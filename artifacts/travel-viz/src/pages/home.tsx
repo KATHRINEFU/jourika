@@ -964,11 +964,11 @@ export default function Home() {
                         data-testid="img-result"
                         className="w-full h-auto lg:h-full lg:object-contain object-cover rounded-xl"
                       />
-                      <div className="absolute bottom-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none">
+                      <div className="absolute bottom-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/40 text-white opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none">
                         <Maximize2 className="w-4 h-4" />
                       </div>
                     </button>
-                    <div className="absolute top-4 right-4 z-10 flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
+                    <div className="absolute top-4 right-4 z-10 flex gap-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
                       <ShareMenu
                         imageBase64={currentResult.imageBase64}
                         filename={`journey-${currentResult.id}.png`}
@@ -1127,7 +1127,7 @@ export default function Home() {
                       <div className="text-xs text-muted-foreground truncate">{record.itinerary}</div>
                       <div className="text-[10px] text-muted-foreground/70 mt-1">{formatDate(record.createdAt)}</div>
                     </div>
-                    <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
+                    <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100 transition-opacity pointer-events-none [&>*]:pointer-events-auto">
                       <ShareMenu
                         imageBase64={record.imageBase64}
                         filename={`journey-${record.id}.png`}
