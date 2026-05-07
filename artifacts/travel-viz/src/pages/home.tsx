@@ -741,24 +741,17 @@ export default function Home() {
     }
   }, [styles, selectedStyleId]);
 
-  // First-visit wizard auto-open. We only fire once per browser; subsequent
-  // visits can re-open the wizard via the header button. We wait for the
-  // history query to settle so returning users don't see the modal flash on
-  // top of their gallery.
+  // First-visit wizard auto-open. Fire as soon as the page mounts on any
+  // browser that hasn't been onboarded yet — even returning users with prior
+  // history get the wizard once, since this is the primary CTA for the MVP.
   useEffect(() => {
-    if (isLoadingHistory) return;
     try {
       if (localStorage.getItem("jourika_onboarded") === "1") return;
     } catch {
       // localStorage unavailable (private mode) — just show the wizard.
     }
-    if (history && history.length > 0) {
-      // Returning user with prior journeys: silently mark them as onboarded.
-      try { localStorage.setItem("jourika_onboarded", "1"); } catch { /* ignore */ }
-      return;
-    }
     setWizardOpen(true);
-  }, [isLoadingHistory, history]);
+  }, []);
 
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   useEffect(() => {
@@ -817,16 +810,6 @@ export default function Home() {
             <h1 className="text-xl font-serif font-bold text-foreground">{t.title}</h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setWizardOpen(true)}
-              data-testid="button-open-wizard"
-              className="gap-1.5"
-            >
-              <Wand2 className="w-4 h-4" />
-              <span className="hidden sm:inline">{language === "zh" ? "向导" : "Wizard"}</span>
-            </Button>
             <Languages className="w-4 h-4 text-muted-foreground" />
             <Select
               value={language}
@@ -870,10 +853,23 @@ export default function Home() {
               <CardContent className="p-6 space-y-6">
 
                 <div className="space-y-3">
-                  <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                    <Map className="w-4 h-4 text-primary" />
-                    {t.itineraryLabel}
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                      <Map className="w-4 h-4 text-primary" />
+                      {t.itineraryLabel}
+                    </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setWizardOpen(true)}
+                      data-testid="button-open-wizard"
+                      className="gap-1.5 h-8"
+                    >
+                      <Wand2 className="w-3.5 h-3.5" />
+                      <span>{language === "zh" ? "快速开始" : "Quick start"}</span>
+                    </Button>
+                  </div>
                   <div className="relative">
                     <Textarea
                       data-testid="textarea-itinerary"

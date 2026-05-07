@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { useDraftItinerary, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
 import type { LanguageCode } from "@/lib/languages";
 
@@ -89,8 +89,6 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
 function pickLabels(language: LanguageCode): WizardLabels {
   return language === "zh" ? DEFAULT_LABELS.zh : DEFAULT_LABELS.en;
 }
-
-const DAY_PRESETS = [2, 3, 5, 7, 10, 14];
 
 export type OnboardingResult = {
   destination: string;
@@ -252,25 +250,17 @@ export function OnboardingWizard({
                 <Calendar className="w-4 h-4 text-primary" />
                 {labels.daysLabel}
               </label>
-              <div className="flex flex-wrap gap-2">
-                {DAY_PRESETS.map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => setDays(d)}
-                    disabled={isPending}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium border-2 transition-all disabled:opacity-50 disabled:pointer-events-none ${
-                      days === d
-                        ? "border-primary bg-primary/5 text-foreground"
-                        : "border-transparent bg-muted hover:bg-muted/80 text-muted-foreground"
-                    }`}
-                    data-testid={`wizard-days-${d}`}
-                  >
-                    {d} {labels.dayUnit}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDays((d) => Math.max(1, d - 1))}
+                  disabled={isPending || days <= 1}
+                  aria-label="Decrease days"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-input bg-background hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  data-testid="wizard-days-decrement"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
                 <Input
                   type="number"
                   min={1}
@@ -281,10 +271,26 @@ export function OnboardingWizard({
                     const n = parseInt(e.target.value, 10);
                     if (!Number.isNaN(n)) setDays(Math.min(30, Math.max(1, n)));
                   }}
-                  className="w-24"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && canAdvance) {
+                      e.preventDefault();
+                      handleNext();
+                    }
+                  }}
+                  className="w-20 text-center text-lg font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   data-testid="wizard-input-days"
                 />
-                <span className="text-sm text-muted-foreground">{labels.dayUnit}</span>
+                <button
+                  type="button"
+                  onClick={() => setDays((d) => Math.min(30, d + 1))}
+                  disabled={isPending || days >= 30}
+                  aria-label="Increase days"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-input bg-background hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  data-testid="wizard-days-increment"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+                <span className="text-sm text-muted-foreground ml-1">{labels.dayUnit}</span>
               </div>
               <p className="text-xs text-muted-foreground">{labels.daysHint}</p>
             </div>
