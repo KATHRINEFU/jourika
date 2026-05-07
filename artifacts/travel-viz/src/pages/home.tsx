@@ -66,7 +66,7 @@ type Translation = {
 const TRANSLATIONS: Record<LanguageCode, Translation> = {
   en: {
     title: "Jourika",
-    subtitle: "Turn your itinerary into a beautiful illustrated map",
+    subtitle: "Your trips, reimagined as art.",
     itineraryLabel: "Your Itinerary",
     clearItinerary: "Clear itinerary",
     styleLabel: "Choose a Style",
@@ -93,7 +93,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   zh: {
     title: "旅行路线生成器",
-    subtitle: "将您的行程转化为精美的插画地图",
+    subtitle: "你的旅程，化作艺术。",
     itineraryLabel: "您的行程",
     clearItinerary: "清空行程",
     styleLabel: "选择风格",
@@ -120,7 +120,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   es: {
     title: "Mapas de Viaje",
-    subtitle: "Convierte tu itinerario en un hermoso mapa ilustrado",
+    subtitle: "Tus viajes, reimaginados como arte.",
     itineraryLabel: "Tu Itinerario",
     clearItinerary: "Borrar itinerario",
     styleLabel: "Elige un Estilo",
@@ -147,7 +147,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   fr: {
     title: "Cartes de Voyage",
-    subtitle: "Transformez votre itinéraire en une belle carte illustrée",
+    subtitle: "Vos voyages, réimaginés en œuvres d'art.",
     itineraryLabel: "Votre Itinéraire",
     clearItinerary: "Effacer l'itinéraire",
     styleLabel: "Choisir un Style",
@@ -174,7 +174,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   de: {
     title: "Reisekarten",
-    subtitle: "Verwandeln Sie Ihre Reiseroute in eine schöne illustrierte Karte",
+    subtitle: "Deine Reisen, neu gedacht als Kunst.",
     itineraryLabel: "Ihre Reiseroute",
     clearItinerary: "Reiseroute löschen",
     styleLabel: "Stil wählen",
@@ -201,7 +201,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   ja: {
     title: "旅程マップ",
-    subtitle: "旅程を美しいイラストマップに変えましょう",
+    subtitle: "あなたの旅を、アートに。",
     itineraryLabel: "旅程",
     clearItinerary: "旅程をクリア",
     styleLabel: "スタイルを選択",
@@ -228,7 +228,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   ko: {
     title: "여행 지도",
-    subtitle: "여행 일정을 아름다운 일러스트 지도로 만들어 보세요",
+    subtitle: "당신의 여행을, 예술로.",
     itineraryLabel: "여행 일정",
     clearItinerary: "일정 지우기",
     styleLabel: "스타일 선택",
@@ -255,7 +255,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   pt: {
     title: "Mapas de Viagem",
-    subtitle: "Transforme seu itinerário em um lindo mapa ilustrado",
+    subtitle: "Suas viagens, reimaginadas como arte.",
     itineraryLabel: "Seu Itinerário",
     clearItinerary: "Limpar itinerário",
     styleLabel: "Escolha um Estilo",
@@ -282,7 +282,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   it: {
     title: "Mappe di Viaggio",
-    subtitle: "Trasforma il tuo itinerario in una bella mappa illustrata",
+    subtitle: "I tuoi viaggi, reimmaginati come arte.",
     itineraryLabel: "Il tuo Itinerario",
     clearItinerary: "Cancella itinerario",
     styleLabel: "Scegli uno Stile",
@@ -309,7 +309,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
   ar: {
     title: "خرائط الرحلات",
-    subtitle: "حوّل خط سيرك إلى خريطة مصورة جميلة",
+    subtitle: "رحلاتك، تتجدّد لتصبح فنًا.",
     itineraryLabel: "خط سيرك",
     clearItinerary: "مسح خط السير",
     styleLabel: "اختر نمطاً",
