@@ -40,6 +40,38 @@ export const GetStylesResponseItem = zod.object({
 export const GetStylesResponse = zod.array(GetStylesResponseItem);
 
 /**
+ * Captures a free-form feedback message (and optional contact email) from the user.
+ * @summary Submit user feedback
+ */
+export const submitFeedbackBodyMessageMax = 4000;
+
+export const submitFeedbackBodyEmailMax = 200;
+
+export const submitFeedbackBodyPageMax = 500;
+
+export const SubmitFeedbackBody = zod.object({
+  message: zod
+    .string()
+    .min(1)
+    .max(submitFeedbackBodyMessageMax)
+    .describe("Feedback body. Free text."),
+  email: zod
+    .string()
+    .max(submitFeedbackBodyEmailMax)
+    .optional()
+    .describe("Optional contact email so we can follow up."),
+  page: zod
+    .string()
+    .max(submitFeedbackBodyPageMax)
+    .optional()
+    .describe("Page or context the user was on when submitting feedback."),
+});
+
+export const SubmitFeedbackResponse = zod.object({
+  ok: zod.boolean().describe("True if the feedback was received."),
+});
+
+/**
  * Uses Google Geocoding to check that the user's destination resolves to a country, region, city, neighborhood, or similar geographic feature. Returns `valid=false` with `reason=not_found` if it does not. On geocoder outage, returns `valid=true` so the user is not blocked.
  * @summary Verify that a destination string maps to a real geographic place
  */

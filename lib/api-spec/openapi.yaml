@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: itinerary
     description: Travel itinerary image generation
+  - name: feedback
+    description: User feedback submissions
 paths:
   /healthz:
     get:
@@ -42,6 +44,32 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Style"
+
+  /feedback:
+    post:
+      operationId: submitFeedback
+      tags: [feedback]
+      summary: Submit user feedback
+      description: Captures a free-form feedback message (and optional contact email) from the user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackRequest"
+      responses:
+        "200":
+          description: Feedback received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /itinerary/validate-destination:
     post:
@@ -280,6 +308,34 @@ components:
         - promptSuffix
         - previewEmoji
         - translations
+
+    FeedbackRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: Feedback body. Free text.
+        email:
+          type: string
+          maxLength: 200
+          description: Optional contact email so we can follow up.
+        page:
+          type: string
+          maxLength: 500
+          description: Page or context the user was on when submitting feedback.
+      required:
+        - message
+
+    FeedbackResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          description: True if the feedback was received.
+      required:
+        - ok
 
     ValidateDestinationRequest:
       type: object

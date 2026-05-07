@@ -30,6 +30,30 @@ export interface Style {
   translations: StyleTranslations;
 }
 
+export interface FeedbackRequest {
+  /**
+   * Feedback body. Free text.
+   * @minLength 1
+   * @maxLength 4000
+   */
+  message: string;
+  /**
+   * Optional contact email so we can follow up.
+   * @maxLength 200
+   */
+  email?: string;
+  /**
+   * Page or context the user was on when submitting feedback.
+   * @maxLength 500
+   */
+  page?: string;
+}
+
+export interface FeedbackResult {
+  /** True if the feedback was received. */
+  ok: boolean;
+}
+
 export interface ValidateDestinationRequest {
   /**
    * Destination string to validate.

@@ -11,6 +11,8 @@ export * from "./draftItineraryRequest";
 export * from "./draftItineraryRequestLanguage";
 export * from "./draftItineraryResult";
 export * from "./errorResponse";
+export * from "./feedbackRequest";
+export * from "./feedbackResult";
 export * from "./generateItineraryRequest";
 export * from "./generateItineraryRequestImageSize";
 export * from "./generateItineraryRequestLanguage";

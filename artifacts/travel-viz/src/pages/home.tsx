@@ -14,6 +14,7 @@ import {
 import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@/components/journey-actions";
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
+import { FeedbackDialog } from "@/components/feedback-dialog";
 import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
@@ -29,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2 } from "lucide-react";
+import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2, MessageSquare } from "lucide-react";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -543,6 +544,7 @@ export default function Home() {
   // and no existing journey history). The user can also re-open it any time
   // from the "Plan with wizard" header button.
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Coordinates the Share + "..." dropdowns so only one is ever open at a
   // time across the whole page (otherwise both can be visible simultaneously
   // since they're independent Radix DropdownMenu instances). Keys are
@@ -833,6 +835,17 @@ export default function Home() {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setFeedbackOpen(true)}
+              aria-label={language === "zh" ? "发送反馈" : "Send feedback"}
+              title={language === "zh" ? "发送反馈" : "Send feedback"}
+              data-testid="button-open-feedback"
+              className="h-9 w-9"
+            >
+              <MessageSquare className="w-4 h-4" />
+            </Button>
           </div>
         </div>
       </header>
@@ -1217,6 +1230,14 @@ export default function Home() {
           />
         </div>
       )}
+
+      <FeedbackDialog
+        open={feedbackOpen}
+        language={language}
+        onClose={() => setFeedbackOpen(false)}
+        onSuccess={(title, description) => toast({ title, description })}
+        onError={(title, description) => toast({ title, description, variant: "destructive" })}
+      />
 
       <OnboardingWizard
         open={wizardOpen}
