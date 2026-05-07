@@ -27,6 +27,8 @@ import type {
   HealthStatus,
   Style,
   UpdateGenerationRequest,
+  ValidateDestinationRequest,
+  ValidateDestinationResult,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -179,6 +181,94 @@ export function useGetStyles<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Uses Google Geocoding to check that the user's destination resolves to a country, region, city, neighborhood, or similar geographic feature. Returns `valid=false` with `reason=not_found` if it does not. On geocoder outage, returns `valid=true` so the user is not blocked.
+ * @summary Verify that a destination string maps to a real geographic place
+ */
+export const getValidateDestinationUrl = () => {
+  return `/api/itinerary/validate-destination`;
+};
+
+export const validateDestination = async (
+  validateDestinationRequest: ValidateDestinationRequest,
+  options?: RequestInit,
+): Promise<ValidateDestinationResult> => {
+  return customFetch<ValidateDestinationResult>(getValidateDestinationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(validateDestinationRequest),
+  });
+};
+
+export const getValidateDestinationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof validateDestination>>,
+    TError,
+    { data: BodyType<ValidateDestinationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof validateDestination>>,
+  TError,
+  { data: BodyType<ValidateDestinationRequest> },
+  TContext
+> => {
+  const mutationKey = ["validateDestination"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof validateDestination>>,
+    { data: BodyType<ValidateDestinationRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return validateDestination(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ValidateDestinationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof validateDestination>>
+>;
+export type ValidateDestinationMutationBody =
+  BodyType<ValidateDestinationRequest>;
+export type ValidateDestinationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Verify that a destination string maps to a real geographic place
+ */
+export const useValidateDestination = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof validateDestination>>,
+    TError,
+    { data: BodyType<ValidateDestinationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof validateDestination>>,
+  TError,
+  { data: BodyType<ValidateDestinationRequest> },
+  TContext
+> => {
+  return useMutation(getValidateDestinationMutationOptions(options));
+};
 
 /**
  * Returns a free-form itinerary text the user can edit before generating an image. Used by the onboarding wizard when the user doesn't have a full itinerary ready.

@@ -30,6 +30,35 @@ export interface Style {
   translations: StyleTranslations;
 }
 
+export interface ValidateDestinationRequest {
+  /**
+   * Destination string to validate.
+   * @minLength 1
+   * @maxLength 200
+   */
+  destination: string;
+}
+
+/**
+ * Why validation returned its result. Absent on a normal valid hit.
+ */
+export type ValidateDestinationResultReason =
+  (typeof ValidateDestinationResultReason)[keyof typeof ValidateDestinationResultReason];
+
+export const ValidateDestinationResultReason = {
+  not_found: "not_found",
+  service_unavailable: "service_unavailable",
+} as const;
+
+export interface ValidateDestinationResult {
+  /** True if the destination geocodes to a real place (or if the geocoder is unavailable, in which case we fail-open). */
+  valid: boolean;
+  /** Canonical display name from the geocoder, when valid. */
+  displayName?: string;
+  /** Why validation returned its result. Absent on a normal valid hit. */
+  reason?: ValidateDestinationResultReason;
+}
+
 /**
  * Output language for the itinerary text.
  */

@@ -4,8 +4,8 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
-import { useDraftItinerary, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
+import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle } from "lucide-react";
+import { useDraftItinerary, useValidateDestination, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
 import type { LanguageCode } from "@/lib/languages";
 
 export type WizardLabels = {
@@ -32,6 +32,8 @@ export type WizardLabels = {
   drafting: string;
   errorTitle: string;
   errorDesc: string;
+  destInvalid: string;
+  destChecking: string;
 };
 
 const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
@@ -59,6 +61,8 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     drafting: "Drafting your itinerary…",
     errorTitle: "Couldn't draft itinerary",
     errorDesc: "Please try again or write one yourself.",
+    destInvalid: "We couldn't find that place. Try a city, region, or country name.",
+    destChecking: "Checking destination…",
   },
   zh: {
     title: "开始规划你的旅程",
@@ -84,6 +88,8 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     drafting: "正在起草行程…",
     errorTitle: "起草失败",
     errorDesc: "请重试，或自己手写一份。",
+    destInvalid: "找不到这个地方，试试城市、地区或国家的名字。",
+    destChecking: "正在校验目的地…",
   },
 };
 
@@ -117,6 +123,7 @@ export function OnboardingWizard({
   const [days, setDays] = useState<number>(3);
   const [itinerary, setItinerary] = useState("");
   const [mustGo, setMustGo] = useState("");
+  const [destError, setDestError] = useState<string | null>(null);
   // Direction (1 = forward, -1 = back) drives the slide animation between
   // steps. We track it via a ref so updates inside handlers don't trigger
   // an extra re-render before AnimatePresence reads it.
@@ -131,11 +138,30 @@ export function OnboardingWizard({
       setDays(3);
       setItinerary("");
       setMustGo("");
+      setDestError(null);
     }
   }, [open]);
 
+  // Clear stale validation error as soon as the user edits the destination.
+  useEffect(() => {
+    if (destError) setDestError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [destination]);
+
   // Skip the must-go step entirely if the user already pasted an itinerary.
   const totalSteps = itinerary.trim() ? 3 : 4;
+
+  const validateMutation = useValidateDestination({
+    mutation: {
+      onError: () => {
+        // Geocoder outage — fail open and let the user proceed (the server
+        // already returns valid=true in that case, but if the request itself
+        // throws we mirror that behavior here).
+        directionRef.current = 1;
+        setStep((s) => Math.min(totalSteps, s + 1));
+      },
+    },
+  });
 
   const draftMutation = useDraftItinerary({
     mutation: {
@@ -185,6 +211,27 @@ export function OnboardingWizard({
       finish();
       return;
     }
+    // On the destination step, hit the geocoder before advancing. Fail-open
+    // is handled by the mutation's onError above.
+    if (step === 1) {
+      const dest = destination.trim();
+      if (!dest) return;
+      validateMutation.mutate(
+        { data: { destination: dest } },
+        {
+          onSuccess: (result) => {
+            if (result.valid === false) {
+              setDestError(labels.destInvalid);
+              return;
+            }
+            setDestError(null);
+            directionRef.current = 1;
+            setStep((s) => Math.min(totalSteps, s + 1));
+          },
+        }
+      );
+      return;
+    }
     directionRef.current = 1;
     setStep((s) => Math.min(totalSteps, s + 1));
   };
@@ -194,7 +241,7 @@ export function OnboardingWizard({
     setStep((s) => Math.max(1, s - 1));
   };
 
-  const isPending = draftMutation.isPending;
+  const isPending = draftMutation.isPending || validateMutation.isPending;
   const progress = (step / totalSteps) * 100;
 
   return (
@@ -266,7 +313,22 @@ export function OnboardingWizard({
                 className="h-12 text-lg max-w-sm"
                 data-testid="wizard-input-destination"
               />
-              <p className="text-xs text-muted-foreground">{labels.destHint}</p>
+              {destError ? (
+                <p
+                  className="text-xs text-destructive flex items-center gap-1.5"
+                  data-testid="wizard-dest-error"
+                >
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  {destError}
+                </p>
+              ) : validateMutation.isPending ? (
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  {labels.destChecking}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">{labels.destHint}</p>
+              )}
             </div>
           )}
 

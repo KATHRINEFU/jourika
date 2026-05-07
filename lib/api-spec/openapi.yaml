@@ -43,6 +43,32 @@ paths:
                 items:
                   $ref: "#/components/schemas/Style"
 
+  /itinerary/validate-destination:
+    post:
+      operationId: validateDestination
+      tags: [itinerary]
+      summary: Verify that a destination string maps to a real geographic place
+      description: Uses Google Geocoding to check that the user's destination resolves to a country, region, city, neighborhood, or similar geographic feature. Returns `valid=false` with `reason=not_found` if it does not. On geocoder outage, returns `valid=true` so the user is not blocked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateDestinationRequest"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidateDestinationResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /itinerary/draft:
     post:
       operationId: draftItinerary
@@ -254,6 +280,33 @@ components:
         - promptSuffix
         - previewEmoji
         - translations
+
+    ValidateDestinationRequest:
+      type: object
+      properties:
+        destination:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Destination string to validate.
+      required:
+        - destination
+
+    ValidateDestinationResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+          description: True if the destination geocodes to a real place (or if the geocoder is unavailable, in which case we fail-open).
+        displayName:
+          type: string
+          description: Canonical display name from the geocoder, when valid.
+        reason:
+          type: string
+          enum: [not_found, service_unavailable]
+          description: Why validation returned its result. Absent on a normal valid hit.
+      required:
+        - valid
 
     DraftItineraryRequest:
       type: object

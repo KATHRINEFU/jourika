@@ -8,7 +8,7 @@ const LANGUAGE_INSTRUCTIONS: Record<string, string> = {
   fr: "Write the itinerary in French (Français).",
   de: "Write the itinerary in German (Deutsch).",
   ja: "Write the itinerary in Japanese (日本語).",
-  ko: "Write the itinerary in Korean (한국어).",
+  ko: "Write the itinerary in Korean (한国語).",
   pt: "Write the itinerary in Portuguese (Português).",
   it: "Write the itinerary in Italian (Italiano).",
   ar: "Write the itinerary in Arabic (العربية).",
@@ -27,15 +27,22 @@ const DAY_LABELS: Record<string, (n: number) => string> = {
   ar: (n) => `اليوم ${n}`,
 };
 
-const SYSTEM_PROMPT = `You are an enthusiastic travel planner. Given a destination, a number of days, and optional must-go places, draft a concise but evocative day-by-day itinerary that a traveler could realistically follow.
+// Concise format: each day is a single line listing real, named places
+// (neighborhoods, landmarks, restaurants, viewpoints) separated by commas.
+// Example output:
+//   Day 1: SF city: union square, chinatown (lunch), pier 39, lombard street
+//   Day 2: poesia cafe, santa rosa (snoopy museum), napa
+//   Day 3: stanford university, apple park visitor center, nvidia HQ
+const SYSTEM_PROMPT = `You are a travel planner. Output a TIGHT, scannable day-by-day list of real places.
 
 Rules:
-- Output PLAIN TEXT only — no markdown, no bullets, no JSON.
-- Use one block per day. Each day starts with the localized label (e.g. "Day 1:" or "第1天：") followed by 2-4 stops on the same line OR on a short following line, separated by commas or arrows. Keep each day to 1-3 short sentences.
-- Mention real, named places (neighborhoods, landmarks, restaurants, viewpoints). Skip vague verbs like "explore" or "shopping".
-- If the user supplied must-go places, weave them in naturally on appropriate days.
-- Keep the tone friendly but compact (this gets fed into an image generator). Total length: 60-180 words.
-- Do NOT add headings, intros, outros, or sign-offs. Just the day-by-day text.`;
+- One day per line. Each line: "<DayLabel>: <place 1>, <place 2>, <place 3>, ..." (3-7 places per day).
+- Use real, named, geocodable places: neighborhoods, landmarks, restaurants, viewpoints, museums, parks. NO generic verbs like "explore", "shopping", "free time".
+- You MAY group by sub-area at the start of the line, e.g. "Day 2: SF city: union square, chinatown, pier 39".
+- You MAY add a short parenthetical note like "(lunch)" or "(sunset)" after a place, but keep it to 1-3 words.
+- If the user supplied must-go places, weave them in on appropriate days.
+- Output PLAIN TEXT only — no markdown, no bullets, no numbering, no headings, no intro/outro.
+- Total length: under 600 characters. Be concise.`;
 
 export interface DraftInput {
   destination: string;
@@ -55,36 +62,54 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
 
   const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}".`;
 
-  const completion = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: userPrompt },
-    ],
-    temperature: 0.7,
-    max_tokens: 600,
-  });
+  // Try gpt-5 first (per product preference); fall back to gpt-4o-mini if the
+  // integrations proxy doesn't have gpt-5 enabled. This keeps the wizard
+  // resilient if the model name changes upstream.
+  const tryModels = ["gpt-5", "gpt-4o-mini"] as const;
+  let raw = "";
+  let usedModel = "";
+  let lastErr: unknown = null;
+  for (const model of tryModels) {
+    try {
+      const completion = await openai.chat.completions.create({
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userPrompt },
+        ],
+        // gpt-5 ignores `temperature`; gpt-4o-mini honors it. Safe to set.
+        temperature: 0.6,
+        max_completion_tokens: 600,
+      });
+      raw = completion.choices[0]?.message?.content ?? "";
+      usedModel = model;
+      if (raw.trim()) break;
+    } catch (err) {
+      lastErr = err;
+      logger.warn({ err, model }, "draft-itinerary: model call failed, trying fallback");
+    }
+  }
+  if (!raw && lastErr) throw lastErr;
 
-  const raw = completion.choices[0]?.message?.content ?? "";
-  // Defensive cleanup: the model occasionally adds a leading "Sure!" intro,
-  // markdown bullets, or trailing sign-offs despite the system prompt. Strip
-  // markdown bullets/list markers, collapse excessive blank lines, and cap
-  // total length so a runaway completion can't balloon the editor textarea.
+  // Defensive cleanup: strip code fences, markdown bullets, headings, and
+  // collapse blank lines; cap final length so a runaway completion can't
+  // balloon the editor textarea.
   const cleaned = raw
     .replace(/^\s*```[a-z]*\s*/i, "")
     .replace(/\s*```\s*$/i, "")
     .split("\n")
     .map((line) => line.replace(/^\s*[-*•]\s+/, "").replace(/^\s*#+\s*/, ""))
+    .filter((line) => line.trim().length > 0)
     .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-  const MAX_DRAFT_CHARS = 4000;
+  const MAX_DRAFT_CHARS = 2000;
   const text = cleaned.length > MAX_DRAFT_CHARS ? cleaned.slice(0, MAX_DRAFT_CHARS) : cleaned;
 
   if (!text) {
     logger.warn({ input }, "draft-itinerary: empty completion");
     throw new Error("Empty draft");
   }
+  logger.info({ model: usedModel, chars: text.length }, "draft-itinerary: produced");
   return text;
 }

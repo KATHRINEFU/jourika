@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { generationsTable } from "@workspace/db";
-import { DraftItineraryBody, GenerateItineraryImageBody, UpdateGenerationBody } from "@workspace/api-zod";
+import { DraftItineraryBody, GenerateItineraryImageBody, UpdateGenerationBody, ValidateDestinationBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
 import { desc, eq } from "drizzle-orm";
@@ -9,6 +9,7 @@ import { extractPlaces } from "../../lib/geo/extract-places";
 import { geocodeBatch } from "../../lib/geo/geocode";
 import { buildGeoContext } from "../../lib/geo/build-context";
 import { draftItinerary } from "../../lib/draft-itinerary";
+import { validateDestination } from "../../lib/validate-destination";
 
 const itineraryRouter = Router();
 
@@ -25,6 +26,23 @@ itineraryRouter.get("/itinerary/styles", async (req, res) => {
   } catch (err) {
     req.log.error(err, "Failed to get styles");
     res.status(500).json({ error: "internal_error", message: "Failed to get styles" });
+  }
+});
+
+// POST /api/itinerary/validate-destination — geocoder-backed sanity check
+itineraryRouter.post("/itinerary/validate-destination", async (req, res) => {
+  const parsed = ValidateDestinationBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "validation_error", message: parsed.error.message });
+    return;
+  }
+  try {
+    const result = await validateDestination(parsed.data.destination, req.log);
+    res.json(result);
+  } catch (err) {
+    req.log.error({ err }, "Failed to validate destination");
+    // Fail open so the wizard isn't blocked by a geocoder outage.
+    res.json({ valid: true, reason: "service_unavailable" });
   }
 });
 

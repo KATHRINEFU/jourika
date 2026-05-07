@@ -21,3 +21,6 @@ export * from "./style";
 export * from "./styleTranslation";
 export * from "./styleTranslations";
 export * from "./updateGenerationRequest";
+export * from "./validateDestinationRequest";
+export * from "./validateDestinationResult";
+export * from "./validateDestinationResultReason";

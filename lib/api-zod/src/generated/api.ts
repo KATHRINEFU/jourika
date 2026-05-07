@@ -40,6 +40,38 @@ export const GetStylesResponseItem = zod.object({
 export const GetStylesResponse = zod.array(GetStylesResponseItem);
 
 /**
+ * Uses Google Geocoding to check that the user's destination resolves to a country, region, city, neighborhood, or similar geographic feature. Returns `valid=false` with `reason=not_found` if it does not. On geocoder outage, returns `valid=true` so the user is not blocked.
+ * @summary Verify that a destination string maps to a real geographic place
+ */
+export const validateDestinationBodyDestinationMax = 200;
+
+export const ValidateDestinationBody = zod.object({
+  destination: zod
+    .string()
+    .min(1)
+    .max(validateDestinationBodyDestinationMax)
+    .describe("Destination string to validate."),
+});
+
+export const ValidateDestinationResponse = zod.object({
+  valid: zod
+    .boolean()
+    .describe(
+      "True if the destination geocodes to a real place (or if the geocoder is unavailable, in which case we fail-open).",
+    ),
+  displayName: zod
+    .string()
+    .optional()
+    .describe("Canonical display name from the geocoder, when valid."),
+  reason: zod
+    .enum(["not_found", "service_unavailable"])
+    .optional()
+    .describe(
+      "Why validation returned its result. Absent on a normal valid hit.",
+    ),
+});
+
+/**
  * Returns a free-form itinerary text the user can edit before generating an image. Used by the onboarding wizard when the user doesn't have a full itinerary ready.
  * @summary Auto-generate an itinerary draft from a destination + days
  */
