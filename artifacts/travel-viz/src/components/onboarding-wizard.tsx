@@ -246,7 +246,7 @@ export function OnboardingWizard({
                 className="absolute inset-0"
               >
           {step === 1 && (
-            <div className="space-y-3" data-testid="wizard-step-destination">
+            <div className="space-y-3 pl-8" data-testid="wizard-step-destination">
               <label className="text-base font-semibold flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-primary" />
                 {labels.destLabel}
@@ -263,7 +263,7 @@ export function OnboardingWizard({
                     handleNext();
                   }
                 }}
-                className="h-12 text-lg max-w-sm mx-auto"
+                className="h-12 text-lg max-w-sm"
                 data-testid="wizard-input-destination"
               />
               <p className="text-xs text-muted-foreground">{labels.destHint}</p>
