@@ -205,7 +205,7 @@ export function OnboardingWizard({
       }}
     >
       <DialogContent
-        className="sm:max-w-2xl p-0 overflow-hidden gap-0"
+        className="sm:max-w-xl p-0 overflow-hidden gap-0"
         data-testid="onboarding-wizard"
         onInteractOutside={(e) => isPending && e.preventDefault()}
         onEscapeKeyDown={(e) => isPending && e.preventDefault()}
@@ -247,8 +247,8 @@ export function OnboardingWizard({
               >
           {step === 1 && (
             <div className="space-y-3" data-testid="wizard-step-destination">
-              <label className="text-sm font-semibold flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-primary" />
+              <label className="text-base font-semibold flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-primary" />
                 {labels.destLabel}
               </label>
               <Input
@@ -263,6 +263,7 @@ export function OnboardingWizard({
                     handleNext();
                   }
                 }}
+                className="h-12 text-lg"
                 data-testid="wizard-input-destination"
               />
               <p className="text-xs text-muted-foreground">{labels.destHint}</p>
@@ -271,20 +272,20 @@ export function OnboardingWizard({
 
           {step === 2 && (
             <div className="space-y-3" data-testid="wizard-step-days">
-              <label className="text-sm font-semibold flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-primary" />
+              <label className="text-base font-semibold flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-primary" />
                 {labels.daysLabel}
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setDays((d) => Math.max(1, d - 1))}
                   disabled={isPending || days <= 1}
                   aria-label="Decrease days"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-input bg-background hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="inline-flex items-center justify-center w-12 h-12 rounded-lg border border-input bg-background hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   data-testid="wizard-days-decrement"
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus className="w-5 h-5" />
                 </button>
                 <Input
                   type="number"
@@ -302,7 +303,7 @@ export function OnboardingWizard({
                       handleNext();
                     }
                   }}
-                  className="w-20 text-center text-lg font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-24 h-12 text-center text-2xl font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   data-testid="wizard-input-days"
                 />
                 <button
@@ -310,12 +311,12 @@ export function OnboardingWizard({
                   onClick={() => setDays((d) => Math.min(30, d + 1))}
                   disabled={isPending || days >= 30}
                   aria-label="Increase days"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-input bg-background hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="inline-flex items-center justify-center w-12 h-12 rounded-lg border border-input bg-background hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   data-testid="wizard-days-increment"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-5 h-5" />
                 </button>
-                <span className="text-sm text-muted-foreground ml-1">{labels.dayUnit}</span>
+                <span className="text-base text-muted-foreground ml-1">{labels.dayUnit}</span>
               </div>
               <p className="text-xs text-muted-foreground">{labels.daysHint}</p>
             </div>
@@ -350,12 +351,13 @@ export function OnboardingWizard({
                 <Sparkles className="w-4 h-4 text-primary" />
                 {labels.mustGoLabel}
               </label>
-              <Input
+              <Textarea
                 autoFocus
                 value={mustGo}
                 onChange={(e) => setMustGo(e.target.value)}
                 placeholder={labels.mustGoPlaceholder}
                 disabled={isPending}
+                className="min-h-[140px] resize-y"
                 data-testid="wizard-input-mustgo"
               />
               <p className="text-xs text-muted-foreground">{labels.mustGoHint}</p>
