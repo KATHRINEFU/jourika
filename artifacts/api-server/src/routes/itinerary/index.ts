@@ -160,7 +160,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
 
     const geoSection = geoContext ? `\n\n---\n${geoContext}\n---\n` : "";
 
-    const prompt = `Create a beautiful illustrated travel itinerary map for the following trip:\n\n${itinerary}\n\n${langInstruction}\n\n${style.promptSuffix}\n\nImportant: Show all stops on the map with a clear route connecting them in order. At each stop, include a small illustrated icon of the most iconic sight and 1-2 practical travel tips. Make the route path clearly visible. The overall composition should be a shareable, poster-quality travel illustration.${geoSection}`;
+    const prompt = `Create a beautiful illustrated travel itinerary map for the following trip:\n\n${itinerary}\n\n${langInstruction}\n\n${style.promptSuffix}\n\nImportant: Show all stops on the map with a clear route connecting them in order. At each stop, include a small illustrated icon of the most iconic sight and 1-2 practical travel tips. Make the route path clearly visible. The overall composition should be a shareable, poster-quality travel illustration.\n\nTitle & branding (REQUIRED): Render a clear poster-style title for the trip at the top (or in a visually prominent location appropriate to the chosen style), and directly beneath the title render the subtitle text exactly as: "Made by Jourika". The subtitle must be visibly smaller than the title, clearly legible, spelled exactly "Made by Jourika" (correct casing, no translation, no extra words, no decorative substitutions), and styled to match the artwork. Do not omit the subtitle under any circumstances.${geoSection}`;
 
     // Time the actual image-model call so future slow generations have a
     // breakdown in the logs (geo enrichment is already logged above).
