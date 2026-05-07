@@ -161,6 +161,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /itinerary/notify-me:
+    post:
+      operationId: subscribeNotifyMe
+      tags: [itinerary]
+      summary: Subscribe to be notified when the next generation finishes
+      description: Captures an email address tied to the current anonymous session. The next generation completed for that session will mark this subscription as fulfilled. Sending the actual email is out of scope for this endpoint — collection only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotifyMeRequest"
+      responses:
+        "200":
+          description: Subscription accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotifyMeResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /itinerary/history:
     get:
       operationId: getGenerationHistory
@@ -334,6 +360,27 @@ components:
         ok:
           type: boolean
           description: True if the feedback was received.
+      required:
+        - ok
+
+    NotifyMeRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 3
+          maxLength: 200
+          description: Email address to notify when the next generation completes.
+      required:
+        - email
+
+    NotifyMeResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          description: True if the subscription was accepted.
       required:
         - ok
 

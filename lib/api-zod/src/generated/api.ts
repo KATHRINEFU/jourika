@@ -179,6 +179,26 @@ export const GenerateItineraryImageResponse = zod.object({
 });
 
 /**
+ * Captures an email address tied to the current anonymous session. The next generation completed for that session will mark this subscription as fulfilled. Sending the actual email is out of scope for this endpoint — collection only.
+ * @summary Subscribe to be notified when the next generation finishes
+ */
+export const subscribeNotifyMeBodyEmailMin = 3;
+export const subscribeNotifyMeBodyEmailMax = 200;
+
+export const SubscribeNotifyMeBody = zod.object({
+  email: zod
+    .string()
+    .email()
+    .min(subscribeNotifyMeBodyEmailMin)
+    .max(subscribeNotifyMeBodyEmailMax)
+    .describe("Email address to notify when the next generation completes."),
+});
+
+export const SubscribeNotifyMeResponse = zod.object({
+  ok: zod.boolean().describe("True if the subscription was accepted."),
+});
+
+/**
  * Returns the most recent itinerary image generations
  * @summary Get recent generation history
  */

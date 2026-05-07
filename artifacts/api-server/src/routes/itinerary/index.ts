@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { generationsTable } from "@workspace/db";
-import { DraftItineraryBody, GenerateItineraryImageBody, UpdateGenerationBody, ValidateDestinationBody } from "@workspace/api-zod";
+import { generationsTable, notifySubscriptionsTable } from "@workspace/db";
+import { DraftItineraryBody, GenerateItineraryImageBody, SubscribeNotifyMeBody, UpdateGenerationBody, ValidateDestinationBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import { extractPlaces } from "../../lib/geo/extract-places";
 import { geocodeBatch } from "../../lib/geo/geocode";
 import { buildGeoContext } from "../../lib/geo/build-context";
@@ -198,6 +198,39 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
       })
       .returning();
 
+    // Best-effort: link any pending "notify-me" subscriptions for this
+    // session to the generation we just produced. Run twice — once
+    // immediately, then again after a short delay — to absorb the
+    // completion/submit race where the user hits "Notify me" a moment
+    // *after* generation actually finishes. The notify-me handler also
+    // attempts to back-link to a recent generation, so this is a
+    // belt-and-suspenders defense. Fire-and-forget so it never delays
+    // the response. Email sending is out of scope (collect-only mode).
+    const linkPending = async () => {
+      try {
+        const linked = await db
+          .update(notifySubscriptionsTable)
+          .set({ generationId: record.id, notifiedAt: new Date() })
+          .where(
+            and(
+              eq(notifySubscriptionsTable.sessionId, req.sessionId),
+              isNull(notifySubscriptionsTable.generationId)
+            )
+          )
+          .returning({ id: notifySubscriptionsTable.id });
+        if (linked.length > 0) {
+          req.log.info(
+            { count: linked.length, generationId: record.id },
+            "notify-me: linked pending subscriptions to completed generation (no email sent — collect-only)"
+          );
+        }
+      } catch (err) {
+        req.log.warn({ err }, "notify-me: failed to link pending subscriptions");
+      }
+    };
+    void linkPending();
+    setTimeout(() => void linkPending(), 5000);
+
     clearInterval(keepalive);
     res.end(
       JSON.stringify({
@@ -223,6 +256,71 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         })
       );
     }
+  }
+});
+
+// POST /api/itinerary/notify-me — collect an email to notify when the next
+// generation for this session completes. Email sending is intentionally
+// not wired up yet; we just persist the subscription so it can be linked
+// to the resulting generation and fulfilled later.
+itineraryRouter.post("/itinerary/notify-me", async (req, res) => {
+  const parsed = SubscribeNotifyMeBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "validation_error", message: parsed.error.message });
+    return;
+  }
+  const email = parsed.data.email.trim().toLowerCase();
+  // Avoid logging the raw email — record only the domain so we keep
+  // observability for delivery debugging without persisting PII.
+  const emailDomain = email.includes("@") ? email.slice(email.indexOf("@") + 1) : "unknown";
+  try {
+    const [inserted] = await db
+      .insert(notifySubscriptionsTable)
+      .values({ sessionId: req.sessionId, email })
+      .returning({ id: notifySubscriptionsTable.id });
+
+    // Race fix: the user may have submitted right *after* the in-flight
+    // generation finished. Back-link this subscription to the most
+    // recent generation for this session that completed within the last
+    // 10 minutes, so we still attribute it to the run the card was
+    // shown for. We pick the latest one and link it immediately.
+    try {
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+      const [recent] = await db
+        .select({ id: generationsTable.id })
+        .from(generationsTable)
+        .where(
+          and(
+            eq(generationsTable.sessionId, req.sessionId),
+            gte(generationsTable.createdAt, tenMinutesAgo)
+          )
+        )
+        .orderBy(desc(generationsTable.createdAt))
+        .limit(1);
+      if (recent) {
+        await db
+          .update(notifySubscriptionsTable)
+          .set({ generationId: recent.id, notifiedAt: new Date() })
+          .where(
+            and(
+              eq(notifySubscriptionsTable.id, inserted.id),
+              isNull(notifySubscriptionsTable.generationId)
+            )
+          );
+        req.log.info(
+          { generationId: recent.id, subscriptionId: inserted.id },
+          "notify-me: back-linked subscription to recent generation (race recovery)"
+        );
+      }
+    } catch (err) {
+      req.log.warn({ err }, "notify-me: back-link attempt failed (non-fatal)");
+    }
+
+    req.log.info({ emailDomain, subscriptionId: inserted.id }, "notify-me subscription captured");
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "Failed to record notify-me subscription");
+    res.status(500).json({ error: "internal_error", message: "Failed to record subscription" });
   }
 });
 

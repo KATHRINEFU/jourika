@@ -15,6 +15,7 @@ import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { FeedbackDialog } from "@/components/feedback-dialog";
+import { NotifyCard, type NotifyCardLabels } from "@/components/notify-card";
 import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
@@ -336,6 +337,149 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
   },
 };
 
+const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
+  en: {
+    title: "This may take a minute…",
+    subtitle: "Want us to send it when it's ready?",
+    emailPlaceholder: "you@example.com",
+    notifyMe: "Notify me",
+    submitting: "Saving…",
+    continueWaiting: "Continue waiting",
+    successTitle: "We've got your email",
+    successDesc: "We'll let you know the moment your map is ready.",
+    errorTitle: "Couldn't save email",
+    errorDesc: "Please try again in a moment.",
+    invalidEmail: "Please enter a valid email address.",
+    dismiss: "Dismiss",
+  },
+  zh: {
+    title: "可能需要等一会儿…",
+    subtitle: "想让我们做好后用邮件提醒你吗？",
+    emailPlaceholder: "you@example.com",
+    notifyMe: "提醒我",
+    submitting: "保存中…",
+    continueWaiting: "继续等待",
+    successTitle: "已收到你的邮箱",
+    successDesc: "地图生成好后我们会立刻提醒你。",
+    errorTitle: "保存失败",
+    errorDesc: "请稍后再试。",
+    invalidEmail: "请输入有效的邮箱地址。",
+    dismiss: "关闭",
+  },
+  es: {
+    title: "Esto puede tardar un minuto…",
+    subtitle: "¿Quieres que te avisemos cuando esté listo?",
+    emailPlaceholder: "tu@ejemplo.com",
+    notifyMe: "Avísame",
+    submitting: "Guardando…",
+    continueWaiting: "Seguir esperando",
+    successTitle: "Tenemos tu correo",
+    successDesc: "Te avisaremos en cuanto tu mapa esté listo.",
+    errorTitle: "No se pudo guardar el correo",
+    errorDesc: "Inténtalo de nuevo en un momento.",
+    invalidEmail: "Por favor introduce un correo válido.",
+    dismiss: "Cerrar",
+  },
+  fr: {
+    title: "Cela peut prendre une minute…",
+    subtitle: "Voulez-vous qu'on vous prévienne quand c'est prêt ?",
+    emailPlaceholder: "vous@exemple.com",
+    notifyMe: "Me prévenir",
+    submitting: "Enregistrement…",
+    continueWaiting: "Continuer à patienter",
+    successTitle: "Nous avons votre e-mail",
+    successDesc: "Nous vous préviendrons dès que votre carte sera prête.",
+    errorTitle: "Échec de l'enregistrement",
+    errorDesc: "Veuillez réessayer dans un instant.",
+    invalidEmail: "Veuillez saisir une adresse e-mail valide.",
+    dismiss: "Fermer",
+  },
+  de: {
+    title: "Das kann eine Minute dauern…",
+    subtitle: "Sollen wir Ihnen Bescheid geben, wenn es fertig ist?",
+    emailPlaceholder: "sie@beispiel.de",
+    notifyMe: "Benachrichtigen",
+    submitting: "Speichern…",
+    continueWaiting: "Weiter warten",
+    successTitle: "Wir haben Ihre E-Mail",
+    successDesc: "Wir melden uns, sobald Ihre Karte fertig ist.",
+    errorTitle: "E-Mail konnte nicht gespeichert werden",
+    errorDesc: "Bitte versuchen Sie es gleich erneut.",
+    invalidEmail: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    dismiss: "Schließen",
+  },
+  ja: {
+    title: "少々お時間がかかります…",
+    subtitle: "完成したらメールでお知らせしましょうか？",
+    emailPlaceholder: "you@example.com",
+    notifyMe: "知らせてもらう",
+    submitting: "保存中…",
+    continueWaiting: "このまま待つ",
+    successTitle: "メールアドレスを受け取りました",
+    successDesc: "マップが完成したらすぐにお知らせします。",
+    errorTitle: "保存できませんでした",
+    errorDesc: "少し時間をおいてもう一度お試しください。",
+    invalidEmail: "有効なメールアドレスを入力してください。",
+    dismiss: "閉じる",
+  },
+  ko: {
+    title: "잠시 시간이 걸릴 수 있어요…",
+    subtitle: "완성되면 이메일로 알려드릴까요?",
+    emailPlaceholder: "you@example.com",
+    notifyMe: "알림 받기",
+    submitting: "저장 중…",
+    continueWaiting: "계속 기다리기",
+    successTitle: "이메일을 저장했어요",
+    successDesc: "지도가 완성되는 즉시 알려드릴게요.",
+    errorTitle: "저장하지 못했어요",
+    errorDesc: "잠시 후 다시 시도해 주세요.",
+    invalidEmail: "유효한 이메일 주소를 입력해 주세요.",
+    dismiss: "닫기",
+  },
+  pt: {
+    title: "Isso pode levar um minuto…",
+    subtitle: "Quer que avisemos quando estiver pronto?",
+    emailPlaceholder: "voce@exemplo.com",
+    notifyMe: "Me avisar",
+    submitting: "Salvando…",
+    continueWaiting: "Continuar aguardando",
+    successTitle: "Recebemos seu e-mail",
+    successDesc: "Avisaremos assim que seu mapa estiver pronto.",
+    errorTitle: "Não foi possível salvar o e-mail",
+    errorDesc: "Tente novamente em instantes.",
+    invalidEmail: "Por favor, insira um e-mail válido.",
+    dismiss: "Fechar",
+  },
+  it: {
+    title: "Potrebbe volerci un minuto…",
+    subtitle: "Vuoi che ti avvisiamo quando è pronta?",
+    emailPlaceholder: "tu@esempio.com",
+    notifyMe: "Avvisami",
+    submitting: "Salvataggio…",
+    continueWaiting: "Continua ad aspettare",
+    successTitle: "Abbiamo la tua email",
+    successDesc: "Ti avviseremo non appena la tua mappa sarà pronta.",
+    errorTitle: "Impossibile salvare l'email",
+    errorDesc: "Riprova tra un istante.",
+    invalidEmail: "Inserisci un indirizzo email valido.",
+    dismiss: "Chiudi",
+  },
+  ar: {
+    title: "قد يستغرق هذا دقيقة…",
+    subtitle: "هل تريد منّا إرسالها لك عبر البريد عندما تجهز؟",
+    emailPlaceholder: "you@example.com",
+    notifyMe: "أبلغني",
+    submitting: "جارٍ الحفظ…",
+    continueWaiting: "متابعة الانتظار",
+    successTitle: "استلمنا بريدك",
+    successDesc: "سنُعلمك فور أن تجهز خريطتك.",
+    errorTitle: "تعذّر حفظ البريد",
+    errorDesc: "يرجى المحاولة بعد قليل.",
+    invalidEmail: "يرجى إدخال بريد إلكتروني صالح.",
+    dismiss: "إغلاق",
+  },
+};
+
 type ActionLabels = {
   deleteJourney: string;
   deleteConfirm: string;
@@ -545,6 +689,7 @@ export default function Home() {
   // from the "Plan with wizard" header button.
   const [wizardOpen, setWizardOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
   // Coordinates the Share + "..." dropdowns so only one is ever open at a
   // time across the whole page (otherwise both can be visible simultaneously
   // since they're independent Radix DropdownMenu instances). Keys are
@@ -769,6 +914,19 @@ export default function Home() {
     }
     return undefined;
   }, [generateMutation.isPending, t.loadingMessages.length]);
+
+  // Image generation can take 30-250s. After ~3s of waiting, slide up a
+  // soft card offering to email the user when the map is ready. We auto-
+  // hide the card the moment the request resolves (success or error) so
+  // it doesn't linger over the result.
+  useEffect(() => {
+    if (!generateMutation.isPending) {
+      setNotifyOpen(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setNotifyOpen(true), 3000);
+    return () => clearTimeout(timer);
+  }, [generateMutation.isPending]);
 
   const handleGenerate = () => {
     if (!itinerary.trim()) {
@@ -1239,6 +1397,15 @@ export default function Home() {
         onClose={() => setFeedbackOpen(false)}
         onSuccess={(title, description) => toast({ title, description })}
         onError={(title, description) => toast({ title, description, variant: "destructive" })}
+      />
+
+      <NotifyCard
+        open={notifyOpen && generateMutation.isPending}
+        language={language}
+        labels={NOTIFY_LABELS[language] ?? NOTIFY_LABELS.en}
+        onClose={() => setNotifyOpen(false)}
+        onSuccess={(title, description) => toast({ title, description })}
+        onError={(title, description) => toast({ variant: "destructive", title, description })}
       />
 
       <OnboardingWizard

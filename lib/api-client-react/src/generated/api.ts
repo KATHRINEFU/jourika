@@ -27,6 +27,8 @@ import type {
   GenerateItineraryResponse,
   GenerationRecord,
   HealthStatus,
+  NotifyMeRequest,
+  NotifyMeResult,
   Style,
   UpdateGenerationRequest,
   ValidateDestinationRequest,
@@ -535,6 +537,93 @@ export const useGenerateItineraryImage = <
   TContext
 > => {
   return useMutation(getGenerateItineraryImageMutationOptions(options));
+};
+
+/**
+ * Captures an email address tied to the current anonymous session. The next generation completed for that session will mark this subscription as fulfilled. Sending the actual email is out of scope for this endpoint — collection only.
+ * @summary Subscribe to be notified when the next generation finishes
+ */
+export const getSubscribeNotifyMeUrl = () => {
+  return `/api/itinerary/notify-me`;
+};
+
+export const subscribeNotifyMe = async (
+  notifyMeRequest: NotifyMeRequest,
+  options?: RequestInit,
+): Promise<NotifyMeResult> => {
+  return customFetch<NotifyMeResult>(getSubscribeNotifyMeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(notifyMeRequest),
+  });
+};
+
+export const getSubscribeNotifyMeMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof subscribeNotifyMe>>,
+    TError,
+    { data: BodyType<NotifyMeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof subscribeNotifyMe>>,
+  TError,
+  { data: BodyType<NotifyMeRequest> },
+  TContext
+> => {
+  const mutationKey = ["subscribeNotifyMe"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof subscribeNotifyMe>>,
+    { data: BodyType<NotifyMeRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return subscribeNotifyMe(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubscribeNotifyMeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof subscribeNotifyMe>>
+>;
+export type SubscribeNotifyMeMutationBody = BodyType<NotifyMeRequest>;
+export type SubscribeNotifyMeMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Subscribe to be notified when the next generation finishes
+ */
+export const useSubscribeNotifyMe = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof subscribeNotifyMe>>,
+    TError,
+    { data: BodyType<NotifyMeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof subscribeNotifyMe>>,
+  TError,
+  { data: BodyType<NotifyMeRequest> },
+  TContext
+> => {
+  return useMutation(getSubscribeNotifyMeMutationOptions(options));
 };
 
 /**

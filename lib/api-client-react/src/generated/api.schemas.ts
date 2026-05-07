@@ -54,6 +54,20 @@ export interface FeedbackResult {
   ok: boolean;
 }
 
+export interface NotifyMeRequest {
+  /**
+   * Email address to notify when the next generation completes.
+   * @minLength 3
+   * @maxLength 200
+   */
+  email: string;
+}
+
+export interface NotifyMeResult {
+  /** True if the subscription was accepted. */
+  ok: boolean;
+}
+
 export interface ValidateDestinationRequest {
   /**
    * Destination string to validate.

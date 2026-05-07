@@ -19,6 +19,8 @@ export * from "./generateItineraryRequestLanguage";
 export * from "./generateItineraryResponse";
 export * from "./generationRecord";
 export * from "./healthStatus";
+export * from "./notifyMeRequest";
+export * from "./notifyMeResult";
 export * from "./style";
 export * from "./styleTranslation";
 export * from "./styleTranslations";
