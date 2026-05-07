@@ -1,13 +1,14 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { generationsTable } from "@workspace/db";
-import { GenerateItineraryImageBody, UpdateGenerationBody } from "@workspace/api-zod";
+import { DraftItineraryBody, GenerateItineraryImageBody, UpdateGenerationBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
 import { desc, eq } from "drizzle-orm";
 import { extractPlaces } from "../../lib/geo/extract-places";
 import { geocodeBatch } from "../../lib/geo/geocode";
 import { buildGeoContext } from "../../lib/geo/build-context";
+import { draftItinerary } from "../../lib/draft-itinerary";
 
 const itineraryRouter = Router();
 
@@ -24,6 +25,26 @@ itineraryRouter.get("/itinerary/styles", async (req, res) => {
   } catch (err) {
     req.log.error(err, "Failed to get styles");
     res.status(500).json({ error: "internal_error", message: "Failed to get styles" });
+  }
+});
+
+// POST /api/itinerary/draft — auto-draft an itinerary text for the onboarding wizard
+itineraryRouter.post("/itinerary/draft", async (req, res) => {
+  const parsed = DraftItineraryBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "validation_error", message: parsed.error.message });
+    return;
+  }
+  try {
+    const itinerary = await draftItinerary(parsed.data, req.log);
+    req.log.info(
+      { destination: parsed.data.destination, days: parsed.data.days, chars: itinerary.length },
+      "itinerary draft generated"
+    );
+    res.json({ itinerary });
+  } catch (err) {
+    req.log.error({ err }, "Failed to draft itinerary");
+    res.status(500).json({ error: "draft_failed", message: "Couldn't draft an itinerary. Please try again." });
   }
 });
 

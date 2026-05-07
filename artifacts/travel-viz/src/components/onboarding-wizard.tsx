@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useState } from "react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { useDraftItinerary, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
+import type { LanguageCode } from "@/lib/languages";
+
+export type WizardLabels = {
+  title: string;
+  subtitle: string;
+  step: (n: number, total: number) => string;
+  destLabel: string;
+  destPlaceholder: string;
+  destHint: string;
+  daysLabel: string;
+  daysHint: string;
+  dayUnit: string;
+  itineraryLabel: string;
+  itineraryHint: string;
+  itineraryPlaceholder: string;
+  itinerarySkip: string;
+  mustGoLabel: string;
+  mustGoHint: string;
+  mustGoPlaceholder: string;
+  back: string;
+  next: string;
+  skip: string;
+  finish: string;
+  drafting: string;
+  errorTitle: string;
+  errorDesc: string;
+};
+
+const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
+  en: {
+    title: "Let's plan your journey",
+    subtitle: "Answer a few quick questions and we'll set you up.",
+    step: (n, total) => `Step ${n} of ${total}`,
+    destLabel: "Where are you going?",
+    destPlaceholder: "e.g. Tokyo, Iceland, Italian coast…",
+    destHint: "A city, region, or country works.",
+    daysLabel: "How many days?",
+    daysHint: "Pick a length — you can edit later.",
+    dayUnit: "days",
+    itineraryLabel: "Got an itinerary already?",
+    itineraryHint: "Paste it below — or leave blank and we'll draft one for you.",
+    itineraryPlaceholder: "Day 1: Land at Haneda, dinner in Shibuya…\nDay 2: Senso-ji at sunrise, then teamLab Planets…",
+    itinerarySkip: "Leave blank → we'll draft it",
+    mustGoLabel: "Any must-go places?",
+    mustGoHint: "Optional — comma-separated. We'll weave them into the draft.",
+    mustGoPlaceholder: "e.g. Mt. Fuji day trip, Tsukiji breakfast, teamLab",
+    back: "Back",
+    next: "Next",
+    skip: "Skip",
+    finish: "Draft my itinerary",
+    drafting: "Drafting your itinerary…",
+    errorTitle: "Couldn't draft itinerary",
+    errorDesc: "Please try again or write one yourself.",
+  },
+  zh: {
+    title: "开始规划你的旅程",
+    subtitle: "回答几个简短的问题，剩下交给我们。",
+    step: (n, total) => `第 ${n} 步 / 共 ${total} 步`,
+    destLabel: "你要去哪里？",
+    destPlaceholder: "例如 东京、冰岛、意大利海岸…",
+    destHint: "城市、地区或国家都可以。",
+    daysLabel: "玩几天？",
+    daysHint: "选一个天数 — 之后还能调整。",
+    dayUnit: "天",
+    itineraryLabel: "已经有行程了吗？",
+    itineraryHint: "粘贴在下面 — 或者留空，我们帮你起草。",
+    itineraryPlaceholder: "第1天：抵达羽田，晚上去涩谷吃饭…\n第2天：清晨参拜浅草寺，然后去teamLab Planets…",
+    itinerarySkip: "留空 → 我们来起草",
+    mustGoLabel: "有必去的地方吗？",
+    mustGoHint: "可选 — 用逗号分隔。我们会把它们融入行程。",
+    mustGoPlaceholder: "例如 富士山一日游、筑地早餐、teamLab",
+    back: "上一步",
+    next: "下一步",
+    skip: "跳过",
+    finish: "帮我起草",
+    drafting: "正在起草行程…",
+    errorTitle: "起草失败",
+    errorDesc: "请重试，或自己手写一份。",
+  },
+};
+
+function pickLabels(language: LanguageCode): WizardLabels {
+  return language === "zh" ? DEFAULT_LABELS.zh : DEFAULT_LABELS.en;
+}
+
+const DAY_PRESETS = [2, 3, 5, 7, 10, 14];
+
+export type OnboardingResult = {
+  destination: string;
+  days: number;
+  itinerary: string;
+};
+
+export function OnboardingWizard({
+  open,
+  language,
+  onClose,
+  onComplete,
+  onError,
+}: {
+  open: boolean;
+  language: LanguageCode;
+  onClose: () => void;
+  onComplete: (result: OnboardingResult) => void;
+  onError: (title: string, description: string) => void;
+}) {
+  const labels = useMemo(() => pickLabels(language), [language]);
+
+  const [step, setStep] = useState(1);
+  const [destination, setDestination] = useState("");
+  const [days, setDays] = useState<number>(3);
+  const [itinerary, setItinerary] = useState("");
+  const [mustGo, setMustGo] = useState("");
+
+  // Reset state every time the wizard opens so re-launching from the
+  // header button starts fresh.
+  useEffect(() => {
+    if (open) {
+      setStep(1);
+      setDestination("");
+      setDays(3);
+      setItinerary("");
+      setMustGo("");
+    }
+  }, [open]);
+
+  // Skip the must-go step entirely if the user already pasted an itinerary.
+  const totalSteps = itinerary.trim() ? 3 : 4;
+
+  const draftMutation = useDraftItinerary({
+    mutation: {
+      // Use the snapshot from the request `variables` instead of live state so
+      // post-submit edits to destination/days don't desync from the itinerary
+      // we actually drafted.
+      onSuccess: (data, variables) => {
+        const sent = variables.data;
+        onComplete({
+          destination: sent.destination,
+          days: sent.days,
+          itinerary: data.itinerary,
+        });
+        onClose();
+      },
+      onError: (err) => {
+        onError(labels.errorTitle, err?.message || labels.errorDesc);
+      },
+    },
+  });
+
+  const canAdvance = (() => {
+    if (step === 1) return destination.trim().length > 0;
+    if (step === 2) return days >= 1 && days <= 30;
+    return true; // steps 3 + 4 are always advanceable
+  })();
+
+  const finish = () => {
+    const trimmed = itinerary.trim();
+    if (trimmed) {
+      onComplete({ destination: destination.trim(), days, itinerary: trimmed });
+      onClose();
+      return;
+    }
+    draftMutation.mutate({
+      data: {
+        destination: destination.trim(),
+        days,
+        mustGoPlaces: mustGo.trim() || undefined,
+        language: language as DraftItineraryRequestLanguage,
+      },
+    });
+  };
+
+  const handleNext = () => {
+    if (step >= totalSteps) {
+      finish();
+      return;
+    }
+    setStep((s) => Math.min(totalSteps, s + 1));
+  };
+
+  const handleBack = () => setStep((s) => Math.max(1, s - 1));
+
+  const isPending = draftMutation.isPending;
+  const progress = (step / totalSteps) * 100;
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o && !isPending) onClose();
+      }}
+    >
+      <DialogContent
+        className="max-w-lg p-0 overflow-hidden"
+        data-testid="onboarding-wizard"
+        onInteractOutside={(e) => isPending && e.preventDefault()}
+        onEscapeKeyDown={(e) => isPending && e.preventDefault()}
+      >
+        <DialogTitle className="sr-only">{labels.title}</DialogTitle>
+        <DialogDescription className="sr-only">{labels.subtitle}</DialogDescription>
+        <div className="h-1.5 w-full bg-muted">
+          <div
+            className="h-full bg-primary transition-all duration-300"
+            style={{ width: `${progress}%` }}
+            data-testid="wizard-progress"
+          />
+        </div>
+
+        <div className="p-6 space-y-6">
+          <div className="space-y-1">
+            <div className="text-xs font-medium text-muted-foreground tracking-wide uppercase">
+              {labels.step(step, totalSteps)}
+            </div>
+            <h2 className="text-2xl font-serif font-bold">{labels.title}</h2>
+            <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
+          </div>
+
+          {step === 1 && (
+            <div className="space-y-3" data-testid="wizard-step-destination">
+              <label className="text-sm font-semibold flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary" />
+                {labels.destLabel}
+              </label>
+              <Input
+                autoFocus
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                placeholder={labels.destPlaceholder}
+                disabled={isPending}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && canAdvance) {
+                    e.preventDefault();
+                    handleNext();
+                  }
+                }}
+                data-testid="wizard-input-destination"
+              />
+              <p className="text-xs text-muted-foreground">{labels.destHint}</p>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-3" data-testid="wizard-step-days">
+              <label className="text-sm font-semibold flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-primary" />
+                {labels.daysLabel}
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {DAY_PRESETS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDays(d)}
+                    disabled={isPending}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium border-2 transition-all disabled:opacity-50 disabled:pointer-events-none ${
+                      days === d
+                        ? "border-primary bg-primary/5 text-foreground"
+                        : "border-transparent bg-muted hover:bg-muted/80 text-muted-foreground"
+                    }`}
+                    data-testid={`wizard-days-${d}`}
+                  >
+                    {d} {labels.dayUnit}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <Input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={days}
+                  disabled={isPending}
+                  onChange={(e) => {
+                    const n = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(n)) setDays(Math.min(30, Math.max(1, n)));
+                  }}
+                  className="w-24"
+                  data-testid="wizard-input-days"
+                />
+                <span className="text-sm text-muted-foreground">{labels.dayUnit}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">{labels.daysHint}</p>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-3" data-testid="wizard-step-itinerary">
+              <label className="text-sm font-semibold flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-primary" />
+                {labels.itineraryLabel}
+              </label>
+              <Textarea
+                value={itinerary}
+                onChange={(e) => setItinerary(e.target.value)}
+                placeholder={labels.itineraryPlaceholder}
+                disabled={isPending}
+                className="min-h-[140px] resize-y"
+                data-testid="wizard-input-itinerary"
+              />
+              <p className="text-xs text-muted-foreground">
+                {labels.itineraryHint}{" "}
+                {!itinerary.trim() && (
+                  <span className="text-primary font-medium">{labels.itinerarySkip}</span>
+                )}
+              </p>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-3" data-testid="wizard-step-mustgo">
+              <label className="text-sm font-semibold flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                {labels.mustGoLabel}
+              </label>
+              <Input
+                autoFocus
+                value={mustGo}
+                onChange={(e) => setMustGo(e.target.value)}
+                placeholder={labels.mustGoPlaceholder}
+                disabled={isPending}
+                data-testid="wizard-input-mustgo"
+              />
+              <p className="text-xs text-muted-foreground">{labels.mustGoHint}</p>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2">
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              disabled={step === 1 || isPending}
+              data-testid="wizard-back"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              {labels.back}
+            </Button>
+            <Button
+              onClick={handleNext}
+              disabled={!canAdvance || isPending}
+              data-testid="wizard-next"
+              className="min-w-[140px]"
+            >
+              {isPending ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {labels.drafting}
+                </span>
+              ) : step >= totalSteps ? (
+                labels.finish
+              ) : (
+                <span className="flex items-center gap-1">
+                  {labels.next}
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              )}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

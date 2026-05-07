@@ -43,6 +43,38 @@ paths:
                 items:
                   $ref: "#/components/schemas/Style"
 
+  /itinerary/draft:
+    post:
+      operationId: draftItinerary
+      tags: [itinerary]
+      summary: Auto-generate an itinerary draft from a destination + days
+      description: Returns a free-form itinerary text the user can edit before generating an image. Used by the onboarding wizard when the user doesn't have a full itinerary ready.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftItineraryRequest"
+      responses:
+        "200":
+          description: Drafted itinerary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DraftItineraryResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /itinerary/generate:
     post:
       operationId: generateItineraryImage
@@ -222,6 +254,40 @@ components:
         - promptSuffix
         - previewEmoji
         - translations
+
+    DraftItineraryRequest:
+      type: object
+      properties:
+        destination:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: City, region, or country the user is travelling to.
+        days:
+          type: integer
+          minimum: 1
+          maximum: 30
+          description: Trip length in days.
+        mustGoPlaces:
+          type: string
+          maxLength: 500
+          description: Optional comma-separated list of places the user definitely wants to include.
+        language:
+          type: string
+          enum: [en, zh, es, fr, de, ja, ko, pt, it, ar]
+          description: Output language for the itinerary text.
+      required:
+        - destination
+        - days
+
+    DraftItineraryResult:
+      type: object
+      properties:
+        itinerary:
+          type: string
+          description: Generated multi-day itinerary text ready to drop into the editor.
+      required:
+        - itinerary
 
     GenerateItineraryRequest:
       type: object

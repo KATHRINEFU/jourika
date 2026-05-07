@@ -13,6 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@/components/journey-actions";
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
+import { OnboardingWizard } from "@/components/onboarding-wizard";
 import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
@@ -28,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2 } from "lucide-react";
+import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2 } from "lucide-react";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -538,6 +539,10 @@ export default function Home() {
   // doesn't depend on currentResult (which the user can swap by clicking a
   // history card).
   const [reveal, setReveal] = useState<{ imageBase64: string; filename: string } | null>(null);
+  // Onboarding wizard. Open automatically on first visit (no localStorage flag
+  // and no existing journey history). The user can also re-open it any time
+  // from the "Plan with wizard" header button.
+  const [wizardOpen, setWizardOpen] = useState(false);
   // Coordinates the Share + "..." dropdowns so only one is ever open at a
   // time across the whole page (otherwise both can be visible simultaneously
   // since they're independent Radix DropdownMenu instances). Keys are
@@ -736,6 +741,25 @@ export default function Home() {
     }
   }, [styles, selectedStyleId]);
 
+  // First-visit wizard auto-open. We only fire once per browser; subsequent
+  // visits can re-open the wizard via the header button. We wait for the
+  // history query to settle so returning users don't see the modal flash on
+  // top of their gallery.
+  useEffect(() => {
+    if (isLoadingHistory) return;
+    try {
+      if (localStorage.getItem("jourika_onboarded") === "1") return;
+    } catch {
+      // localStorage unavailable (private mode) — just show the wizard.
+    }
+    if (history && history.length > 0) {
+      // Returning user with prior journeys: silently mark them as onboarded.
+      try { localStorage.setItem("jourika_onboarded", "1"); } catch { /* ignore */ }
+      return;
+    }
+    setWizardOpen(true);
+  }, [isLoadingHistory, history]);
+
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   useEffect(() => {
     if (generateMutation.isPending) {
@@ -793,6 +817,16 @@ export default function Home() {
             <h1 className="text-xl font-serif font-bold text-foreground">{t.title}</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setWizardOpen(true)}
+              data-testid="button-open-wizard"
+              className="gap-1.5"
+            >
+              <Wand2 className="w-4 h-4" />
+              <span className="hidden sm:inline">{language === "zh" ? "向导" : "Wizard"}</span>
+            </Button>
             <Languages className="w-4 h-4 text-muted-foreground" />
             <Select
               value={language}
@@ -1187,6 +1221,24 @@ export default function Home() {
           />
         </div>
       )}
+
+      <OnboardingWizard
+        open={wizardOpen}
+        language={language}
+        onClose={() => {
+          setWizardOpen(false);
+          try { localStorage.setItem("jourika_onboarded", "1"); } catch { /* ignore */ }
+        }}
+        onComplete={({ itinerary: drafted }) => {
+          setItinerary(drafted);
+          toast({
+            title: language === "zh" ? "行程已就绪" : "Itinerary ready",
+            description: language === "zh" ? "选个风格然后生成地图吧。" : "Pick a style and hit generate.",
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onError={(title, description) => toast({ variant: "destructive", title, description })}
+      />
 
       <RevealScreen
         open={!!reveal}
