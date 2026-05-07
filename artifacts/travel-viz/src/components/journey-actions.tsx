@@ -88,7 +88,7 @@ export type JourneyActionLabels = {
   shareToX: string;
   shareToThreads: string;
   shareToInstagram: string;
-  shareDownloaded: string;
+  shareLinkCopied: string;
   more: string;
   rename: string;
   reuse: string;
@@ -180,13 +180,17 @@ export function ShareMenu({
     } else if (platform === "threads") {
       openCompose(`https://www.threads.net/intent/post?text=${text}${urlParam}`);
     } else {
-      // Instagram has no public web compose URL (the API requires a
-      // business account + approved app). Best we can do on web: save
-      // the image, then open Instagram in a new tab so the user can
-      // start a new post and attach what we just downloaded.
-      downloadImage(imageBase64, filename);
-      onToast({ title: labels.share, description: labels.shareDownloaded });
+      // Instagram has no public web compose URL. Best we can do on web
+      // is open instagram.com and copy the share link to the clipboard
+      // so the user can paste it (in a DM, bio, story sticker, etc.) —
+      // no forced download.
+      if (shareUrl && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {
+          /* clipboard blocked — silently ignore, user still gets the IG tab */
+        });
+      }
       openCompose("https://www.instagram.com/");
+      onToast({ title: labels.share, description: labels.shareLinkCopied });
     }
   };
 
