@@ -263,7 +263,7 @@ export function OnboardingWizard({
                     handleNext();
                   }
                 }}
-                className="h-12 text-lg max-w-sm"
+                className="h-12 text-lg max-w-sm mx-auto"
                 data-testid="wizard-input-destination"
               />
               <p className="text-xs text-muted-foreground">{labels.destHint}</p>
