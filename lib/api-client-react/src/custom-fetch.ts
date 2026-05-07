@@ -17,6 +17,7 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
+let _sessionIdGetter: AuthTokenGetter | null = null;
 
 /**
  * Set a base URL that is prepended to every relative request URL
@@ -42,6 +43,21 @@ export function setBaseUrl(url: string | null): void {
  */
 export function setAuthTokenGetter(getter: AuthTokenGetter | null): void {
   _authTokenGetter = getter;
+}
+
+/**
+ * Register a getter that supplies an anonymous session id. When set, the
+ * value is sent as an `X-Session-Id` header on every request.
+ *
+ * Use this in environments that can't rely on browser cookies (e.g. Expo
+ * React Native), where the session id is persisted client-side (e.g. in
+ * AsyncStorage) and forwarded explicitly. In browsers, prefer the
+ * server-issued `jourika_sid` cookie which is sent automatically.
+ *
+ * Pass `null` to clear the getter.
+ */
+export function setSessionIdGetter(getter: AuthTokenGetter | null): void {
+  _sessionIdGetter = getter;
 }
 
 function isRequest(input: RequestInfo | URL): input is Request {
@@ -355,6 +371,16 @@ export async function customFetch<T = unknown>(
     const token = await _authTokenGetter();
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
+    }
+  }
+
+  // Attach the anonymous session id when configured. Used by mobile
+  // clients that can't rely on cookies; browsers should rely on the
+  // server-issued cookie instead.
+  if (_sessionIdGetter && !headers.has("x-session-id")) {
+    const sid = await _sessionIdGetter();
+    if (sid) {
+      headers.set("x-session-id", sid);
     }
   }
 

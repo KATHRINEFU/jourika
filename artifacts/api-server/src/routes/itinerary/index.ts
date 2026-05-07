@@ -4,7 +4,7 @@ import { generationsTable } from "@workspace/db";
 import { DraftItineraryBody, GenerateItineraryImageBody, UpdateGenerationBody, ValidateDestinationBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { STYLES } from "./styles";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { extractPlaces } from "../../lib/geo/extract-places";
 import { geocodeBatch } from "../../lib/geo/geocode";
 import { buildGeoContext } from "../../lib/geo/build-context";
@@ -186,6 +186,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
     const [record] = await db
       .insert(generationsTable)
       .values({
+        sessionId: req.sessionId,
         itinerary,
         title,
         styleId,
@@ -231,6 +232,7 @@ itineraryRouter.get("/itinerary/history", async (req, res) => {
     const records = await db
       .select()
       .from(generationsTable)
+      .where(eq(generationsTable.sessionId, req.sessionId))
       .orderBy(desc(generationsTable.createdAt))
       .limit(20);
 
@@ -274,7 +276,7 @@ itineraryRouter.patch("/itinerary/history/:id", async (req, res) => {
     const [updated] = await db
       .update(generationsTable)
       .set({ title: newTitle })
-      .where(eq(generationsTable.id, id))
+      .where(and(eq(generationsTable.id, id), eq(generationsTable.sessionId, req.sessionId)))
       .returning();
     if (!updated) {
       res.status(404).json({ error: "not_found", message: "Generation not found" });
@@ -308,7 +310,7 @@ itineraryRouter.delete("/itinerary/history/:id", async (req, res) => {
   try {
     const result = await db
       .delete(generationsTable)
-      .where(eq(generationsTable.id, id))
+      .where(and(eq(generationsTable.id, id), eq(generationsTable.sessionId, req.sessionId)))
       .returning({ id: generationsTable.id });
     if (result.length === 0) {
       res.status(404).json({ error: "not_found", message: "Generation not found" });

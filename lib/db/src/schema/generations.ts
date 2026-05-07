@@ -4,6 +4,10 @@ import { z } from "zod/v4";
 
 export const generationsTable = pgTable("generations", {
   id: uuid("id").defaultRandom().primaryKey(),
+  // Anonymous client session id. Lets the history view scope to "this
+  // browser / this phone" without requiring login. Nullable for legacy
+  // rows created before sessions existed; new inserts always set it.
+  sessionId: text("session_id"),
   itinerary: text("itinerary").notNull(),
   title: text("title"),
   styleId: text("style_id").notNull(),
