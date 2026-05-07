@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -116,6 +117,10 @@ export function OnboardingWizard({
   const [days, setDays] = useState<number>(3);
   const [itinerary, setItinerary] = useState("");
   const [mustGo, setMustGo] = useState("");
+  // Direction (1 = forward, -1 = back) drives the slide animation between
+  // steps. We track it via a ref so updates inside handlers don't trigger
+  // an extra re-render before AnimatePresence reads it.
+  const directionRef = useRef(1);
 
   // Reset state every time the wizard opens so re-launching from the
   // header button starts fresh.
@@ -180,10 +185,14 @@ export function OnboardingWizard({
       finish();
       return;
     }
+    directionRef.current = 1;
     setStep((s) => Math.min(totalSteps, s + 1));
   };
 
-  const handleBack = () => setStep((s) => Math.max(1, s - 1));
+  const handleBack = () => {
+    directionRef.current = -1;
+    setStep((s) => Math.max(1, s - 1));
+  };
 
   const isPending = draftMutation.isPending;
   const progress = (step / totalSteps) * 100;
@@ -196,7 +205,7 @@ export function OnboardingWizard({
       }}
     >
       <DialogContent
-        className="max-w-lg p-0 overflow-hidden"
+        className="sm:max-w-2xl p-0 overflow-hidden gap-0"
         data-testid="onboarding-wizard"
         onInteractOutside={(e) => isPending && e.preventDefault()}
         onEscapeKeyDown={(e) => isPending && e.preventDefault()}
@@ -211,15 +220,31 @@ export function OnboardingWizard({
           />
         </div>
 
-        <div className="p-6 space-y-6">
-          <div className="space-y-1">
+        <div className="p-8 space-y-7">
+          <div className="space-y-1.5">
             <div className="text-xs font-medium text-muted-foreground tracking-wide uppercase">
               {labels.step(step, totalSteps)}
             </div>
-            <h2 className="text-2xl font-serif font-bold">{labels.title}</h2>
+            <h2 className="text-3xl font-serif font-bold">{labels.title}</h2>
             <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
           </div>
 
+          <div className="relative min-h-[220px] overflow-hidden">
+            <AnimatePresence mode="wait" initial={false} custom={directionRef.current}>
+              <motion.div
+                key={step}
+                custom={directionRef.current}
+                variants={{
+                  enter: (dir: number) => ({ x: dir > 0 ? 40 : -40, opacity: 0 }),
+                  center: { x: 0, opacity: 1 },
+                  exit: (dir: number) => ({ x: dir > 0 ? -40 : 40, opacity: 0 }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+                className="absolute inset-0"
+              >
           {step === 1 && (
             <div className="space-y-3" data-testid="wizard-step-destination">
               <label className="text-sm font-semibold flex items-center gap-2">
@@ -336,6 +361,9 @@ export function OnboardingWizard({
               <p className="text-xs text-muted-foreground">{labels.mustGoHint}</p>
             </div>
           )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           <div className="flex items-center justify-between pt-2">
             <Button

@@ -746,7 +746,7 @@ export default function Home() {
   // history get the wizard once, since this is the primary CTA for the MVP.
   useEffect(() => {
     try {
-      if (localStorage.getItem("jourika_onboarded") === "1") return;
+      if (localStorage.getItem("jourika_onboarded_v2") === "1") return;
     } catch {
       // localStorage unavailable (private mode) — just show the wizard.
     }
@@ -1223,7 +1223,7 @@ export default function Home() {
         language={language}
         onClose={() => {
           setWizardOpen(false);
-          try { localStorage.setItem("jourika_onboarded", "1"); } catch { /* ignore */ }
+          try { localStorage.setItem("jourika_onboarded_v2", "1"); } catch { /* ignore */ }
         }}
         onComplete={({ itinerary: drafted }) => {
           setItinerary(drafted);
