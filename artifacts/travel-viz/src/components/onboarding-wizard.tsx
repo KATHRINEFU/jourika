@@ -205,7 +205,7 @@ export function OnboardingWizard({
       }}
     >
       <DialogContent
-        className="sm:max-w-lg p-0 overflow-hidden gap-0"
+        className="sm:max-w-xl p-0 overflow-hidden gap-0"
         data-testid="onboarding-wizard"
         onInteractOutside={(e) => isPending && e.preventDefault()}
         onEscapeKeyDown={(e) => isPending && e.preventDefault()}
@@ -263,7 +263,7 @@ export function OnboardingWizard({
                     handleNext();
                   }
                 }}
-                className="h-12 text-lg"
+                className="h-12 text-lg max-w-sm"
                 data-testid="wizard-input-destination"
               />
               <p className="text-xs text-muted-foreground">{labels.destHint}</p>
