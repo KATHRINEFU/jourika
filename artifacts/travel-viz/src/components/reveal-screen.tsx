@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, X, Share2, ImageIcon, Loader2 } from "lucide-react";
+import { Download, X, Share2, Loader2 } from "lucide-react";
 import { generateSocialVariant, downloadDataUrl } from "@/lib/image-variants";
 
 export type RevealLabels = {
   headline: string;
   subhead: string;
+  shareOnX: string;
   shareStory: string;
-  sharePost: string;
   save: string;
   close: string;
   variantSavedTitle: string;
@@ -19,6 +19,13 @@ type Props = {
   open: boolean;
   imageBase64: string;
   filename: string;
+  /**
+   * Public share URL (HTML page exposing og:image) so X can render an
+   * inline image card. Optional — when absent, the X intent posts text only.
+   */
+  shareUrl?: string;
+  /** Pre-built post text for X. Falls back to the headline. */
+  shareText?: string;
   labels: RevealLabels;
   onClose: () => void;
   onToast: (msg: { title: string; description?: string; variant?: "default" | "destructive" }) => void;
@@ -60,10 +67,20 @@ function Sparkle({ size }: { size: number }) {
   );
 }
 
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+    </svg>
+  );
+}
+
 export function RevealScreen({
   open,
   imageBase64,
   filename,
+  shareUrl,
+  shareText,
   labels,
   onClose,
   onToast,
@@ -124,6 +141,16 @@ export function RevealScreen({
 
   const handleSave = () => {
     downloadDataUrl(`data:image/png;base64,${imageBase64}`, filename);
+  };
+
+  const handleShareX = () => {
+    const text = encodeURIComponent(shareText || labels.headline);
+    const urlParam = shareUrl ? `&url=${encodeURIComponent(shareUrl)}` : "";
+    window.open(
+      `https://x.com/intent/post?text=${text}${urlParam}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
@@ -242,19 +269,19 @@ export function RevealScreen({
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               {[
                 {
+                  key: "x" as const,
+                  label: labels.shareOnX,
+                  icon: <XIcon className="w-4 h-4" />,
+                  onClick: handleShareX,
+                  testId: "button-reveal-x",
+                  primary: true,
+                },
+                {
                   key: "story" as const,
                   label: labels.shareStory,
                   icon: <Share2 className="w-4 h-4" />,
                   onClick: () => handleVariant("story"),
                   testId: "button-reveal-story",
-                  primary: true,
-                },
-                {
-                  key: "post" as const,
-                  label: labels.sharePost,
-                  icon: <ImageIcon className="w-4 h-4" />,
-                  onClick: () => handleVariant("post"),
-                  testId: "button-reveal-post",
                 },
                 {
                   key: "save" as const,
@@ -264,7 +291,7 @@ export function RevealScreen({
                   testId: "button-reveal-save",
                 },
               ].map((btn, i) => {
-                const busy = busyVariant === btn.key;
+                const busy = btn.key === "story" && busyVariant === "story";
                 return (
                   <motion.button
                     key={btn.key}

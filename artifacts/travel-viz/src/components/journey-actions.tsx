@@ -180,10 +180,13 @@ export function ShareMenu({
     } else if (platform === "threads") {
       openCompose(`https://www.threads.net/intent/post?text=${text}${urlParam}`);
     } else {
-      // Instagram has no web compose URL — download so the user can
-      // attach it manually in the IG app.
+      // Instagram has no public web compose URL (the API requires a
+      // business account + approved app). Best we can do on web: save
+      // the image, then open Instagram in a new tab so the user can
+      // start a new post and attach what we just downloaded.
       downloadImage(imageBase64, filename);
       onToast({ title: labels.share, description: labels.shareDownloaded });
+      openCompose("https://www.instagram.com/");
     }
   };
 

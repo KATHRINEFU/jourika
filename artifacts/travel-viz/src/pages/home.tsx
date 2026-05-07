@@ -480,8 +480,8 @@ const REVEAL_LABELS: Partial<Record<LanguageCode, RevealLabels>> & { en: RevealL
   en: {
     headline: "this is so you.",
     subhead: "want to share it?",
+    shareOnX: "Share on X",
     shareStory: "Share as Story",
-    sharePost: "Share as Post",
     save: "Save",
     close: "Close",
     variantSavedTitle: "Saved to your device",
@@ -491,8 +491,8 @@ const REVEAL_LABELS: Partial<Record<LanguageCode, RevealLabels>> & { en: RevealL
   zh: {
     headline: "这就是你。",
     subhead: "想要分享吗？",
+    shareOnX: "分享到 X",
     shareStory: "分享为快拍",
-    sharePost: "分享为帖子",
     save: "保存",
     close: "关闭",
     variantSavedTitle: "已保存到设备",
@@ -539,7 +539,7 @@ export default function Home() {
   // Stores its own snapshot of the freshly-rendered image so dismissing
   // doesn't depend on currentResult (which the user can swap by clicking a
   // history card).
-  const [reveal, setReveal] = useState<{ imageBase64: string; filename: string } | null>(null);
+  const [reveal, setReveal] = useState<{ imageBase64: string; filename: string; shareUrl: string; shareText: string } | null>(null);
   // Onboarding wizard. Open automatically on first visit (no localStorage flag
   // and no existing journey history). The user can also re-open it any time
   // from the "Plan with wizard" header button.
@@ -725,6 +725,8 @@ export default function Home() {
         setReveal({
           imageBase64: data.imageBase64,
           filename: `journey-${data.id}.png`,
+          shareUrl: `${window.location.origin}/api/share/${data.id}`,
+          shareText: buildShareText(data.title || styleName),
         });
       },
       onError: (error) => {
@@ -1261,6 +1263,8 @@ export default function Home() {
         open={!!reveal}
         imageBase64={reveal?.imageBase64 ?? ""}
         filename={reveal?.filename ?? "journey.png"}
+        shareUrl={reveal?.shareUrl}
+        shareText={reveal?.shareText}
         labels={revealLabels}
         onClose={() => setReveal(null)}
         onToast={toast}
