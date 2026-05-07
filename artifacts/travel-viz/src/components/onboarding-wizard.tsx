@@ -205,7 +205,7 @@ export function OnboardingWizard({
       }}
     >
       <DialogContent
-        className="sm:max-w-xl p-0 overflow-hidden gap-0"
+        className="sm:max-w-lg p-0 overflow-hidden gap-0"
         data-testid="onboarding-wizard"
         onInteractOutside={(e) => isPending && e.preventDefault()}
         onEscapeKeyDown={(e) => isPending && e.preventDefault()}
