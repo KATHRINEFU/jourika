@@ -628,8 +628,9 @@ const REVEAL_LABELS: Partial<Record<LanguageCode, RevealLabels>> & { en: RevealL
     shareStory: "Share as Story",
     save: "Save",
     close: "Close",
+    variantSharedTitle: "Shared ✨",
     variantSavedTitle: "Saved to your device",
-    variantSavedDesc: "Drop it into your Story or feed.",
+    variantSavedDesc: "Open Instagram and add it to your Story.",
     variantFailedTitle: "Couldn't prepare that variant — try again",
   },
   zh: {
@@ -639,8 +640,9 @@ const REVEAL_LABELS: Partial<Record<LanguageCode, RevealLabels>> & { en: RevealL
     shareStory: "分享为快拍",
     save: "保存",
     close: "关闭",
+    variantSharedTitle: "已分享 ✨",
     variantSavedTitle: "已保存到设备",
-    variantSavedDesc: "可以发到你的快拍或动态啦。",
+    variantSavedDesc: "打开 Instagram 添加到你的快拍。",
     variantFailedTitle: "生成失败，请重试",
   },
 };

@@ -3,6 +3,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Download, X, Share2, Loader2 } from "lucide-react";
 import { generateSocialVariant, downloadDataUrl } from "@/lib/image-variants";
 
+async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
+  // Smallest reliable way to get a File out of a canvas-produced data URL:
+  // fetch() handles base64 decoding and gives us back a Blob with the
+  // correct MIME, then we wrap it as a File so navigator.share treats it
+  // as an attachment rather than text.
+  const blob = await (await fetch(dataUrl)).blob();
+  return new File([blob], filename, { type: blob.type || "image/png" });
+}
+
 export type RevealLabels = {
   headline: string;
   subhead: string;
@@ -10,6 +19,7 @@ export type RevealLabels = {
   shareStory: string;
   save: string;
   close: string;
+  variantSharedTitle: string;
   variantSavedTitle: string;
   variantSavedDesc: string;
   variantFailedTitle: string;
@@ -130,7 +140,38 @@ export function RevealScreen({
     try {
       const dataUrl = await generateSocialVariant(imageBase64, kind);
       const baseName = filename.replace(/\.png$/i, "");
-      downloadDataUrl(dataUrl, `${baseName}-${kind}.png`);
+      const variantName = `${baseName}-${kind}.png`;
+
+      // Prefer the native share sheet on devices that support sharing files
+      // (modern iOS/Android browsers). That lets the user pick Instagram →
+      // Story directly instead of having to first save the file and then
+      // re-upload it. We deliberately gate on `canShare({ files })` rather
+      // than just `navigator.share` because desktop Safari/Chrome expose
+      // `share` for text/url but not for image files, and on desktop the
+      // sheet is also a worse UX (per the Web Share gotcha in replit.md).
+      const file = await dataUrlToFile(dataUrl, variantName);
+      const nav = navigator as Navigator & {
+        canShare?: (data: ShareData) => boolean;
+      };
+      const canShareFile =
+        typeof nav.share === "function" &&
+        typeof nav.canShare === "function" &&
+        nav.canShare({ files: [file] });
+
+      if (canShareFile) {
+        try {
+          await nav.share({ files: [file] });
+          onToast({ title: labels.variantSharedTitle });
+          return;
+        } catch (err) {
+          // User dismissed the sheet — silently bail without falling back to
+          // a download (they didn't ask for one). Any other error falls
+          // through to the download path below.
+          if (err instanceof DOMException && err.name === "AbortError") return;
+        }
+      }
+
+      downloadDataUrl(dataUrl, variantName);
       onToast({ title: labels.variantSavedTitle, description: labels.variantSavedDesc });
     } catch {
       onToast({ variant: "destructive", title: labels.variantFailedTitle });
