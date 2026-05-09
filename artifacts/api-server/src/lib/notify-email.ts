@@ -27,9 +27,12 @@ export type NotifyEmailParams = {
 type Copy = {
   subject: string;
   preheader: string;
+  greeting: string;
   heading: string;
   body: string;
   cta: string;
+  warning: string;
+  signoff: string;
   footer: string;
 };
 
@@ -37,19 +40,25 @@ function copyFor(language: string, title: string): Copy {
   if (language === "zh") {
     return {
       subject: `你的 Jourika 地图已生成 ✨ — ${title}`,
-      preheader: "你的插画式行程地图已经准备好了。",
-      heading: "你的地图已就绪 ✨",
-      body: `《${title}》已经生成完成。点击下方按钮查看，或随时分享给朋友。`,
-      cta: "查看我的地图",
+      preheader: "你的行程已变成一幅精美的插画地图。",
+      greeting: "你好，",
+      heading: "你的 Jourika 地图已完成 ✨",
+      body: `你的行程《${title}》已被绘成一幅精美的插画世界 —— 可以探索、保存、分享。`,
+      cta: "打开我的地图",
+      warning: "提醒：可能会让你立刻想订机票 👀",
+      signoff: "—— Jourika",
       footer: "由 Jourika 自动发送 — 你订阅了「本次生成完成」的提醒。",
     };
   }
   return {
     subject: `Your Jourika map is ready ✨ — ${title}`,
-    preheader: "Your illustrated travel map just finished.",
-    heading: "Your map is ready ✨",
-    body: `“${title}” just finished generating. Tap below to view it, or share it with your travel buddies.`,
-    cta: "View my map",
+    preheader: "Your itinerary has been transformed into an illustrated world.",
+    greeting: "Hi there,",
+    heading: "Your Jourika map is complete ✨",
+    body: "Your itinerary has been transformed into a beautifully illustrated world — ready to explore, save, and share.",
+    cta: "Open Your Map",
+    warning: "Warning: it may seriously increase your urge to book the trip 👀",
+    signoff: "— Jourika",
     footer: "Sent by Jourika because you asked to be notified when this map was ready.",
   };
 }
@@ -71,13 +80,17 @@ function renderHtml(copy: Copy, shareUrl: string): string {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#faf7f2;padding:32px 16px;">
   <tr><td align="center">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(31,27,22,0.08);">
-      <tr><td style="padding:32px 32px 8px 32px;">
+      <tr><td style="padding:32px 32px 32px 32px;">
         <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#a07a4a;font-weight:600;">Jourika</div>
-        <h1 style="margin:12px 0 16px 0;font-size:24px;line-height:1.25;font-weight:700;color:#1f1b16;">${escapeHtml(copy.heading)}</h1>
-        <p style="margin:0 0 24px 0;font-size:16px;line-height:1.55;color:#4a4138;">${escapeHtml(copy.body)}</p>
-        <p style="margin:0 0 32px 0;">
-          <a href="${safeUrl}" style="display:inline-block;background:#1f1b16;color:#ffffff;text-decoration:none;padding:14px 24px;border-radius:10px;font-weight:600;font-size:15px;">${escapeHtml(copy.cta)}</a>
+        <p style="margin:20px 0 0 0;font-size:16px;line-height:1.55;color:#4a4138;">${escapeHtml(copy.greeting)}</p>
+        <h1 style="margin:8px 0 20px 0;font-size:24px;line-height:1.25;font-weight:700;color:#1f1b16;">${escapeHtml(copy.heading)}</h1>
+        <p style="margin:0 0 28px 0;font-size:16px;line-height:1.6;color:#4a4138;">${escapeHtml(copy.body)}</p>
+        <p style="margin:0 0 28px 0;">
+          <a href="${safeUrl}" style="display:inline-block;background:#1f1b16;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:10px;font-weight:600;font-size:15px;">${escapeHtml(copy.cta)}</a>
         </p>
+        <p style="margin:0 0 24px 0;font-size:14px;line-height:1.55;color:#7a6f60;font-style:italic;">${escapeHtml(copy.warning)}</p>
+        <p style="margin:0 0 24px 0;font-size:15px;line-height:1.55;color:#1f1b16;">${escapeHtml(copy.signoff)}</p>
+        <hr style="border:none;border-top:1px solid #efe7da;margin:0 0 16px 0;">
         <p style="margin:0;font-size:12px;line-height:1.5;color:#8a7e6f;">${escapeHtml(copy.footer)}</p>
       </td></tr>
     </table>
@@ -106,7 +119,7 @@ export async function sendNotifyEmail(params: NotifyEmailParams): Promise<boolea
       to,
       subject: copy.subject,
       html: renderHtml(copy, shareUrl),
-      text: `${copy.heading}\n\n${copy.body}\n\n${copy.cta}: ${shareUrl}\n\n${copy.footer}`,
+      text: `${copy.greeting}\n\n${copy.heading}\n\n${copy.body}\n\n${copy.cta}: ${shareUrl}\n\n${copy.warning}\n\n${copy.signoff}\n\n---\n${copy.footer}`,
     });
     if (result.error) {
       log.error({ err: result.error, to: maskEmail(to) }, "notify-email: Resend returned an error");
