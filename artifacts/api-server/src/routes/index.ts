@@ -3,6 +3,7 @@ import healthRouter from "./health";
 import itineraryRouter from "./itinerary";
 import shareRouter from "./share";
 import feedbackRouter from "./feedback";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -10,5 +11,6 @@ router.use(healthRouter);
 router.use(itineraryRouter);
 router.use(shareRouter);
 router.use(feedbackRouter);
+router.use(adminRouter);
 
 export default router;
