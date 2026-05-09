@@ -10,6 +10,8 @@ import { geocodeBatch } from "../../lib/geo/geocode";
 import { buildGeoContext } from "../../lib/geo/build-context";
 import { draftItinerary } from "../../lib/draft-itinerary";
 import { validateDestination } from "../../lib/validate-destination";
+import { sendNotifyEmail } from "../../lib/notify-email";
+import { getPublicOrigin } from "../../lib/public-origin";
 
 const itineraryRouter = Router();
 
@@ -199,13 +201,18 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
       .returning();
 
     // Best-effort: link any pending "notify-me" subscriptions for this
-    // session to the generation we just produced. Run twice — once
-    // immediately, then again after a short delay — to absorb the
-    // completion/submit race where the user hits "Notify me" a moment
-    // *after* generation actually finishes. The notify-me handler also
-    // attempts to back-link to a recent generation, so this is a
-    // belt-and-suspenders defense. Fire-and-forget so it never delays
-    // the response. Email sending is out of scope (collect-only mode).
+    // session to the generation we just produced and fire off the
+    // notification email via Resend. Run twice — once immediately, then
+    // again after a short delay — to absorb the completion/submit race
+    // where the user hits "Notify me" a moment *after* generation
+    // actually finishes. The notify-me handler also back-links to a
+    // recent generation as a third line of defense. All fire-and-
+    // forget so this never delays the response, and email failures
+    // never affect the user-facing result.
+    const origin = getPublicOrigin(req);
+    const shareUrl = `${origin}/api/share/${record.id}`;
+    const emailTitle = (record.title ?? "").trim() || record.styleName;
+
     const linkPending = async () => {
       try {
         const linked = await db
@@ -217,12 +224,22 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
               isNull(notifySubscriptionsTable.generationId)
             )
           )
-          .returning({ id: notifySubscriptionsTable.id });
+          .returning({ id: notifySubscriptionsTable.id, email: notifySubscriptionsTable.email });
         if (linked.length > 0) {
           req.log.info(
             { count: linked.length, generationId: record.id },
-            "notify-me: linked pending subscriptions to completed generation (no email sent — collect-only)"
+            "notify-me: linked pending subscriptions to completed generation"
           );
+          for (const sub of linked) {
+            void sendNotifyEmail({
+              to: sub.email,
+              title: emailTitle,
+              styleName: record.styleName,
+              shareUrl,
+              language: record.language,
+              log: req.log,
+            });
+          }
         }
       } catch (err) {
         req.log.warn({ err }, "notify-me: failed to link pending subscriptions");
@@ -287,7 +304,12 @@ itineraryRouter.post("/itinerary/notify-me", async (req, res) => {
     try {
       const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
       const [recent] = await db
-        .select({ id: generationsTable.id })
+        .select({
+          id: generationsTable.id,
+          title: generationsTable.title,
+          styleName: generationsTable.styleName,
+          language: generationsTable.language,
+        })
         .from(generationsTable)
         .where(
           and(
@@ -298,7 +320,7 @@ itineraryRouter.post("/itinerary/notify-me", async (req, res) => {
         .orderBy(desc(generationsTable.createdAt))
         .limit(1);
       if (recent) {
-        await db
+        const updated = await db
           .update(notifySubscriptionsTable)
           .set({ generationId: recent.id, notifiedAt: new Date() })
           .where(
@@ -306,11 +328,25 @@ itineraryRouter.post("/itinerary/notify-me", async (req, res) => {
               eq(notifySubscriptionsTable.id, inserted.id),
               isNull(notifySubscriptionsTable.generationId)
             )
+          )
+          .returning({ id: notifySubscriptionsTable.id });
+        if (updated.length > 0) {
+          req.log.info(
+            { generationId: recent.id, subscriptionId: inserted.id },
+            "notify-me: back-linked subscription to recent generation (race recovery)"
           );
-        req.log.info(
-          { generationId: recent.id, subscriptionId: inserted.id },
-          "notify-me: back-linked subscription to recent generation (race recovery)"
-        );
+          const origin = getPublicOrigin(req);
+          const shareUrl = `${origin}/api/share/${recent.id}`;
+          const emailTitle = (recent.title ?? "").trim() || recent.styleName;
+          void sendNotifyEmail({
+            to: email,
+            title: emailTitle,
+            styleName: recent.styleName,
+            shareUrl,
+            language: recent.language,
+            log: req.log,
+          });
+        }
       }
     } catch (err) {
       req.log.warn({ err }, "notify-me: back-link attempt failed (non-fatal)");

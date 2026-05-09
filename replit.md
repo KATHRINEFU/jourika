@@ -14,6 +14,8 @@
 - `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`: For Replit AI Integrations proxy.
 - `GOOGLE_MAPS_API_KEY`: For geographic enrichment.
 - `EXPO_PUBLIC_DOMAIN`: Base URL for mobile app deep linking.
+- `RESEND_API_KEY`: For sending "your map is ready" notification emails.
+- `RESEND_FROM` (optional): Override the sender address (default `Jourika <onboarding@resend.dev>`). Set this once a custom domain is verified in Resend.
 
 ## Stack
 
@@ -65,6 +67,7 @@ _Populate as you build_
 - **X og:image Cache**: X caches share URLs aggressively (~24h). This is generally fine as each generation gets a fresh UUID, but changes to an image *after* generation might not reflect immediately on X.
 - **Mobile Web Share API**: The Web Share API is deliberately *not* used on desktop to avoid popping the native macOS share sheet, which users found confusing for sharing to X.
 - **Geo Enrichment Failures**: Geographic enrichment steps are fail-soft; image generation will proceed without geo context if any step encounters an error.
+- **Resend "Notify me" Sender**: Notification emails send from `onboarding@resend.dev` by default. Resend's sandbox restriction means that until a custom sending domain is verified in the Resend dashboard, deliveries only succeed to the email address that owns the Resend account. Verify a domain and set `RESEND_FROM` (e.g. `Jourika <hello@jourika.com>`) to send to anyone. Send failures are logged and never block generation.
 
 ## Pointers
 

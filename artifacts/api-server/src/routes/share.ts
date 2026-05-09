@@ -34,18 +34,11 @@ function escapeHtml(input: string): string {
     .replace(/'/g, "&#39;");
 }
 
+import { getPublicOrigin as sharedGetPublicOrigin } from "../lib/public-origin";
 function getPublicOrigin(req: import("express").Request): string {
-  // REPLIT_DOMAINS is comma-separated in production; in dev we fall back
-  // to the request host. Always https — Replit terminates TLS at the edge.
-  const domains = process.env["REPLIT_DOMAINS"];
-  if (domains) {
-    const first = domains.split(",")[0]?.trim();
-    if (first) return `https://${first}`;
-  }
-  // Dev fallback. Strip CR/LF/whitespace and reject anything that doesn't
-  // look like a hostname[:port] so a malformed Host header can't smuggle
-  // characters into the og:image / meta-refresh URL we render. Production
-  // always has REPLIT_DOMAINS set so this branch is dev-only.
+  const fromShared = sharedGetPublicOrigin(req);
+  if (fromShared) return fromShared;
+  // Legacy dev fallback (kept verbatim for backwards-compat).
   const host = (req.get("host") ?? "").replace(/[\r\n\s]/g, "");
   if (!/^[a-z0-9.\-]+(?::\d+)?$/i.test(host)) return "https://localhost";
   return `https://${host}`;
