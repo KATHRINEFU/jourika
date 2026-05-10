@@ -6,3 +6,57 @@ id = "Uf7qs0ViCmyk_MhnK4Zno"
 uri = "file://artifacts/mobile/assets/images/icon.png"
 type = "image"
 title = "travel viz app icon"
+
+[[generated]]
+id = "-2uYtq0hbxq9V1m9xtt_h"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/kawaii-sticker.png"
+type = "image"
+title = "style preview kawaii-sticker"
+
+[[generated]]
+id = "CTfJShCNsi1Mpd_9tuumM"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/isometric-pixel.png"
+type = "image"
+title = "style preview isometric-pixel"
+
+[[generated]]
+id = "GoXPbVCDi99rB7Ill-tu7"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/holographic-future.png"
+type = "image"
+title = "style preview holographic-future"
+
+[[generated]]
+id = "zlkIukyew7WBWOWi_du-R"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/natgeo-explorer.png"
+type = "image"
+title = "style preview natgeo-explorer"
+
+[[generated]]
+id = "qCjeFgVJaziUQ9qna24s1"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/watercolor-sketch.png"
+type = "image"
+title = "style preview watercolor-sketch"
+
+[[generated]]
+id = "2CcojQDNDkcHo2K5HBJDl"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/anime-realism.png"
+type = "image"
+title = "style preview anime-realism"
+
+[[generated]]
+id = "HCmnexmsSIfQcmVOrlpV7"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/vintage-postcard.png"
+type = "image"
+title = "style preview vintage-postcard"
+
+[[generated]]
+id = "UO_wl4pQU4M6puHkj1WUA"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/ink-chinese.png"
+type = "image"
+title = "style preview ink-chinese"
+
+[[generated]]
+id = "H55-MfLskPOfaEaiBLyGj"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/cinematic-poster.png"
+type = "image"
+title = "style preview cinematic-poster"

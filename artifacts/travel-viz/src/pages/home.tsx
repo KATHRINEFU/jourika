@@ -36,6 +36,18 @@ import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 
+const stylePreviewModules = import.meta.glob("@/assets/style-previews/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
+const STYLE_PREVIEW_URLS: Record<string, string> = Object.fromEntries(
+  Object.entries(stylePreviewModules).map(([path, url]) => {
+    const id = path.split("/").pop()!.replace(/\.webp$/, "");
+    return [id, url];
+  })
+);
+
 type Translation = {
   title: string;
   subtitle: string;
@@ -1103,19 +1115,32 @@ export default function Home() {
                     <div className="grid grid-cols-3 gap-2">
                       {styles?.map((style) => {
                         const tr = getStyleTranslation(style, language);
+                        const previewUrl = STYLE_PREVIEW_URLS[style.id];
                         return (
                           <button
                             key={style.id}
                             data-testid={`style-card-${style.id}`}
                             onClick={() => setSelectedStyleId(style.id)}
                             title={tr.name}
-                            className={`relative text-center p-2 rounded-xl transition-all duration-200 border-2 ${
+                            className={`group relative text-center p-1.5 rounded-xl transition-all duration-200 border-2 ${
                               selectedStyleId === style.id
                                 ? "border-primary bg-primary/5 shadow-sm"
                                 : "border-transparent bg-muted hover:bg-muted/80"
                             }`}
                           >
-                            <div className="text-2xl mb-1">{style.previewEmoji}</div>
+                            <div className="aspect-square w-full mb-1.5 rounded-lg overflow-hidden bg-muted/60 flex items-center justify-center">
+                              {previewUrl ? (
+                                <img
+                                  src={previewUrl}
+                                  alt=""
+                                  loading="lazy"
+                                  draggable={false}
+                                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+                                />
+                              ) : (
+                                <span className="text-2xl" aria-hidden>{style.previewEmoji}</span>
+                              )}
+                            </div>
                             <div className="font-semibold text-[11px] leading-tight line-clamp-2">{tr.name}</div>
                           </button>
                         );
