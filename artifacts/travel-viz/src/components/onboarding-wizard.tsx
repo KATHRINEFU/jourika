@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Lottie from "lottie-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle } from "lucide-react";
 import { useDraftItinerary, useValidateDestination, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
 import type { LanguageCode } from "@/lib/languages";
+import destinationAnim from "@/assets/lottie/destination.json";
+import daysAnim from "@/assets/lottie/days.json";
+import itineraryAnim from "@/assets/lottie/itinerary.json";
+import mustGoAnim from "@/assets/lottie/mustgo.json";
+
+const STEP_ANIMATIONS: Record<number, unknown> = {
+  1: destinationAnim,
+  2: daysAnim,
+  3: itineraryAnim,
+  4: mustGoAnim,
+};
 
 export type WizardLabels = {
   title: string;
@@ -268,12 +280,35 @@ export function OnboardingWizard({
         </div>
 
         <div className="p-8 space-y-7">
-          <div className="space-y-1.5">
-            <div className="text-xs font-medium text-muted-foreground tracking-wide uppercase">
-              {labels.step(step, totalSteps)}
+          <div className="flex items-start gap-5">
+            <div className="hidden sm:flex shrink-0 w-24 h-24 items-center justify-center rounded-2xl bg-primary/5 overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`anim-${step}`}
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.2 }}
+                  className="w-full h-full"
+                  aria-hidden="true"
+                >
+                  <Lottie
+                    animationData={STEP_ANIMATIONS[step]}
+                    loop
+                    autoplay
+                    style={{ width: "100%", height: "100%" }}
+                    rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
-            <h2 className="text-3xl font-serif font-bold">{labels.title}</h2>
-            <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="text-xs font-medium text-muted-foreground tracking-wide uppercase">
+                {labels.step(step, totalSteps)}
+              </div>
+              <h2 className="text-3xl font-serif font-bold">{labels.title}</h2>
+              <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
+            </div>
           </div>
 
           <div className="relative min-h-[220px] overflow-hidden">
