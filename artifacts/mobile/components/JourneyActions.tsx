@@ -28,6 +28,7 @@ export type ShareLabels = {
   share: string;
   shareToX: string;
   shareToThreads: string;
+  shareToWeChat: string;
   shareImage: string;
   saveToPhotos: string;
   cancel: string;
@@ -107,13 +108,20 @@ export function openShareSheet(opts: {
   const { imageBase64, id, shareText, labels, onToast } = opts;
   const shareUrl = buildShareUrl(id);
 
-  const run = async (choice: "x" | "threads" | "image" | "save") => {
+  const run = async (choice: "x" | "threads" | "wechat" | "image" | "save") => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     try {
       if (choice === "x") {
         await openExternalIntent(shareText, shareUrl, "x");
       } else if (choice === "threads") {
         await openExternalIntent(shareText, shareUrl, "threads");
+      } else if (choice === "wechat") {
+        // WeChat doesn't expose a stable web/intent URL for arbitrary
+        // posts and integrating their SDK requires a registered AppID.
+        // The pragmatic mobile path: hand the PNG to the OS share sheet
+        // so the user picks WeChat (or "Send to WeChat" on iOS) — that
+        // routes the image straight into a chat / Moments composer.
+        await shareImageNatively(imageBase64, id, labels.shareToWeChat);
       } else if (choice === "image") {
         await shareImageNatively(imageBase64, id, labels.share);
       } else {
@@ -138,17 +146,19 @@ export function openShareSheet(opts: {
         options: [
           labels.shareToX,
           labels.shareToThreads,
+          labels.shareToWeChat,
           labels.shareImage,
           labels.saveToPhotos,
           labels.cancel,
         ],
-        cancelButtonIndex: 4,
+        cancelButtonIndex: 5,
       },
       (idx) => {
         if (idx === 0) void run("x");
         else if (idx === 1) void run("threads");
-        else if (idx === 2) void run("image");
-        else if (idx === 3) void run("save");
+        else if (idx === 2) void run("wechat");
+        else if (idx === 3) void run("image");
+        else if (idx === 4) void run("save");
       },
     );
   } else {
@@ -157,6 +167,7 @@ export function openShareSheet(opts: {
     Alert.alert(labels.share, undefined, [
       { text: labels.shareToX, onPress: () => void run("x") },
       { text: labels.shareToThreads, onPress: () => void run("threads") },
+      { text: labels.shareToWeChat, onPress: () => void run("wechat") },
       { text: labels.shareImage, onPress: () => void run("image") },
       { text: labels.saveToPhotos, onPress: () => void run("save") },
       { text: labels.cancel, style: "cancel" },

@@ -88,7 +88,9 @@ export type JourneyActionLabels = {
   shareToX: string;
   shareToThreads: string;
   shareToInstagram: string;
+  shareToWeChat: string;
   shareLinkCopied: string;
+  weChatLinkCopied: string;
   more: string;
   rename: string;
   reuse: string;
@@ -137,6 +139,15 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
+function WeChatIcon({ className }: { className?: string }) {
+  // Two overlapping speech bubbles — the standard WeChat glyph silhouette.
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M9.4 3C5.32 3 2 5.83 2 9.32c0 1.97 1.07 3.73 2.75 4.9l-.69 2.07 2.42-1.21c.86.24 1.78.38 2.74.4l-.07-.18a4.6 4.6 0 0 1-.27-1.55c0-3.04 2.93-5.5 6.55-5.5.2 0 .4.01.6.03C15.42 5.27 12.66 3 9.4 3Zm-2.7 3.6a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm5.4 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm3.32 3.69c-3.06 0-5.54 2.07-5.54 4.62 0 2.55 2.48 4.61 5.54 4.61.69 0 1.35-.1 1.97-.29l1.96 1-.55-1.66c1.39-.96 2.27-2.41 2.27-4.04 0-2.55-2.59-4.24-5.65-4.24Zm-1.86 2.92a.78.78 0 1 1 0 1.56.78.78 0 0 1 0-1.56Zm3.7 0a.78.78 0 1 1 0 1.56.78.78 0 0 1 0-1.56Z" />
+    </svg>
+  );
+}
+
 const buttonClass =
   "inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-700/85 text-white shadow-md hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-colors disabled:opacity-50";
 
@@ -167,7 +178,7 @@ export function ShareMenu({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const handleShare = (platform: "x" | "threads" | "instagram") => {
+  const handleShare = (platform: "x" | "threads" | "instagram" | "wechat") => {
     // We deliberately do NOT use the Web Share API here even when it's
     // available — on macOS desktop it pops the native share sheet instead
     // of going straight to X, which the user found confusing. Going
@@ -179,7 +190,7 @@ export function ShareMenu({
       openCompose(`https://x.com/intent/post?text=${text}${urlParam}`);
     } else if (platform === "threads") {
       openCompose(`https://www.threads.net/intent/post?text=${text}${urlParam}`);
-    } else {
+    } else if (platform === "instagram") {
       // Instagram has no public web compose URL. Best we can do on web
       // is open instagram.com and copy the share link to the clipboard
       // so the user can paste it (in a DM, bio, story sticker, etc.) —
@@ -191,6 +202,18 @@ export function ShareMenu({
       }
       openCompose("https://www.instagram.com/");
       onToast({ title: labels.share, description: labels.shareLinkCopied });
+    } else {
+      // WeChat is app-only — no public web compose endpoint and no
+      // intent URL works reliably from a browser. Best web UX is to
+      // copy the share link so the user can paste it into a chat,
+      // Moments post, or scan-to-share QR. We deliberately don't open
+      // weixin.qq.com because that just shows the marketing site.
+      if (shareUrl && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {
+          /* clipboard blocked — fall through with the toast anyway */
+        });
+      }
+      onToast({ title: labels.share, description: labels.weChatLinkCopied });
     }
   };
 
@@ -219,6 +242,9 @@ export function ShareMenu({
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => handleShare("instagram")} data-testid={`${testIdPrefix}-share-instagram`}>
           <InstagramIcon className="w-4 h-4 mr-2" /> {labels.shareToInstagram}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => handleShare("wechat")} data-testid={`${testIdPrefix}-share-wechat`}>
+          <WeChatIcon className="w-4 h-4 mr-2" /> {labels.shareToWeChat}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

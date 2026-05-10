@@ -257,6 +257,7 @@ export default function HomeScreen() {
     share: isChinese ? "分享" : "Share",
     shareToX: isChinese ? "分享到 X" : "Share to X",
     shareToThreads: isChinese ? "分享到 Threads" : "Share to Threads",
+    shareToWeChat: isChinese ? "分享到微信" : "Share to WeChat",
     shareImage: isChinese ? "分享图片…" : "Share Image…",
     saveToPhotos: isChinese ? "保存到相册" : "Save to Photos",
     cancel: isChinese ? "取消" : "Cancel",
