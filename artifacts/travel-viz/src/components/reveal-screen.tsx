@@ -3,6 +3,24 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Download, X, Share2, Loader2 } from "lucide-react";
 import { generateSocialVariant, downloadDataUrl } from "@/lib/image-variants";
 
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function WeChatIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M9.4 3C5.32 3 2 5.83 2 9.32c0 1.97 1.07 3.73 2.75 4.9l-.69 2.07 2.42-1.21c.86.24 1.78.38 2.74.4l-.07-.18a4.6 4.6 0 0 1-.27-1.55c0-3.04 2.93-5.5 6.55-5.5.2 0 .4.01.6.03C15.42 5.27 12.66 3 9.4 3Zm-2.7 3.6a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm5.4 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm3.32 3.69c-3.06 0-5.54 2.07-5.54 4.62 0 2.55 2.48 4.61 5.54 4.61.69 0 1.35-.1 1.97-.29l1.96 1-.55-1.66c1.39-.96 2.27-2.41 2.27-4.04 0-2.55-2.59-4.24-5.65-4.24Zm-1.86 2.92a.78.78 0 1 1 0 1.56.78.78 0 0 1 0-1.56Zm3.7 0a.78.78 0 1 1 0 1.56.78.78 0 0 1 0-1.56Z" />
+    </svg>
+  );
+}
+
 async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
   // Smallest reliable way to get a File out of a canvas-produced data URL:
   // fetch() handles base64 decoding and gives us back a Blob with the
@@ -17,12 +35,16 @@ export type RevealLabels = {
   subhead: string;
   shareOnX: string;
   shareStory: string;
+  shareToWeChat: string;
   save: string;
   close: string;
   variantSharedTitle: string;
   variantSavedTitle: string;
   variantSavedDesc: string;
   variantFailedTitle: string;
+  linkCopiedTitle: string;
+  instagramLinkCopiedDesc: string;
+  weChatLinkCopiedDesc: string;
 };
 
 type Props = {
@@ -96,7 +118,7 @@ export function RevealScreen({
   onToast,
 }: Props) {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [busyVariant, setBusyVariant] = useState<"story" | "post" | null>(null);
+  const [busyVariant, setBusyVariant] = useState<"story" | "post" | "wechat" | null>(null);
 
   // Preload the image so the reveal animation doesn't fight with decoding.
   useEffect(() => {
@@ -165,16 +187,68 @@ export function RevealScreen({
           return;
         } catch (err) {
           // User dismissed the sheet — silently bail without falling back to
-          // a download (they didn't ask for one). Any other error falls
-          // through to the download path below.
+          // copying / opening Instagram (they didn't ask for it). Any other
+          // error falls through to the desktop path below.
           if (err instanceof DOMException && err.name === "AbortError") return;
         }
       }
 
-      downloadDataUrl(dataUrl, variantName);
-      onToast({ title: labels.variantSavedTitle, description: labels.variantSavedDesc });
+      // Desktop fallback: copy the share link and open Instagram so the user
+      // can paste it (in a DM, story sticker, bio, etc). Mirrors the home
+      // ShareMenu Instagram behavior — no forced file download.
+      if (shareUrl && navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+        } catch {
+          /* clipboard blocked — silently ignore, user still gets the IG tab */
+        }
+      }
+      window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+      onToast({ title: labels.linkCopiedTitle, description: labels.instagramLinkCopiedDesc });
     } catch {
       onToast({ variant: "destructive", title: labels.variantFailedTitle });
+    } finally {
+      setBusyVariant(null);
+    }
+  };
+
+  const handleShareWeChat = async () => {
+    if (busyVariant) return;
+    // Try the native share sheet on mobile so the user can pick the WeChat
+    // app and attach the image directly. WeChat has no public web compose
+    // endpoint, so on desktop we fall back to copying the share link.
+    setBusyVariant("wechat");
+    try {
+      const nav = navigator as Navigator & {
+        canShare?: (data: ShareData) => boolean;
+      };
+      try {
+        const file = await dataUrlToFile(`data:image/png;base64,${imageBase64}`, filename);
+        const canShareFile =
+          typeof nav.share === "function" &&
+          typeof nav.canShare === "function" &&
+          nav.canShare({ files: [file] });
+        if (canShareFile) {
+          try {
+            await nav.share({ files: [file] });
+            onToast({ title: labels.variantSharedTitle });
+            return;
+          } catch (err) {
+            if (err instanceof DOMException && err.name === "AbortError") return;
+          }
+        }
+      } catch {
+        /* fall through to clipboard fallback */
+      }
+
+      if (shareUrl && navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+        } catch {
+          /* clipboard blocked — still show the toast so the user sees guidance */
+        }
+      }
+      onToast({ title: labels.linkCopiedTitle, description: labels.weChatLinkCopiedDesc });
     } finally {
       setBusyVariant(null);
     }
@@ -320,9 +394,16 @@ export function RevealScreen({
                 {
                   key: "story" as const,
                   label: labels.shareStory,
-                  icon: <Share2 className="w-4 h-4" />,
+                  icon: <InstagramIcon className="w-4 h-4" />,
                   onClick: () => handleVariant("story"),
                   testId: "button-reveal-story",
+                },
+                {
+                  key: "wechat" as const,
+                  label: labels.shareToWeChat,
+                  icon: <WeChatIcon className="w-4 h-4" />,
+                  onClick: handleShareWeChat,
+                  testId: "button-reveal-wechat",
                 },
                 {
                   key: "save" as const,
@@ -332,7 +413,9 @@ export function RevealScreen({
                   testId: "button-reveal-save",
                 },
               ].map((btn, i) => {
-                const busy = btn.key === "story" && busyVariant === "story";
+                const busy =
+                  (btn.key === "story" && busyVariant === "story") ||
+                  (btn.key === "wechat" && busyVariant === "wechat");
                 return (
                   <motion.button
                     key={btn.key}
