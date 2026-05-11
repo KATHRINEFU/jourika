@@ -73,6 +73,46 @@ router.get("/share/:id/image.png", async (req, res) => {
   }
 });
 
+// Public read of a generation's display data so the home app can prefill
+// itinerary + style + show the rendered map when someone opens a shared
+// link. Intentionally session-agnostic: anyone with the id can read.
+// Returns the same fields the home page already uses for currentResult.
+router.get("/share/:id/data", async (req, res) => {
+  const { id } = req.params;
+  if (!id || !UUID_RE.test(id)) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  try {
+    const [row] = await db
+      .select({
+        id: generationsTable.id,
+        title: generationsTable.title,
+        itinerary: generationsTable.itinerary,
+        styleId: generationsTable.styleId,
+        styleName: generationsTable.styleName,
+        language: generationsTable.language,
+        imageBase64: generationsTable.imageBase64,
+        createdAt: generationsTable.createdAt,
+      })
+      .from(generationsTable)
+      .where(eq(generationsTable.id, id))
+      .limit(1);
+    if (!row) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.json({
+      ...row,
+      createdAt: row.createdAt.toISOString(),
+    });
+  } catch (err) {
+    req.log.error({ err, id }, "share data fetch failed");
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
 router.get("/share/:id", async (req, res) => {
   const { id } = req.params;
   if (!id || !UUID_RE.test(id)) {
@@ -106,7 +146,12 @@ router.get("/share/:id", async (req, res) => {
     const safeHeading = escapeHtml(heading);
     const safeDescription = escapeHtml(description);
     const safeImage = escapeHtml(imageUrl);
-    const safeHome = escapeHtml(`${origin}/`);
+    // Land humans on the home app with ?share=<id> so the page can
+    // fetch the generation, prefill the itinerary + style, and display
+    // the rendered map. Crawlers ignore the meta refresh / JS and just
+    // read the og: / twitter: tags above for the inline image card.
+    const homeWithShare = `${origin}/?share=${encodeURIComponent(id)}`;
+    const safeHome = escapeHtml(homeWithShare);
     const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -128,7 +173,7 @@ router.get("/share/:id", async (req, res) => {
 </head>
 <body>
 <p>Redirecting to <a href="${safeHome}">Jourika</a>…</p>
-<script>window.location.replace(${JSON.stringify(`${origin}/`)});</script>
+<script>window.location.replace(${JSON.stringify(homeWithShare)});</script>
 </body>
 </html>`;
     res.setHeader("Content-Type", "text/html; charset=utf-8");

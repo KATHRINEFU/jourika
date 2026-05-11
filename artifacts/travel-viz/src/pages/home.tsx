@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/hooks/use-language";
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/lib/languages";
@@ -934,10 +934,76 @@ export default function Home() {
     }
   }, [styles, selectedStyleId]);
 
+  // Shared-link landing: when someone opens /api/share/:id the server
+  // bounces them here with ?share=<id>. Fetch that generation publicly,
+  // prefill the itinerary + selected style, and surface the rendered map
+  // as the "current result" so the visitor sees the same image the
+  // sharer posted. Suppress the first-visit wizard in that case — the
+  // visitor came in for a specific journey, not the onboarding flow.
+  // Run once on mount; strip the query param so a refresh doesn't keep
+  // re-applying it.
+  const sharePrefillTriedRef = useRef(false);
+  useEffect(() => {
+    if (sharePrefillTriedRef.current) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const shareId = params.get("share");
+    if (!shareId) return;
+    sharePrefillTriedRef.current = true;
+    setWizardOpen(false);
+    (async () => {
+      try {
+        const res = await fetch(`/api/share/${encodeURIComponent(shareId)}/data`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          id: string;
+          title: string | null;
+          itinerary: string;
+          styleId: string;
+          styleName: string;
+          language: string;
+          imageBase64: string;
+          createdAt: string;
+        };
+        setItinerary(data.itinerary);
+        setItinerarySource("manual");
+        setSelectedStyleId(data.styleId);
+        setCurrentResult({
+          id: data.id,
+          imageBase64: data.imageBase64,
+          styleId: data.styleId,
+          styleName: data.styleName,
+          title: data.title,
+          createdAt: data.createdAt,
+          itinerary: data.itinerary,
+        });
+        toast({ title: a.reuseSuccessTitle, description: a.reuseSuccessDesc });
+      } catch {
+        // Silent fail: visitor still lands on the home page and can use
+        // it normally; we just couldn't prefill.
+      } finally {
+        // Clean the URL so a refresh doesn't re-trigger the fetch.
+        const url = new URL(window.location.href);
+        url.searchParams.delete("share");
+        window.history.replaceState({}, "", url.toString());
+      }
+    })();
+  }, [a.reuseSuccessDesc, a.reuseSuccessTitle, toast]);
+
   // First-visit wizard auto-open. Fire as soon as the page mounts on any
   // browser that hasn't been onboarded yet — even returning users with prior
   // history get the wizard once, since this is the primary CTA for the MVP.
   useEffect(() => {
+    // Don't pop the onboarding wizard over a shared-link landing — the
+    // visitor came in for someone else's specific journey, not to start
+    // their own from scratch. The share-prefill effect runs in the same
+    // mount tick and would otherwise be visually overridden by this one.
+    if (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).has("share")) {
+      return;
+    }
     try {
       if (localStorage.getItem("jourika_onboarded_v2") === "1") return;
     } catch {
