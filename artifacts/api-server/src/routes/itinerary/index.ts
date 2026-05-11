@@ -76,7 +76,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
     return;
   }
 
-  const { itinerary, styleId, language = "en", imageSize = "1536x1024" } = parsed.data;
+  const { itinerary, styleId, language = "en", imageSize = "1536x1024", source } = parsed.data;
 
   const style = STYLES.find((s) => s.id === styleId);
   if (!style) {
@@ -197,6 +197,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         imageBase64,
         language,
         geoContext: geoContext || null,
+        source: source ?? "manual",
       })
       .returning();
 

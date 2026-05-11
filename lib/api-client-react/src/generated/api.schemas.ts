@@ -174,6 +174,17 @@ export const GenerateItineraryRequestImageSize = {
   "1024x1536": "1024x1536",
 } as const;
 
+/**
+ * How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed/edited it themselves. Optional; defaults to `manual` server-side.
+ */
+export type GenerateItineraryRequestSource =
+  (typeof GenerateItineraryRequestSource)[keyof typeof GenerateItineraryRequestSource];
+
+export const GenerateItineraryRequestSource = {
+  quick_start: "quick_start",
+  manual: "manual",
+} as const;
+
 export interface GenerateItineraryRequest {
   /** User's travel itinerary text (supports English and Chinese) */
   itinerary: string;
@@ -183,6 +194,8 @@ export interface GenerateItineraryRequest {
   language?: GenerateItineraryRequestLanguage;
   /** Output image size (default 1536x1024 landscape) */
   imageSize?: GenerateItineraryRequestImageSize;
+  /** How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed/edited it themselves. Optional; defaults to `manual` server-side. */
+  source?: GenerateItineraryRequestSource;
 }
 
 export interface GenerateItineraryResponse {

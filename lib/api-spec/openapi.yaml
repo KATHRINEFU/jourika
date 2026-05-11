@@ -462,6 +462,10 @@ components:
           type: string
           enum: ["1024x1024", "1536x1024", "1024x1536"]
           description: Output image size (default 1536x1024 landscape)
+        source:
+          type: string
+          enum: [quick_start, manual]
+          description: How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed/edited it themselves. Optional; defaults to `manual` server-side.
       required:
         - itinerary
         - styleId

@@ -162,6 +162,12 @@ export const GenerateItineraryImageBody = zod.object({
     .enum(["1024x1024", "1536x1024", "1024x1536"])
     .optional()
     .describe("Output image size (default 1536x1024 landscape)"),
+  source: zod
+    .enum(["quick_start", "manual"])
+    .optional()
+    .describe(
+      "How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed\/edited it themselves. Optional; defaults to `manual` server-side.",
+    ),
 });
 
 export const GenerateItineraryImageResponse = zod.object({

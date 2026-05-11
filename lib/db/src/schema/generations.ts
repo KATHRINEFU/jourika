@@ -16,6 +16,11 @@ export const generationsTable = pgTable("generations", {
   imageBase64: text("image_base64").notNull(),
   language: text("language").notNull().default("en"),
   geoContext: text("geo_context"),
+  // How the itinerary was authored:
+  //   "quick_start" — the onboarding wizard auto-drafted it
+  //   "manual"      — the user typed or edited the itinerary themselves
+  // Nullable for legacy rows created before tracking was added.
+  source: text("source"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

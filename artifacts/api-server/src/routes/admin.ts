@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { db, generationsTable, notifySubscriptionsTable } from "@workspace/db";
-import { count, desc, inArray, isNotNull } from "drizzle-orm";
+import { count, countDistinct, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 const adminRouter: IRouter = Router();
 
@@ -86,6 +86,49 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
       .from(notifySubscriptionsTable)
       .where(isNotNull(notifySubscriptionsTable.notifiedAt));
 
+    // Reporting: unique sessions (browsers / devices that have generated
+    // at least one map) and quick-start vs manual itinerary breakdown.
+    // Legacy rows pre-tracking have NULL `source`; bucket those as "unknown".
+    const [{ uniqueSessions }] = await db
+      .select({ uniqueSessions: countDistinct(generationsTable.sessionId) })
+      .from(generationsTable)
+      .where(isNotNull(generationsTable.sessionId));
+    const [{ quickStart }] = await db
+      .select({ quickStart: count() })
+      .from(generationsTable)
+      .where(eq(generationsTable.source, "quick_start"));
+    const [{ manual }] = await db
+      .select({ manual: count() })
+      .from(generationsTable)
+      .where(eq(generationsTable.source, "manual"));
+    const sourceUnknown = total - quickStart - manual;
+    const trackedTotal = quickStart + manual;
+    const quickStartPct =
+      trackedTotal > 0 ? Math.round((quickStart / trackedTotal) * 100) : 0;
+    const manualPct =
+      trackedTotal > 0 ? Math.round((manual / trackedTotal) * 100) : 0;
+    const avgPerSession =
+      uniqueSessions > 0 ? (total / uniqueSessions).toFixed(1) : "0.0";
+
+    // Last-7-days activity sparkline (server-local UTC days).
+    const dailyRows = await db
+      .select({
+        day: sql<string>`to_char(date_trunc('day', ${generationsTable.createdAt}), 'YYYY-MM-DD')`,
+        n: count(),
+      })
+      .from(generationsTable)
+      .where(sql`${generationsTable.createdAt} >= now() - interval '7 days'`)
+      .groupBy(sql`date_trunc('day', ${generationsTable.createdAt})`)
+      .orderBy(sql`date_trunc('day', ${generationsTable.createdAt})`);
+    const dailyMap = new Map(dailyRows.map((r) => [r.day, r.n]));
+    const last7: { label: string; n: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86_400_000);
+      const key = d.toISOString().slice(0, 10);
+      last7.push({ label: key.slice(5), n: dailyMap.get(key) ?? 0 });
+    }
+    const maxDaily = Math.max(1, ...last7.map((d) => d.n));
+
     const rows = await db
       .select({
         id: generationsTable.id,
@@ -95,6 +138,7 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
         createdAt: generationsTable.createdAt,
         sessionId: generationsTable.sessionId,
         itinerary: generationsTable.itinerary,
+        source: generationsTable.source,
       })
       .from(generationsTable)
       .orderBy(desc(generationsTable.createdAt))
@@ -131,6 +175,12 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
           ? `<span class="badge badge-mail" title="${escapeHtml(subInfo.emails.join(", "))}">📧 ${subInfo.count}</span>`
           : "";
         const sessionShort = r.sessionId ? r.sessionId.slice(0, 8) : "—";
+        const sourceBadge =
+          r.source === "quick_start"
+            ? `<span class="badge badge-quick" title="Auto-drafted by the onboarding wizard">⚡ Quick start</span>`
+            : r.source === "manual"
+            ? `<span class="badge badge-manual" title="User typed or edited the itinerary">✍️ Manual</span>`
+            : `<span class="badge" title="Pre-tracking row">·</span>`;
         const itinerarySnippet = (r.itinerary || "").trim().slice(0, 240);
         return `<article class="card">
   <a class="thumb" href="/api/share/${encodeURIComponent(r.id)}/image.png" target="_blank" rel="noopener">
@@ -138,6 +188,7 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
   </a>
   <div class="meta">
     <h3 title="${escapeHtml(title)}">${escapeHtml(title)} ${subBadge}</h3>
+    <div class="row"><span class="k">Source</span><span>${sourceBadge}</span></div>
     <div class="row"><span class="k">Style</span><span>${escapeHtml(r.styleName)}</span></div>
     <div class="row"><span class="k">Lang</span><span>${escapeHtml(r.language)}</span></div>
     <div class="row"><span class="k">When</span><span>${escapeHtml(fmtDate(r.createdAt))}</span></div>
@@ -180,6 +231,23 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
   details pre { white-space: pre-wrap; word-break: break-word; background: #faf7f2; padding: 8px; border-radius: 6px; font-size: 12px; margin: 6px 0 0; max-height: 160px; overflow: auto; }
   .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #efe7da; color: #4a4138; font-weight: 500; }
   .badge-mail { background: #ddeede; color: #2e5a3a; }
+  .badge-quick { background: #fde7c7; color: #7a4b13; }
+  .badge-manual { background: #e1e8f5; color: #2c4570; }
+  .dashboard { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 22px; }
+  .stat { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .stat .label { color: #8a7e6f; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .stat .value { font-size: 28px; font-weight: 700; color: #1f1b16; margin-top: 4px; line-height: 1.1; }
+  .stat .sub { color: #8a7e6f; font-size: 12px; margin-top: 4px; }
+  .breakdown-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #efe7da; margin-top: 10px; }
+  .breakdown-bar .seg-quick { background: #f3a14a; }
+  .breakdown-bar .seg-manual { background: #4a6db5; }
+  .breakdown-legend { display: flex; gap: 12px; font-size: 11px; color: #4a4138; margin-top: 8px; flex-wrap: wrap; }
+  .breakdown-legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; vertical-align: middle; margin-right: 5px; }
+  .spark { display: flex; align-items: flex-end; gap: 4px; height: 48px; margin-top: 10px; }
+  .spark .bar { flex: 1; background: linear-gradient(180deg, #f3a14a, #d97706); border-radius: 3px 3px 1px 1px; min-height: 2px; position: relative; }
+  .spark .bar.zero { background: #efe7da; }
+  .spark-x { display: flex; gap: 4px; margin-top: 4px; }
+  .spark-x span { flex: 1; text-align: center; font-size: 10px; color: #8a7e6f; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   nav.pager { display: flex; justify-content: center; gap: 12px; margin: 24px 0 8px; }
   nav.pager a, nav.pager span { padding: 8px 14px; border-radius: 8px; text-decoration: none; background: #fff; color: #1f1b16; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
   nav.pager span.disabled { color: #b8ad9b; }
@@ -194,6 +262,48 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
   </div>
 </header>
 <main>
+  <section class="dashboard">
+    <div class="stat">
+      <div class="label">Total generations</div>
+      <div class="value">${total.toLocaleString()}</div>
+      <div class="sub">All time</div>
+    </div>
+    <div class="stat">
+      <div class="label">Unique sessions</div>
+      <div class="value">${uniqueSessions.toLocaleString()}</div>
+      <div class="sub">${avgPerSession} generations / session</div>
+    </div>
+    <div class="stat">
+      <div class="label">Itinerary source</div>
+      <div class="value" style="font-size:18px;line-height:1.3;">
+        ⚡ ${quickStart.toLocaleString()} <span style="color:#8a7e6f;font-weight:500;">(${quickStartPct}%)</span><br>
+        ✍️ ${manual.toLocaleString()} <span style="color:#8a7e6f;font-weight:500;">(${manualPct}%)</span>
+      </div>
+      <div class="breakdown-bar" title="Quick start ${quickStartPct}% · Manual ${manualPct}%">
+        ${quickStart > 0 ? `<div class="seg-quick" style="width:${quickStartPct}%"></div>` : ""}
+        ${manual > 0 ? `<div class="seg-manual" style="width:${manualPct}%"></div>` : ""}
+      </div>
+      <div class="breakdown-legend">
+        <span><span class="dot" style="background:#f3a14a;"></span>Quick start</span>
+        <span><span class="dot" style="background:#4a6db5;"></span>Manual</span>
+        ${sourceUnknown > 0 ? `<span style="color:#8a7e6f;">+ ${sourceUnknown} legacy</span>` : ""}
+      </div>
+    </div>
+    <div class="stat">
+      <div class="label">Notify-me</div>
+      <div class="value">${subs.toLocaleString()}</div>
+      <div class="sub">${delivered.toLocaleString()} delivered</div>
+    </div>
+    <div class="stat" style="grid-column: span 2;">
+      <div class="label">Last 7 days</div>
+      <div class="spark" aria-label="Daily generations, last 7 days">
+        ${last7.map((d) => `<div class="bar ${d.n === 0 ? "zero" : ""}" style="height:${Math.max(2, Math.round((d.n / maxDaily) * 100))}%" title="${d.label}: ${d.n}"></div>`).join("")}
+      </div>
+      <div class="spark-x">
+        ${last7.map((d) => `<span>${d.label}</span>`).join("")}
+      </div>
+    </div>
+  </section>
   ${rows.length === 0 ? `<div class="empty">No generations yet.</div>` : `<div class="grid">${cards}</div>`}
   <nav class="pager">
     ${prevHref ? `<a href="${prevHref}">← Prev</a>` : `<span class="disabled">← Prev</span>`}

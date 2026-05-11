@@ -7,6 +7,7 @@
  */
 import type { GenerateItineraryRequestImageSize } from "./generateItineraryRequestImageSize";
 import type { GenerateItineraryRequestLanguage } from "./generateItineraryRequestLanguage";
+import type { GenerateItineraryRequestSource } from "./generateItineraryRequestSource";
 
 export interface GenerateItineraryRequest {
   /** User's travel itinerary text (supports English and Chinese) */
@@ -17,4 +18,6 @@ export interface GenerateItineraryRequest {
   language?: GenerateItineraryRequestLanguage;
   /** Output image size (default 1536x1024 landscape) */
   imageSize?: GenerateItineraryRequestImageSize;
+  /** How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed/edited it themselves. Optional; defaults to `manual` server-side. */
+  source?: GenerateItineraryRequestSource;
 }

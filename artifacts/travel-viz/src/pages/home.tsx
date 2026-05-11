@@ -707,6 +707,13 @@ export default function Home() {
   const a = ACTION_LABELS[language];
 
   const [itinerary, setItinerary] = useState("");
+  // Track how the *current* itinerary text was authored so we can report
+  // quick-start vs manual-typed generations on the admin dashboard.
+  // - "quick_start": came from the onboarding wizard's auto-draft.
+  // - "manual": typed in the textarea or reused from history. The instant
+  //   the user edits a quick-start draft we still consider it "manual"
+  //   since they've made it their own.
+  const [itinerarySource, setItinerarySource] = useState<"quick_start" | "manual">("manual");
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1024");
 
@@ -828,6 +835,7 @@ export default function Home() {
 
   const handleReuseItinerary = (text: string) => {
     setItinerary(text);
+    setItinerarySource("manual");
     toast({ title: a.reuseSuccessTitle, description: a.reuseSuccessDesc });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -986,6 +994,7 @@ export default function Home() {
         styleId: selectedStyleId,
         language: language as GenerateItineraryRequestLanguage,
         imageSize,
+        source: itinerarySource,
       }
     });
   };
@@ -1084,13 +1093,13 @@ export default function Home() {
                       data-testid="textarea-itinerary"
                       placeholder={t.placeholder}
                       value={itinerary}
-                      onChange={(e) => setItinerary(e.target.value)}
+                      onChange={(e) => { setItinerary(e.target.value); setItinerarySource("manual"); }}
                       className="min-h-[200px] resize-y bg-white focus-visible:ring-primary/50 pr-10"
                     />
                     {itinerary.length > 0 && (
                       <button
                         type="button"
-                        onClick={() => setItinerary("")}
+                        onClick={() => { setItinerary(""); setItinerarySource("manual"); }}
                         aria-label={t.clearItinerary}
                         title={t.clearItinerary}
                         className="absolute top-2 right-2 inline-flex items-center justify-center w-7 h-7 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -1466,6 +1475,7 @@ export default function Home() {
         }}
         onComplete={({ itinerary: drafted }) => {
           setItinerary(drafted);
+          setItinerarySource("quick_start");
           toast({
             title: language === "zh" ? "行程已就绪" : "Itinerary ready",
             description: language === "zh" ? "选个风格然后生成地图吧。" : "Pick a style and hit generate.",

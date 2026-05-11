@@ -16,6 +16,7 @@ export * from "./feedbackResult";
 export * from "./generateItineraryRequest";
 export * from "./generateItineraryRequestImageSize";
 export * from "./generateItineraryRequestLanguage";
+export * from "./generateItineraryRequestSource";
 export * from "./generateItineraryResponse";
 export * from "./generationRecord";
 export * from "./healthStatus";
