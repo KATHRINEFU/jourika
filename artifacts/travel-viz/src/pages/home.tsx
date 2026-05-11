@@ -105,7 +105,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
     dateFormat: "MMM d, yyyy • h:mm a",
   },
   zh: {
-    title: "旅行路线生成器",
+    title: "Jourika",
     subtitle: "你的旅程，化作艺术。",
     itineraryLabel: "您的行程",
     clearItinerary: "清空行程",
