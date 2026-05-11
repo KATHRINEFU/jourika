@@ -943,6 +943,16 @@ export default function Home() {
   // Run once on mount; strip the query param so a refresh doesn't keep
   // re-applying it.
   const sharePrefillTriedRef = useRef(false);
+  // True from mount until the shared generation finishes loading (or
+  // fails). Drives a skeleton/spinner over the result panel so visitors
+  // see something is happening instead of an empty placeholder while the
+  // ~3 MB image streams down. Initialized synchronously off the URL so
+  // the very first render already shows the spinner — flipping it in an
+  // effect would briefly flash the empty state.
+  const [isShareLoading, setIsShareLoading] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).has("share");
+  });
   useEffect(() => {
     if (sharePrefillTriedRef.current) return;
     if (typeof window === "undefined") return;
@@ -984,6 +994,7 @@ export default function Home() {
         // Silent fail: visitor still lands on the home page and can use
         // it normally; we just couldn't prefill.
       } finally {
+        setIsShareLoading(false);
         // Clean the URL so a refresh doesn't re-trigger the fetch.
         const url = new URL(window.location.href);
         url.searchParams.delete("share");
@@ -1014,7 +1025,7 @@ export default function Home() {
 
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   useEffect(() => {
-    if (generateMutation.isPending) {
+    if (generateMutation.isPending || isShareLoading) {
       const interval = setInterval(() => {
         setLoadingMsgIdx((prev) => (prev + 1) % t.loadingMessages.length);
       }, 3000);
@@ -1023,7 +1034,7 @@ export default function Home() {
       setLoadingMsgIdx(0);
     }
     return undefined;
-  }, [generateMutation.isPending, t.loadingMessages.length]);
+  }, [generateMutation.isPending, isShareLoading, t.loadingMessages.length]);
 
   // Image generation can take 30-250s. After ~3s of waiting, slide up a
   // soft card offering to email the user when the map is ready. We auto-
@@ -1359,6 +1370,11 @@ export default function Home() {
                       {t.download}
                     </a>
                   </div>
+                </div>
+              ) : isShareLoading ? (
+                <div className="aspect-[4/3] lg:aspect-auto lg:h-full rounded-2xl border border-border/50 bg-gradient-to-br from-muted/60 to-muted/20 flex flex-col items-center justify-center text-muted-foreground p-8 text-center space-y-4 relative animate-pulse">
+                  <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                  <p className="font-serif max-w-sm">{t.loadingMessages[loadingMsgIdx % t.loadingMessages.length]}</p>
                 </div>
               ) : (
                 <div className="aspect-[4/3] lg:aspect-auto lg:h-full rounded-2xl border-2 border-dashed border-border/60 bg-muted/30 flex flex-col items-center justify-center text-muted-foreground p-8 text-center space-y-4">
