@@ -156,6 +156,18 @@ export function RevealScreen({
 
   const sparkles = useMemo(() => SPARKLES, []);
 
+  // The Web Share API is exposed on macOS Safari/Chrome too, and
+  // `canShare({ files })` returns true there — which means our previous
+  // file-share path was popping the native macOS share sheet instead of
+  // doing the Instagram/WeChat fallback the user expects on desktop.
+  // Only let native share win when we're confident this is a mobile
+  // device (touch primary input + no hover). Matches the Web Share
+  // gotcha noted in replit.md.
+  const isMobileDevice = (): boolean => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  };
+
   const handleVariant = async (kind: "story" | "post") => {
     if (busyVariant) return;
     setBusyVariant(kind);
@@ -176,6 +188,7 @@ export function RevealScreen({
         canShare?: (data: ShareData) => boolean;
       };
       const canShareFile =
+        isMobileDevice() &&
         typeof nav.share === "function" &&
         typeof nav.canShare === "function" &&
         nav.canShare({ files: [file] });
@@ -225,6 +238,7 @@ export function RevealScreen({
       try {
         const file = await dataUrlToFile(`data:image/png;base64,${imageBase64}`, filename);
         const canShareFile =
+          isMobileDevice() &&
           typeof nav.share === "function" &&
           typeof nav.canShare === "function" &&
           nav.canShare({ files: [file] });
