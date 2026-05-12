@@ -21,15 +21,6 @@ function WeChatIcon({ className }: { className?: string }) {
   );
 }
 
-async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
-  // Smallest reliable way to get a File out of a canvas-produced data URL:
-  // fetch() handles base64 decoding and gives us back a Blob with the
-  // correct MIME, then we wrap it as a File so navigator.share treats it
-  // as an attachment rather than text.
-  const blob = await (await fetch(dataUrl)).blob();
-  return new File([blob], filename, { type: blob.type || "image/png" });
-}
-
 export type RevealLabels = {
   headline: string;
   subhead: string;
@@ -156,17 +147,18 @@ export function RevealScreen({
 
   const sparkles = useMemo(() => SPARKLES, []);
 
-  // The Web Share API is exposed on macOS Safari/Chrome too, and
-  // `canShare({ files })` returns true there — which means our previous
-  // file-share path was popping the native macOS share sheet instead of
-  // doing the Instagram/WeChat fallback the user expects on desktop.
-  // Only let native share win when we're confident this is a mobile
-  // device (touch primary input + no hover). Matches the Web Share
-  // gotcha noted in replit.md.
-  const isMobileDevice = (): boolean => {
-    if (typeof window === "undefined" || !window.matchMedia) return false;
-    return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-  };
+  // Behavior intentionally mirrors the home/history ShareMenu so users
+  // get a consistent flow across all three share surfaces:
+  //   Instagram → auto-download the cropped variant (so the user has the
+  //               image ready), open instagram.com, copy the share link
+  //               to clipboard for pasting in DM/Story/bio.
+  //   WeChat    → copy the share link to clipboard (WeChat has no web
+  //               compose endpoint).
+  // We deliberately do NOT call navigator.share here, even on mobile —
+  // earlier versions used canShare({ files }) which popped the macOS
+  // native share sheet on desktop Safari/Chrome (it returns true there
+  // too, despite our intent). The user's preference is the simpler,
+  // predictable web flow on every device.
 
   const handleVariant = async (kind: "story" | "post") => {
     if (busyVariant) return;
@@ -176,39 +168,11 @@ export function RevealScreen({
       const baseName = filename.replace(/\.png$/i, "");
       const variantName = `${baseName}-${kind}.png`;
 
-      // Prefer the native share sheet on devices that support sharing files
-      // (modern iOS/Android browsers). That lets the user pick Instagram →
-      // Story directly instead of having to first save the file and then
-      // re-upload it. We deliberately gate on `canShare({ files })` rather
-      // than just `navigator.share` because desktop Safari/Chrome expose
-      // `share` for text/url but not for image files, and on desktop the
-      // sheet is also a worse UX (per the Web Share gotcha in replit.md).
-      const file = await dataUrlToFile(dataUrl, variantName);
-      const nav = navigator as Navigator & {
-        canShare?: (data: ShareData) => boolean;
-      };
-      const canShareFile =
-        isMobileDevice() &&
-        typeof nav.share === "function" &&
-        typeof nav.canShare === "function" &&
-        nav.canShare({ files: [file] });
+      // Hand the user the cropped variant file so they can upload it
+      // to Instagram. Without the download step they'd lose the
+      // story/post crop the reveal screen just generated.
+      downloadDataUrl(dataUrl, variantName);
 
-      if (canShareFile) {
-        try {
-          await nav.share({ files: [file] });
-          onToast({ title: labels.variantSharedTitle });
-          return;
-        } catch (err) {
-          // User dismissed the sheet — silently bail without falling back to
-          // copying / opening Instagram (they didn't ask for it). Any other
-          // error falls through to the desktop path below.
-          if (err instanceof DOMException && err.name === "AbortError") return;
-        }
-      }
-
-      // Desktop fallback: copy the share link and open Instagram so the user
-      // can paste it (in a DM, story sticker, bio, etc). Mirrors the home
-      // ShareMenu Instagram behavior — no forced file download.
       if (shareUrl && navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(shareUrl);
@@ -227,34 +191,8 @@ export function RevealScreen({
 
   const handleShareWeChat = async () => {
     if (busyVariant) return;
-    // Try the native share sheet on mobile so the user can pick the WeChat
-    // app and attach the image directly. WeChat has no public web compose
-    // endpoint, so on desktop we fall back to copying the share link.
     setBusyVariant("wechat");
     try {
-      const nav = navigator as Navigator & {
-        canShare?: (data: ShareData) => boolean;
-      };
-      try {
-        const file = await dataUrlToFile(`data:image/png;base64,${imageBase64}`, filename);
-        const canShareFile =
-          isMobileDevice() &&
-          typeof nav.share === "function" &&
-          typeof nav.canShare === "function" &&
-          nav.canShare({ files: [file] });
-        if (canShareFile) {
-          try {
-            await nav.share({ files: [file] });
-            onToast({ title: labels.variantSharedTitle });
-            return;
-          } catch (err) {
-            if (err instanceof DOMException && err.name === "AbortError") return;
-          }
-        }
-      } catch {
-        /* fall through to clipboard fallback */
-      }
-
       if (shareUrl && navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(shareUrl);
