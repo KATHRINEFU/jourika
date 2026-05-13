@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2, MessageSquare } from "lucide-react";
-import jourikaLogo from "@assets/Jourika-logo-1500ms.gif";
+import jourikaLogo from "@assets/Jourika-logo-1500ms.webp";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
