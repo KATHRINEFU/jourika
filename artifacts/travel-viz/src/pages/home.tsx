@@ -1181,9 +1181,7 @@ export default function Home() {
               >
                 <Sparkles className="w-4 h-4" />
                 <span>
-                  {language === "zh"
-                    ? "发现你的旅行风格"
-                    : "Discover your travel style"}
+                  {language === "zh" ? "旅行小测" : "Travel quiz"}
                 </span>
               </Button>
             </div>
