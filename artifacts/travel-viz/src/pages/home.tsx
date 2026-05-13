@@ -31,7 +31,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2, MessageSquare } from "lucide-react";
+import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Languages, Image, X, Maximize2, Wand2, MessageSquare } from "lucide-react";
+import jourikaLogo from "@assets/Jourika-logo-1500ms.gif";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -1089,9 +1090,14 @@ export default function Home() {
     <div className="min-h-screen bg-background pb-20">
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/40">
         <div className="container max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Compass className="w-6 h-6 text-primary" />
-            <h1 className="text-xl font-serif font-bold text-foreground">{t.title}</h1>
+          <div className="flex items-center">
+            <img
+              src={jourikaLogo}
+              alt={t.title}
+              className="h-7 w-auto select-none"
+              draggable={false}
+              data-testid="img-header-logo"
+            />
           </div>
           <div className="flex items-center gap-2">
             <Languages className="w-4 h-4 text-muted-foreground" />
