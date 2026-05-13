@@ -14,6 +14,7 @@ import {
 import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@/components/journey-actions";
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
+import { TravelQuiz, type QuizResult } from "@/components/travel-quiz";
 import { FeedbackDialog } from "@/components/feedback-dialog";
 import { NotifyCard, type NotifyCardLabels } from "@/components/notify-card";
 import type {
@@ -730,6 +731,8 @@ export default function Home() {
   // and no existing journey history). The user can also re-open it any time
   // from the "Plan with wizard" header button.
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [quizNotes, setQuizNotes] = useState<string>("");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
   // Coordinates the Share + "..." dropdowns so only one is ever open at a
@@ -1167,15 +1170,7 @@ export default function Home() {
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={() =>
-                  toast({
-                    title: language === "zh" ? "敬请期待 ✨" : "Coming soon ✨",
-                    description:
-                      language === "zh"
-                        ? "旅行风格小测试正在打磨中，很快就能玩了。"
-                        : "We're polishing the travel-style quiz — stay tuned.",
-                  })
-                }
+                onClick={() => setQuizOpen(true)}
                 data-testid="button-discover-style"
                 className="gap-2 h-12 text-base font-semibold"
               >
@@ -1577,11 +1572,31 @@ export default function Home() {
         onError={(title, description) => toast({ variant: "destructive", title, description })}
       />
 
+      <TravelQuiz
+        open={quizOpen}
+        language={language}
+        onClose={() => setQuizOpen(false)}
+        onComplete={(result: QuizResult) => {
+          setQuizNotes(result.notes);
+          setQuizOpen(false);
+          setWizardOpen(true);
+          toast({
+            title: language === "zh" ? `你是 ${result.name} ✨` : `You are ${result.name} ✨`,
+            description:
+              language === "zh"
+                ? "已把你的风格写进行程备注，开始规划吧。"
+                : "We've added your style to the trip brief. Let's plan.",
+          });
+        }}
+      />
+
       <OnboardingWizard
         open={wizardOpen}
         language={language}
+        initialNotes={quizNotes || undefined}
         onClose={() => {
           setWizardOpen(false);
+          setQuizNotes("");
           try { localStorage.setItem("jourika_onboarded_v2", "1"); } catch { /* ignore */ }
         }}
         onComplete={({ itinerary: drafted }) => {

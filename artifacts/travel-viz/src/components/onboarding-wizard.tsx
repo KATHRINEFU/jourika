@@ -133,12 +133,18 @@ export function OnboardingWizard({
   onClose,
   onComplete,
   onError,
+  initialNotes,
 }: {
   open: boolean;
   language: LanguageCode;
   onClose: () => void;
   onComplete: (result: OnboardingResult) => void;
   onError: (title: string, description: string) => void;
+  /**
+   * Pre-fill the "Travel notes" textarea on open. Used by the Travel
+   * Quiz so the resulting personality flows into the draft prompt.
+   */
+  initialNotes?: string;
 }) {
   const labels = useMemo(() => pickLabels(language), [language]);
 
@@ -163,10 +169,10 @@ export function OnboardingWizard({
       setDays(3);
       setItinerary("");
       setMustGo("");
-      setNotes("");
+      setNotes(initialNotes ?? "");
       setDestError(null);
     }
-  }, [open]);
+  }, [open, initialNotes]);
 
   // Clear stale validation error as soon as the user edits the destination.
   useEffect(() => {
