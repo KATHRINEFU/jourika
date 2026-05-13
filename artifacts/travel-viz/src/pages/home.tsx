@@ -1151,27 +1151,51 @@ export default function Home() {
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
           <div className="lg:col-span-5 space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant="default"
+                size="lg"
+                onClick={() => setWizardOpen(true)}
+                data-testid="button-open-wizard"
+                className="gap-2 h-12 text-base font-semibold shadow-sm"
+              >
+                <Wand2 className="w-4 h-4" />
+                <span>{language === "zh" ? "快速开始" : "Quick start"}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() =>
+                  toast({
+                    title: language === "zh" ? "敬请期待 ✨" : "Coming soon ✨",
+                    description:
+                      language === "zh"
+                        ? "旅行风格小测试正在打磨中，很快就能玩了。"
+                        : "We're polishing the travel-style quiz — stay tuned.",
+                  })
+                }
+                data-testid="button-discover-style"
+                className="gap-2 h-12 text-base font-semibold"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>
+                  {language === "zh"
+                    ? "发现你的旅行风格"
+                    : "Discover your travel style"}
+                </span>
+              </Button>
+            </div>
+
             <Card className="border-border/60 shadow-sm">
               <CardContent className="p-6 space-y-6">
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                      <Map className="w-4 h-4 text-primary" />
-                      {t.itineraryLabel}
-                    </label>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setWizardOpen(true)}
-                      data-testid="button-open-wizard"
-                      className="gap-1.5 h-8"
-                    >
-                      <Wand2 className="w-3.5 h-3.5" />
-                      <span>{language === "zh" ? "快速开始" : "Quick start"}</span>
-                    </Button>
-                  </div>
+                  <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                    <Map className="w-4 h-4 text-primary" />
+                    {t.itineraryLabel}
+                  </label>
                   <div className="relative">
                     <Textarea
                       data-testid="textarea-itinerary"
