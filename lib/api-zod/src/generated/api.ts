@@ -113,6 +113,8 @@ export const draftItineraryBodyDaysMax = 30;
 
 export const draftItineraryBodyMustGoPlacesMax = 500;
 
+export const draftItineraryBodyNotesMax = 1000;
+
 export const DraftItineraryBody = zod.object({
   destination: zod
     .string()
@@ -130,6 +132,13 @@ export const DraftItineraryBody = zod.object({
     .optional()
     .describe(
       "Optional comma-separated list of places the user definitely wants to include.",
+    ),
+  notes: zod
+    .string()
+    .max(draftItineraryBodyNotesMax)
+    .optional()
+    .describe(
+      'Optional free-form travel notes \/ special requests (e.g. \"traveling with kids\", \"elderly-friendly transport\", \"love hidden gems\"). Strongly influences pacing, activity types, recommendations, and tone.',
     ),
   language: zod
     .enum(["en", "zh", "es", "fr", "de", "ja", "ko", "pt", "it", "ar"])

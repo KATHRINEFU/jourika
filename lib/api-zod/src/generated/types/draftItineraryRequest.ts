@@ -25,6 +25,11 @@ export interface DraftItineraryRequest {
    * @maxLength 500
    */
   mustGoPlaces?: string;
+  /**
+   * Optional free-form travel notes / special requests (e.g. "traveling with kids", "elderly-friendly transport", "love hidden gems"). Strongly influences pacing, activity types, recommendations, and tone.
+   * @maxLength 1000
+   */
+  notes?: string;
   /** Output language for the itinerary text. */
   language?: DraftItineraryRequestLanguage;
 }

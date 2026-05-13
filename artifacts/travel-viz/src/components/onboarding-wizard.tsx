@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle } from "lucide-react";
+import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle, NotebookPen } from "lucide-react";
 import { useDraftItinerary, useValidateDestination, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
 import type { LanguageCode } from "@/lib/languages";
 import destinationAnim from "@/assets/lottie/destination.json";
@@ -18,6 +18,9 @@ const STEP_ANIMATIONS: Record<number, unknown> = {
   2: daysAnim,
   3: itineraryAnim,
   4: mustGoAnim,
+  // Reuse mustGoAnim for the notes step — visually it reads as
+  // "extra notes / personalisation", same family.
+  5: mustGoAnim,
 };
 
 export type WizardLabels = {
@@ -37,6 +40,9 @@ export type WizardLabels = {
   mustGoLabel: string;
   mustGoHint: string;
   mustGoPlaceholder: string;
+  notesLabel: string;
+  notesHint: string;
+  notesPlaceholder: string;
   back: string;
   next: string;
   skip: string;
@@ -66,6 +72,9 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     mustGoLabel: "Any must-go places?",
     mustGoHint: "Optional — comma-separated. We'll weave them into the draft.",
     mustGoPlaceholder: "e.g. Mt. Fuji day trip, Tsukiji breakfast, teamLab",
+    notesLabel: "Travel notes / special requests",
+    notesHint: "Optional — but really shapes the trip. Tell us about who's going, the vibe, pacing, food, accessibility, anything.",
+    notesPlaceholder: "e.g. Traveling with 2 kids\nPrefer cozy cafes and slow mornings\nLove anime and shopping\nNeed elderly-friendly transportation\nAvoid packed schedules — hidden gems > tourist traps",
     back: "Back",
     next: "Next",
     skip: "Skip",
@@ -93,6 +102,9 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     mustGoLabel: "有必去的地方吗？",
     mustGoHint: "可选 — 用逗号分隔。我们会把它们融入行程。",
     mustGoPlaceholder: "例如 富士山一日游、筑地早餐、teamLab",
+    notesLabel: "旅行备注 / 特别需求",
+    notesHint: "可选 — 但很影响行程。说说同行人、节奏、口味、无障碍需求、风格偏好，越具体越好。",
+    notesPlaceholder: "例如 带2个小朋友\n喜欢慢节奏，多去小众咖啡馆\n动漫迷，想逛街购物\n长辈同行，需要无障碍交通\n避开人挤人的景点 — 想去本地小众地方",
     back: "上一步",
     next: "下一步",
     skip: "跳过",
@@ -135,6 +147,7 @@ export function OnboardingWizard({
   const [days, setDays] = useState<number>(3);
   const [itinerary, setItinerary] = useState("");
   const [mustGo, setMustGo] = useState("");
+  const [notes, setNotes] = useState("");
   const [destError, setDestError] = useState<string | null>(null);
   // Direction (1 = forward, -1 = back) drives the slide animation between
   // steps. We track it via a ref so updates inside handlers don't trigger
@@ -150,6 +163,7 @@ export function OnboardingWizard({
       setDays(3);
       setItinerary("");
       setMustGo("");
+      setNotes("");
       setDestError(null);
     }
   }, [open]);
@@ -160,8 +174,9 @@ export function OnboardingWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destination]);
 
-  // Skip the must-go step entirely if the user already pasted an itinerary.
-  const totalSteps = itinerary.trim() ? 3 : 4;
+  // Skip the must-go + notes steps entirely if the user already pasted
+  // an itinerary (those fields only feed the auto-draft prompt).
+  const totalSteps = itinerary.trim() ? 3 : 5;
 
   const validateMutation = useValidateDestination({
     mutation: {
@@ -198,7 +213,7 @@ export function OnboardingWizard({
   const canAdvance = (() => {
     if (step === 1) return destination.trim().length > 0;
     if (step === 2) return days >= 1 && days <= 30;
-    return true; // steps 3 + 4 are always advanceable
+    return true; // steps 3 + 4 + 5 are always advanceable
   })();
 
   const finish = () => {
@@ -213,6 +228,7 @@ export function OnboardingWizard({
         destination: destination.trim(),
         days,
         mustGoPlaces: mustGo.trim() || undefined,
+        notes: notes.trim() || undefined,
         language: language as DraftItineraryRequestLanguage,
       },
     });
@@ -458,6 +474,25 @@ export function OnboardingWizard({
                 data-testid="wizard-input-mustgo"
               />
               <p className="text-xs text-muted-foreground">{labels.mustGoHint}</p>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="space-y-3" data-testid="wizard-step-notes">
+              <label className="text-sm font-semibold flex items-center gap-2">
+                <NotebookPen className="w-4 h-4 text-primary" />
+                {labels.notesLabel}
+              </label>
+              <Textarea
+                autoFocus
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={labels.notesPlaceholder}
+                disabled={isPending}
+                className="min-h-[160px] resize-y"
+                data-testid="wizard-input-notes"
+              />
+              <p className="text-xs text-muted-foreground">{labels.notesHint}</p>
             </div>
           )}
               </motion.div>

@@ -48,6 +48,7 @@ export interface DraftInput {
   destination: string;
   days: number;
   mustGoPlaces?: string;
+  notes?: string;
   language?: string;
 }
 
@@ -60,7 +61,15 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
     ? `\nMust include these places naturally: ${input.mustGoPlaces.trim()}`
     : "";
 
-  const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}".`;
+  // Travel notes / special requests strongly influence pacing, activity
+  // selection, recommendations, and overall tone of the draft. Examples:
+  // "traveling with 2 kids", "elderly-friendly", "love hidden gems",
+  // "avoid packed schedules", "photography spots", "nightlife focus".
+  const notesLine = input.notes?.trim()
+    ? `\nTRAVEL NOTES / SPECIAL REQUESTS (let these strongly shape pacing, activity types, place selection, and tone): ${input.notes.trim()}`
+    : "";
+
+  const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}${notesLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}".`;
 
   // Try gpt-5 first (per product preference); fall back to gpt-4o-mini if the
   // integrations proxy doesn't have gpt-5 enabled. This keeps the wizard

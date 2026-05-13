@@ -428,6 +428,10 @@ components:
           type: string
           maxLength: 500
           description: Optional comma-separated list of places the user definitely wants to include.
+        notes:
+          type: string
+          maxLength: 1000
+          description: Optional free-form travel notes / special requests (e.g. "traveling with kids", "elderly-friendly transport", "love hidden gems"). Strongly influences pacing, activity types, recommendations, and tone.
         language:
           type: string
           enum: [en, zh, es, fr, de, ja, ko, pt, it, ar]
