@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import Lottie from "lottie-react";
+import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,19 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle, NotebookPen } from "lucide-react";
 import { useDraftItinerary, useValidateDestination, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
 import type { LanguageCode } from "@/lib/languages";
-import destinationAnim from "@/assets/lottie/destination.json";
-import daysAnim from "@/assets/lottie/days.json";
-import itineraryAnim from "@/assets/lottie/itinerary.json";
-import mustGoAnim from "@/assets/lottie/mustgo.json";
 
-const STEP_ANIMATIONS: Record<number, unknown> = {
-  1: destinationAnim,
-  2: daysAnim,
-  3: itineraryAnim,
-  4: mustGoAnim,
-  // Reuse mustGoAnim for the notes step — visually it reads as
-  // "extra notes / personalisation", same family.
-  5: mustGoAnim,
+const STEP_ICONS: Record<number, typeof MapPin> = {
+  1: MapPin,
+  2: Calendar,
+  3: Pencil,
+  4: Sparkles,
+  5: NotebookPen,
 };
 
 export type WizardLabels = {
@@ -155,10 +147,6 @@ export function OnboardingWizard({
   const [mustGo, setMustGo] = useState("");
   const [notes, setNotes] = useState("");
   const [destError, setDestError] = useState<string | null>(null);
-  // Direction (1 = forward, -1 = back) drives the slide animation between
-  // steps. We track it via a ref so updates inside handlers don't trigger
-  // an extra re-render before AnimatePresence reads it.
-  const directionRef = useRef(1);
 
   // Reset state every time the wizard opens so re-launching from the
   // header button starts fresh.
@@ -190,7 +178,6 @@ export function OnboardingWizard({
         // Geocoder outage — fail open and let the user proceed (the server
         // already returns valid=true in that case, but if the request itself
         // throws we mirror that behavior here).
-        directionRef.current = 1;
         setStep((s) => Math.min(totalSteps, s + 1));
       },
     },
@@ -259,19 +246,16 @@ export function OnboardingWizard({
               return;
             }
             setDestError(null);
-            directionRef.current = 1;
             setStep((s) => Math.min(totalSteps, s + 1));
           },
         }
       );
       return;
     }
-    directionRef.current = 1;
     setStep((s) => Math.min(totalSteps, s + 1));
   };
 
   const handleBack = () => {
-    directionRef.current = -1;
     setStep((s) => Math.max(1, s - 1));
   };
 
@@ -303,26 +287,11 @@ export function OnboardingWizard({
 
         <div className="p-8 space-y-7">
           <div className="flex items-start gap-5">
-            <div className="hidden sm:flex shrink-0 w-24 h-24 items-center justify-center rounded-2xl bg-primary/5 overflow-hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={`anim-${step}`}
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  transition={{ duration: 0.2 }}
-                  className="w-full h-full"
-                  aria-hidden="true"
-                >
-                  <Lottie
-                    animationData={STEP_ANIMATIONS[step]}
-                    loop
-                    autoplay
-                    style={{ width: "100%", height: "100%" }}
-                    rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
-                  />
-                </motion.div>
-              </AnimatePresence>
+            <div className="hidden sm:flex shrink-0 w-24 h-24 items-center justify-center rounded-2xl bg-primary/5">
+              {(() => {
+                const Icon = STEP_ICONS[step] ?? MapPin;
+                return <Icon className="w-10 h-10 text-primary" aria-hidden="true" />;
+              })()}
             </div>
             <div className="space-y-1.5 min-w-0 flex-1">
               <div className="text-xs font-medium text-muted-foreground tracking-wide uppercase">
@@ -333,22 +302,7 @@ export function OnboardingWizard({
             </div>
           </div>
 
-          <div className="relative min-h-[220px] overflow-hidden">
-            <AnimatePresence mode="wait" initial={false} custom={directionRef.current}>
-              <motion.div
-                key={step}
-                custom={directionRef.current}
-                variants={{
-                  enter: (dir: number) => ({ x: dir > 0 ? 40 : -40, opacity: 0 }),
-                  center: { x: 0, opacity: 1 },
-                  exit: (dir: number) => ({ x: dir > 0 ? -40 : 40, opacity: 0 }),
-                }}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-                className="absolute inset-0"
-              >
+          <div className="min-h-[220px]">
           {step === 1 && (
             <div className="space-y-3" data-testid="wizard-step-destination">
               <label className="text-base font-semibold flex items-center gap-2">
@@ -501,8 +455,6 @@ export function OnboardingWizard({
               <p className="text-xs text-muted-foreground">{labels.notesHint}</p>
             </div>
           )}
-              </motion.div>
-            </AnimatePresence>
           </div>
 
           <div className="flex items-center justify-between pt-2">
