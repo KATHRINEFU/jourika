@@ -3,7 +3,14 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle, NotebookPen } from "lucide-react";
+import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle, NotebookPen, Brain } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useDraftItinerary, useValidateDestination, type DraftItineraryRequestLanguage } from "@workspace/api-client-react";
 import type { LanguageCode } from "@/lib/languages";
 
@@ -12,8 +19,19 @@ const STEP_ICONS: Record<number, typeof MapPin> = {
   2: Calendar,
   3: Pencil,
   4: Sparkles,
-  5: NotebookPen,
+  5: Brain,
+  6: NotebookPen,
 };
+
+const MBTI_TYPES = [
+  "INTJ", "INTP", "ENTJ", "ENTP",
+  "INFJ", "INFP", "ENFJ", "ENFP",
+  "ISTJ", "ISFJ", "ESTJ", "ESFJ",
+  "ISTP", "ISFP", "ESTP", "ESFP",
+] as const;
+type MbtiType = (typeof MBTI_TYPES)[number];
+
+const MBTI_NONE = "__none__";
 
 export type WizardLabels = {
   title: string;
@@ -32,6 +50,10 @@ export type WizardLabels = {
   mustGoLabel: string;
   mustGoHint: string;
   mustGoPlaceholder: string;
+  mbtiLabel: string;
+  mbtiHint: string;
+  mbtiPlaceholder: string;
+  mbtiSkip: string;
   notesLabel: string;
   notesHint: string;
   notesPlaceholder: string;
@@ -64,6 +86,10 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     mustGoLabel: "Any must-go places?",
     mustGoHint: "Optional — comma-separated. We'll weave them into the draft.",
     mustGoPlaceholder: "e.g. Mt. Fuji day trip, Tsukiji breakfast, teamLab",
+    mbtiLabel: "What's your MBTI?",
+    mbtiHint: "Optional — helps us tailor the pace and style of the trip.",
+    mbtiPlaceholder: "Pick your type",
+    mbtiSkip: "Prefer not to say",
     notesLabel: "Travel notes / special requests",
     notesHint: "Optional — but really shapes the trip. Tell us about who's going, the vibe, pacing, food, accessibility, anything.",
     notesPlaceholder: "e.g. Traveling with 2 kids\nPrefer cozy cafes and slow mornings\nLove anime and shopping\nNeed elderly-friendly transportation\nAvoid packed schedules — hidden gems > tourist traps",
@@ -94,6 +120,10 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     mustGoLabel: "有必去的地方吗？",
     mustGoHint: "可选 — 用逗号分隔。我们会把它们融入行程。",
     mustGoPlaceholder: "例如 富士山一日游、筑地早餐、teamLab",
+    mbtiLabel: "你的 MBTI 是？",
+    mbtiHint: "可选 — 帮我们更贴合你的节奏和风格。",
+    mbtiPlaceholder: "选择你的类型",
+    mbtiSkip: "不想说",
     notesLabel: "旅行备注 / 特别需求",
     notesHint: "可选 — 但很影响行程。说说同行人、节奏、口味、无障碍需求、风格偏好，越具体越好。",
     notesPlaceholder: "例如 带2个小朋友\n喜欢慢节奏，多去小众咖啡馆\n动漫迷，想逛街购物\n长辈同行，需要无障碍交通\n避开人挤人的景点 — 想去本地小众地方",
@@ -145,6 +175,7 @@ export function OnboardingWizard({
   const [days, setDays] = useState<number>(3);
   const [itinerary, setItinerary] = useState("");
   const [mustGo, setMustGo] = useState("");
+  const [mbti, setMbti] = useState<MbtiType | "">("");
   const [notes, setNotes] = useState("");
   const [destError, setDestError] = useState<string | null>(null);
 
@@ -157,6 +188,7 @@ export function OnboardingWizard({
       setDays(3);
       setItinerary("");
       setMustGo("");
+      setMbti("");
       setNotes(initialNotes ?? "");
       setDestError(null);
     }
@@ -168,9 +200,9 @@ export function OnboardingWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destination]);
 
-  // Skip the must-go + notes steps entirely if the user already pasted
-  // an itinerary (those fields only feed the auto-draft prompt).
-  const totalSteps = itinerary.trim() ? 3 : 5;
+  // Skip the must-go + MBTI + notes steps entirely if the user already
+  // pasted an itinerary (those fields only feed the auto-draft prompt).
+  const totalSteps = itinerary.trim() ? 3 : 6;
 
   const validateMutation = useValidateDestination({
     mutation: {
@@ -206,7 +238,7 @@ export function OnboardingWizard({
   const canAdvance = (() => {
     if (step === 1) return destination.trim().length > 0;
     if (step === 2) return days >= 1 && days <= 30;
-    return true; // steps 3 + 4 + 5 are always advanceable
+    return true; // steps 3 + 4 + 5 + 6 are always advanceable
   })();
 
   const finish = () => {
@@ -216,12 +248,24 @@ export function OnboardingWizard({
       onClose();
       return;
     }
+    // Fold MBTI into the notes field so the draft prompt picks it up
+    // without needing an API/schema change.
+    const mbtiLine = mbti
+      ? language === "zh"
+        ? `MBTI 类型：${mbti}`
+        : `MBTI: ${mbti}`
+      : "";
+    const trimmedNotes = notes.trim();
+    const combinedNotes = [mbtiLine, trimmedNotes]
+      .filter(Boolean)
+      .join("\n")
+      .trim();
     draftMutation.mutate({
       data: {
         destination: destination.trim(),
         days,
         mustGoPlaces: mustGo.trim() || undefined,
-        notes: notes.trim() || undefined,
+        notes: combinedNotes || undefined,
         language: language as DraftItineraryRequestLanguage,
       },
     });
@@ -438,6 +482,38 @@ export function OnboardingWizard({
           )}
 
           {step === 5 && (
+            <div className="space-y-3" data-testid="wizard-step-mbti">
+              <label className="text-sm font-semibold flex items-center gap-2">
+                <Brain className="w-4 h-4 text-primary" />
+                {labels.mbtiLabel}
+              </label>
+              <Select
+                value={mbti === "" ? MBTI_NONE : mbti}
+                onValueChange={(v) =>
+                  setMbti(v === MBTI_NONE ? "" : (v as MbtiType))
+                }
+                disabled={isPending}
+              >
+                <SelectTrigger
+                  className="h-12 max-w-xs"
+                  data-testid="wizard-input-mbti"
+                >
+                  <SelectValue placeholder={labels.mbtiPlaceholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={MBTI_NONE}>{labels.mbtiSkip}</SelectItem>
+                  {MBTI_TYPES.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">{labels.mbtiHint}</p>
+            </div>
+          )}
+
+          {step === 6 && (
             <div className="space-y-3" data-testid="wizard-step-notes">
               <label className="text-sm font-semibold flex items-center gap-2">
                 <NotebookPen className="w-4 h-4 text-primary" />
