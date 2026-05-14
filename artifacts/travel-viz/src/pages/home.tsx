@@ -15,6 +15,12 @@ import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { TravelQuiz, type QuizResult } from "@/components/travel-quiz";
+
+// Feature flag — temporarily hidden while we decide whether the quiz adds
+// or removes clarity from the first-run flow. Flip on by setting
+// VITE_ENABLE_TRAVEL_QUIZ=true in the env (or in artifacts/travel-viz/.env).
+const TRAVEL_QUIZ_ENABLED =
+  import.meta.env.VITE_ENABLE_TRAVEL_QUIZ === "true";
 import { FeedbackDialog } from "@/components/feedback-dialog";
 import { NotifyCard, type NotifyCardLabels } from "@/components/notify-card";
 import type {
@@ -1166,19 +1172,21 @@ export default function Home() {
                 <Wand2 className="w-4 h-4" />
                 <span>{language === "zh" ? "快速开始" : "Quick start"}</span>
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={() => setQuizOpen(true)}
-                data-testid="button-discover-style"
-                className="gap-2 h-12 text-base font-semibold"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>
-                  {language === "zh" ? "旅行小测" : "Travel quiz"}
-                </span>
-              </Button>
+              {TRAVEL_QUIZ_ENABLED && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setQuizOpen(true)}
+                  data-testid="button-discover-style"
+                  className="gap-2 h-12 text-base font-semibold"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>
+                    {language === "zh" ? "旅行小测" : "Travel quiz"}
+                  </span>
+                </Button>
+              )}
             </div>
 
             <Card className="border-border/60 shadow-sm">
@@ -1572,6 +1580,7 @@ export default function Home() {
         onError={(title, description) => toast({ variant: "destructive", title, description })}
       />
 
+      {TRAVEL_QUIZ_ENABLED && (
       <TravelQuiz
         open={quizOpen}
         language={language}
@@ -1589,6 +1598,7 @@ export default function Home() {
           });
         }}
       />
+      )}
 
       <OnboardingWizard
         open={wizardOpen}
