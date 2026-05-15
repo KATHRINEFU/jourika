@@ -6,6 +6,7 @@ import {
   useGetStyles,
   getGetStylesQueryKey,
   useGenerateItineraryImage,
+  generateItineraryImage,
   useGetGenerationHistory,
   getGetGenerationHistoryQueryKey,
   useDeleteGeneration,
@@ -38,7 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2, MessageSquare } from "lucide-react";
+import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2, MessageSquare, Square } from "lucide-react";
 import jourikaLogo from "@assets/Jourika-logo-1500ms.webp";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
@@ -888,8 +889,16 @@ export default function Home() {
     query: { queryKey: getGetGenerationHistoryQueryKey() }
   });
 
+  const abortRef = useRef<AbortController | null>(null);
+
   const generateMutation = useGenerateItineraryImage({
     mutation: {
+      mutationFn: async ({ data }) => {
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+        return generateItineraryImage(data, { signal: controller.signal });
+      },
       onSuccess: (data) => {
         // Server may return an error envelope inside a 200 response when the
         // long-running generation fails after headers have been flushed for
@@ -929,6 +938,11 @@ export default function Home() {
         });
       },
       onError: (error) => {
+        const err = error as unknown as { name?: string };
+        if (err?.name === "AbortError") {
+          // User-initiated cancellation — silent.
+          return;
+        }
         toast({
           variant: "destructive",
           title: t.errorTitle,
@@ -937,6 +951,12 @@ export default function Home() {
       }
     }
   });
+
+  const handleStop = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    generateMutation.reset();
+  };
 
   useEffect(() => {
     if (styles && styles.length > 0 && !selectedStyleId) {
@@ -1297,22 +1317,38 @@ export default function Home() {
                   </ToggleGroup>
                 </div>
 
-                <Button
-                  size="lg"
-                  className="w-full h-14 text-lg font-serif"
-                  onClick={handleGenerate}
-                  disabled={generateMutation.isPending || isLoadingStyles}
-                  data-testid="button-generate"
-                >
-                  {generateMutation.isPending ? (
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      {t.loadingMessages[loadingMsgIdx]}
-                    </div>
-                  ) : (
-                    t.generateBtn
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="lg"
+                    className="flex-1 h-14 text-lg font-serif"
+                    onClick={handleGenerate}
+                    disabled={generateMutation.isPending || isLoadingStyles}
+                    data-testid="button-generate"
+                  >
+                    {generateMutation.isPending ? (
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        {t.loadingMessages[loadingMsgIdx]}
+                      </div>
+                    ) : (
+                      t.generateBtn
+                    )}
+                  </Button>
+                  {generateMutation.isPending && (
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="outline"
+                      className="h-14 w-14 p-0 shrink-0"
+                      onClick={handleStop}
+                      aria-label="Stop"
+                      title="Stop"
+                      data-testid="button-stop"
+                    >
+                      <Square className="w-5 h-5 fill-current" />
+                    </Button>
                   )}
-                </Button>
+                </div>
               </CardContent>
             </Card>
           </div>
