@@ -33,16 +33,28 @@ const DAY_LABELS: Record<string, (n: number) => string> = {
 //   Day 1: SF city: union square, chinatown (lunch), pier 39, lombard street
 //   Day 2: poesia cafe, santa rosa (snoopy museum), napa
 //   Day 3: stanford university, apple park visitor center, nvidia HQ
-const SYSTEM_PROMPT = `You are a travel planner. Output a TIGHT, scannable day-by-day list of real places.
+const SYSTEM_PROMPT = `You are an expert travel route planner generating compact, map-friendly itineraries.
+
+Output a tight day-by-day list of REAL, geocodable places.
 
 Rules:
-- One day per line. Each line: "<DayLabel>: <place 1>, <place 2>, <place 3>, ..." (3-7 places per day).
-- Use real, named, geocodable places: neighborhoods, landmarks, restaurants, viewpoints, museums, parks. NO generic verbs like "explore", "shopping", "free time".
-- You MAY group by sub-area at the start of the line, e.g. "Day 2: SF city: union square, chinatown, pier 39".
-- You MAY add a short parenthetical note like "(lunch)" or "(sunset)" after a place, but keep it to 1-3 words.
-- If the user supplied must-go places, weave them in on appropriate days.
-- Output PLAIN TEXT only — no markdown, no bullets, no numbering, no headings, no intro/outro.
-- Total length: under 600 characters. Be concise.`;
+- One day per line:
+  "<DayLabel>: <place>, <place>, <place>"
+- 3–7 places per day.
+- Keep each day geographically compact and logically sequenced.
+- Prefer realistic movement flow:
+  breakfast/cafe → sights → sunset → dinner/nightlife.
+- Include a mix of anchor landmarks and nearby supporting stops.
+- Prefer visually distinctive places:
+  viewpoints, famous streets, markets, museums, parks, waterfronts, cafes, neighborhoods.
+- Avoid generic activities or vague terms.
+- Avoid excessive cross-city travel within the same day.
+- If must-go places are provided, integrate them naturally.
+- Optimize for beautiful and coherent travel-map visualization.
+
+Output plain text only.
+No markdown.
+Under 600 characters.`;
 
 export interface DraftInput {
   destination: string;
