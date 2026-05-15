@@ -359,7 +359,7 @@ const TRANSLATIONS: Record<LanguageCode, Translation> = {
 
 const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
   en: {
-    title: "This may take a minute…",
+    title: "This may take 1–3 minutes…",
     subtitle: "Want us to send it when it's ready?",
     emailPlaceholder: "you@example.com",
     notifyMe: "Notify me",
@@ -373,7 +373,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "Dismiss",
   },
   zh: {
-    title: "可能需要等一会儿…",
+    title: "大约需要 1–3 分钟…",
     subtitle: "想让我们做好后用邮件提醒你吗？",
     emailPlaceholder: "you@example.com",
     notifyMe: "提醒我",
@@ -387,7 +387,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "关闭",
   },
   es: {
-    title: "Esto puede tardar un minuto…",
+    title: "Esto puede tardar entre 1 y 3 minutos…",
     subtitle: "¿Quieres que te avisemos cuando esté listo?",
     emailPlaceholder: "tu@ejemplo.com",
     notifyMe: "Avísame",
@@ -401,7 +401,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "Cerrar",
   },
   fr: {
-    title: "Cela peut prendre une minute…",
+    title: "Cela peut prendre 1 à 3 minutes…",
     subtitle: "Voulez-vous qu'on vous prévienne quand c'est prêt ?",
     emailPlaceholder: "vous@exemple.com",
     notifyMe: "Me prévenir",
@@ -415,7 +415,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "Fermer",
   },
   de: {
-    title: "Das kann eine Minute dauern…",
+    title: "Das kann 1 bis 3 Minuten dauern…",
     subtitle: "Sollen wir Ihnen Bescheid geben, wenn es fertig ist?",
     emailPlaceholder: "sie@beispiel.de",
     notifyMe: "Benachrichtigen",
@@ -429,7 +429,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "Schließen",
   },
   ja: {
-    title: "少々お時間がかかります…",
+    title: "1〜3分ほどかかります…",
     subtitle: "完成したらメールでお知らせしましょうか？",
     emailPlaceholder: "you@example.com",
     notifyMe: "知らせてもらう",
@@ -443,7 +443,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "閉じる",
   },
   ko: {
-    title: "잠시 시간이 걸릴 수 있어요…",
+    title: "1~3분 정도 걸려요…",
     subtitle: "완성되면 이메일로 알려드릴까요?",
     emailPlaceholder: "you@example.com",
     notifyMe: "알림 받기",
@@ -457,7 +457,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "닫기",
   },
   pt: {
-    title: "Isso pode levar um minuto…",
+    title: "Isso pode levar de 1 a 3 minutos…",
     subtitle: "Quer que avisemos quando estiver pronto?",
     emailPlaceholder: "voce@exemplo.com",
     notifyMe: "Me avisar",
@@ -471,7 +471,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "Fechar",
   },
   it: {
-    title: "Potrebbe volerci un minuto…",
+    title: "Potrebbero volerci 1–3 minuti…",
     subtitle: "Vuoi che ti avvisiamo quando è pronta?",
     emailPlaceholder: "tu@esempio.com",
     notifyMe: "Avvisami",
@@ -485,7 +485,7 @@ const NOTIFY_LABELS: Record<LanguageCode, NotifyCardLabels> = {
     dismiss: "Chiudi",
   },
   ar: {
-    title: "قد يستغرق هذا دقيقة…",
+    title: "قد يستغرق هذا من 1 إلى 3 دقائق…",
     subtitle: "هل تريد منّا إرسالها لك عبر البريد عندما تجهز؟",
     emailPlaceholder: "you@example.com",
     notifyMe: "أبلغني",
