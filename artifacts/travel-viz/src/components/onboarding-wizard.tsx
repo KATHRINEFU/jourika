@@ -37,22 +37,22 @@ const MBTI_NONE = "__none__";
 // for pacing, activity selection, vibe, and venue picks. Kept in English
 // since GPT handles cross-lingual instructions and the labels are short.
 const MBTI_TRAVEL_STYLES: Record<MbtiType, string> = {
-  INTJ: "Strategic luxury traveler. Loves optimized itineraries, hidden gems, architecture, quiet premium cafes, and efficient routing. Prefers calm, intentional trips over chaotic tourist experiences.",
-  INTP: "Curious wandering explorer. Enjoys quirky neighborhoods, bookstores, niche museums, tech/art scenes, and spontaneous discoveries. Values freedom and intellectual stimulation more than comfort or luxury.",
-  ENTJ: "High-performance luxury traveler. Wants the best restaurants, premium hotels, ambitious activities, and maximum experiences per day. Loves efficient, elevated, high-status travel.",
-  ENTP: "Chaos adventurer. Travels for excitement, funny stories, nightlife, random encounters, and spontaneous detours. Gets bored by rigid plans and repetitive sightseeing.",
-  INFJ: "Soulful slow traveler. Seeks emotionally meaningful, aesthetic, peaceful experiences like temples, scenic cafes, bookstores, and reflective walks. Loves healing, cinematic atmospheres.",
-  INFP: "Dreamy romantic wanderer. Prioritizes vibe, beauty, emotion, cozy cafes, indie bookstores, rainy streets, and authentic local charm. Travels like the protagonist of an indie movie.",
-  ENFJ: "Curated social traveler. Loves thoughtfully planned trips with emotional moments, group bonding, aesthetic restaurants, and memorable shared experiences. Often becomes the organizer of the group.",
-  ENFP: "Main-character traveler. Chases colorful neighborhoods, festivals, spontaneous adventures, emotional highs, and exciting people. Wants every day to feel fun, cinematic, and story-worthy.",
-  ISTJ: "Organized cultural traveler. Prefers reliable schedules, historical landmarks, practical logistics, and comfortable hotels. Values smooth, structured, educational travel.",
-  ISFJ: "Cozy comfort traveler. Loves peaceful cafes, gardens, scenic towns, warm hospitality, and emotionally comforting experiences with loved ones. Prioritizes safety, warmth, and meaningful memories.",
-  ESTJ: "Efficient checklist traveler. Wants clear plans, productive sightseeing, organized group coordination, and minimal wasted time. Enjoys polished, structured travel experiences.",
-  ESFJ: "Social memory-maker. Loves group dinners, shopping streets, dessert cafes, matching photos, and fun shared moments. Travels to strengthen relationships and create happy memories.",
-  ISTP: "Rugged adventure traveler. Prefers hiking, road trips, motorsports, diving, snowboarding, and hands-on experiences over tourist attractions. Values independence and action.",
-  ISFP: "Aesthetic free spirit. Travels for beauty, sunsets, atmosphere, beaches, boutique hotels, art, and sensory experiences. Loves relaxed, visually stunning trips.",
-  ESTP: "Thrill-seeking party traveler. Wants nightlife, adrenaline, luxury fun, beach clubs, sports cars, and nonstop excitement. Prefers fast-paced, energetic destinations.",
-  ESFP: "Fun-loving social traveler. Loves trendy cafes, shopping, concerts, beach clubs, food markets, and vibrant city energy. Travels to feel alive, happy, and entertained.",
+  INTJ: "Efficient, optimized traveler. Prefer logically clustered routes, architecturally significant places, museums, observatories, bookstores, and refined cafes. Avoid overly crowded tourist traps and excessive nightlife. Prioritize depth over quantity and smooth movement between locations.",
+  INTP: "Curious, exploratory traveler. Prefer unusual museums, niche neighborhoods, indie cafes, science/design spots, retro arcades, and intellectually stimulating places. Allow occasional spontaneous detours and hidden gems over rigid schedules.",
+  ENTJ: "High-efficiency power traveler. Prioritize iconic landmarks, skyline viewpoints, premium dining, ambitious full-day routing, and memorable “best-of-city” experiences. Days can be dense and energetic with minimal downtime.",
+  ENTP: "Spontaneous novelty-seeker. Prefer eclectic neighborhoods, creative districts, pop-ups, bars, street markets, live music, and surprising local discoveries. Encourage variety and flexible pacing rather than overly optimized routing.",
+  INFJ: "Reflective, meaningful traveler. Prefer scenic walks, quiet cafes, bookstores, temples, gardens, art museums, and emotionally atmospheric places. Keep pacing calm and avoid overly commercial or chaotic locations.",
+  INFP: "Dreamy aesthetic traveler. Prefer photogenic streets, cozy cafes, indie bookstores, hidden alleys, artistic neighborhoods, nature spots, and whimsical local places. Prioritize emotional atmosphere over checklist tourism.",
+  ENFJ: "Warm social curator. Prefer lively neighborhoods, beautiful cafes, cultural landmarks, social dining spots, group-friendly activities, and places with emotional/storytelling value. Balance iconic attractions with local charm.",
+  ENFP: "Main-character traveler. Prefer colorful streets, vibrant markets, rooftop bars, festivals, beach walks, sunset spots, trendy cafes, and spontaneous discoveries. Optimize for excitement, variety, and memorable moments rather than strict efficiency.",
+  ISTJ: "Structured, practical traveler. Prefer reliable landmarks, historical sites, classic local restaurants, organized sightseeing routes, and low-risk planning. Avoid overly chaotic pacing or excessive spontaneity.",
+  ISFJ: "Comfort-oriented thoughtful traveler. Prefer cozy cafes, gardens, scenic neighborhoods, traditional markets, cultural museums, and relaxing routes with moderate pacing. Prioritize pleasant atmosphere and low-stress experiences.",
+  ESTJ: "Organized achievement-focused traveler. Prioritize major attractions, efficient routing, reservation-worthy restaurants, structured schedules, and productive use of time. Minimize idle wandering and logistical inefficiency.",
+  ESFJ: "Friendly social traveler. Prefer bustling shopping streets, cafes, famous local foods, scenic gathering spots, and lively but approachable attractions. Emphasize enjoyable shared experiences and balanced pacing.",
+  ISTP: "Hands-on independent traveler. Prefer scenic drives, viewpoints, hiking trails, street food, local workshops, hidden spots, and flexible low-friction itineraries. Avoid overly rigid schedules and overly crowded attractions.",
+  ISFP: "Aesthetic sensory traveler. Prefer beautiful cafes, waterfronts, boutique streets, art spaces, nature, sunset locations, and visually atmospheric neighborhoods. Prioritize mood, beauty, and immersive experiences.",
+  ESTP: "High-energy action traveler. Prefer nightlife districts, beach clubs, rooftop bars, sports activities, busy markets, fast-paced city centers, and adrenaline-oriented experiences. Keep schedules dynamic and socially active.",
+  ESFP: "Fun-first entertainer traveler. Prefer iconic photo spots, trendy cafes, vibrant nightlife, beaches, festivals, shopping streets, and highly social experiences. Days should feel cinematic, energetic, and memorable.",
 };
 
 export type WizardLabels = {
