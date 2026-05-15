@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, MapPin, Calendar, Pencil, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle, NotebookPen, Brain } from "lucide-react";
+import { Loader2, MapPin, Calendar, Sparkles, ChevronLeft, ChevronRight, Minus, Plus, AlertCircle, NotebookPen, Brain } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -17,10 +17,9 @@ import type { LanguageCode } from "@/lib/languages";
 const STEP_ICONS: Record<number, typeof MapPin> = {
   1: MapPin,
   2: Calendar,
-  3: Pencil,
-  4: Sparkles,
-  5: Brain,
-  6: NotebookPen,
+  3: Sparkles,
+  4: Brain,
+  5: NotebookPen,
 };
 
 const MBTI_TYPES = [
@@ -65,10 +64,6 @@ export type WizardLabels = {
   daysLabel: string;
   daysHint: string;
   dayUnit: string;
-  itineraryLabel: string;
-  itineraryHint: string;
-  itineraryPlaceholder: string;
-  itinerarySkip: string;
   mustGoLabel: string;
   mustGoHint: string;
   mustGoPlaceholder: string;
@@ -101,10 +96,6 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     daysLabel: "How many days?",
     daysHint: "Pick a length — you can edit later.",
     dayUnit: "days",
-    itineraryLabel: "Got an itinerary already?",
-    itineraryHint: "Paste it below — or leave blank and we'll draft one for you.",
-    itineraryPlaceholder: "Day 1: Land at Haneda, dinner in Shibuya…\nDay 2: Senso-ji at sunrise, then teamLab Planets…",
-    itinerarySkip: "Leave blank → we'll draft it",
     mustGoLabel: "Any must-go places?",
     mustGoHint: "Optional — comma-separated. We'll weave them into the draft.",
     mustGoPlaceholder: "e.g. Mt. Fuji day trip, Tsukiji breakfast, teamLab",
@@ -135,10 +126,6 @@ const DEFAULT_LABELS: Record<"en" | "zh", WizardLabels> = {
     daysLabel: "玩几天？",
     daysHint: "选一个天数 — 之后还能调整。",
     dayUnit: "天",
-    itineraryLabel: "已经有行程了吗？",
-    itineraryHint: "粘贴在下面 — 或者留空，我们帮你起草。",
-    itineraryPlaceholder: "第1天：抵达羽田，晚上去涩谷吃饭…\n第2天：清晨参拜浅草寺，然后去teamLab Planets…",
-    itinerarySkip: "留空 → 我们来起草",
     mustGoLabel: "有必去的地方吗？",
     mustGoHint: "可选 — 用逗号分隔。我们会把它们融入行程。",
     mustGoPlaceholder: "例如 富士山一日游、筑地早餐、teamLab",
@@ -195,7 +182,6 @@ export function OnboardingWizard({
   const [step, setStep] = useState(1);
   const [destination, setDestination] = useState("");
   const [days, setDays] = useState<number>(3);
-  const [itinerary, setItinerary] = useState("");
   const [mustGo, setMustGo] = useState("");
   const [mbti, setMbti] = useState<MbtiType | "">("");
   const [notes, setNotes] = useState("");
@@ -208,7 +194,6 @@ export function OnboardingWizard({
       setStep(1);
       setDestination("");
       setDays(3);
-      setItinerary("");
       setMustGo("");
       setMbti("");
       setNotes(initialNotes ?? "");
@@ -222,9 +207,7 @@ export function OnboardingWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destination]);
 
-  // Skip the must-go + MBTI + notes steps entirely if the user already
-  // pasted an itinerary (those fields only feed the auto-draft prompt).
-  const totalSteps = itinerary.trim() ? 3 : 6;
+  const totalSteps = 5;
 
   const validateMutation = useValidateDestination({
     mutation: {
@@ -260,16 +243,10 @@ export function OnboardingWizard({
   const canAdvance = (() => {
     if (step === 1) return destination.trim().length > 0;
     if (step === 2) return days >= 1 && days <= 30;
-    return true; // steps 3 + 4 + 5 + 6 are always advanceable
+    return true; // steps 3 + 4 + 5 are always advanceable
   })();
 
   const finish = () => {
-    const trimmed = itinerary.trim();
-    if (trimmed) {
-      onComplete({ destination: destination.trim(), days, itinerary: trimmed });
-      onClose();
-      return;
-    }
     // Fold MBTI + its travel-style description into the notes field so the
     // draft prompt picks it up without an API/schema change. The style
     // string strongly shapes pacing, venue selection, and vibe.
@@ -463,29 +440,6 @@ export function OnboardingWizard({
           )}
 
           {step === 3 && (
-            <div className="space-y-3" data-testid="wizard-step-itinerary">
-              <label className="text-sm font-semibold flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-primary" />
-                {labels.itineraryLabel}
-              </label>
-              <Textarea
-                value={itinerary}
-                onChange={(e) => setItinerary(e.target.value)}
-                placeholder={labels.itineraryPlaceholder}
-                disabled={isPending}
-                className="min-h-[140px] resize-y"
-                data-testid="wizard-input-itinerary"
-              />
-              <p className="text-xs text-muted-foreground">
-                {labels.itineraryHint}{" "}
-                {!itinerary.trim() && (
-                  <span className="text-primary font-medium">{labels.itinerarySkip}</span>
-                )}
-              </p>
-            </div>
-          )}
-
-          {step === 4 && (
             <div className="space-y-3" data-testid="wizard-step-mustgo">
               <label className="text-sm font-semibold flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -504,7 +458,7 @@ export function OnboardingWizard({
             </div>
           )}
 
-          {step === 5 && (
+          {step === 4 && (
             <div className="space-y-3" data-testid="wizard-step-mbti">
               <label className="text-sm font-semibold flex items-center gap-2">
                 <Brain className="w-4 h-4 text-primary" />
@@ -536,7 +490,7 @@ export function OnboardingWizard({
             </div>
           )}
 
-          {step === 6 && (
+          {step === 5 && (
             <div className="space-y-3" data-testid="wizard-step-notes">
               <label className="text-sm font-semibold flex items-center gap-2">
                 <NotebookPen className="w-4 h-4 text-primary" />
