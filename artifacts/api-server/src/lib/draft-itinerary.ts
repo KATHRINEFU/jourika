@@ -50,6 +50,7 @@ Rules:
 - Avoid generic activities or vague terms.
 - Avoid excessive cross-city travel within the same day.
 - If must-go places are provided, integrate them naturally.
+- Restaurants should be notable/local, not chains.
 - Optimize for beautiful and coherent travel-map visualization.
 
 Output plain text only.
