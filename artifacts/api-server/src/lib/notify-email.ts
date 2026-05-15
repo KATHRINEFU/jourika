@@ -1,18 +1,43 @@
 import { Resend } from "resend";
+import nodemailer, { type Transporter } from "nodemailer";
 import type { Logger } from "pino";
 
-// Resend lets you send from `onboarding@resend.dev` without verifying a
-// domain — perfect for getting started. Once a custom Jourika sending
-// domain is verified in the Resend dashboard, set RESEND_FROM (e.g.
-// "Jourika <hello@jourika.com>") and this picks it up automatically.
-const FROM = process.env["RESEND_FROM"] || "Jourika <onboarding@resend.dev>";
+// Sender selection priority:
+// 1. Gmail SMTP (GMAIL_USER + GMAIL_APP_PASSWORD) — sends as the user's
+//    own gmail address, no domain verification required. ~500/day cap on
+//    free Gmail. Best for early-stage / personal use.
+// 2. Resend (RESEND_API_KEY) — uses RESEND_FROM if set, otherwise the
+//    `onboarding@resend.dev` sandbox sender (which only delivers to the
+//    Resend account owner until a custom domain is verified).
+// Both transports are optional; if neither is configured we no-op and log.
 
-let cachedClient: Resend | null = null;
-function getClient(): Resend | null {
+const RESEND_FROM = process.env["RESEND_FROM"] || "Jourika <onboarding@resend.dev>";
+
+let cachedResend: Resend | null = null;
+function getResend(): Resend | null {
   const apiKey = process.env["RESEND_API_KEY"];
   if (!apiKey) return null;
-  if (!cachedClient) cachedClient = new Resend(apiKey);
-  return cachedClient;
+  if (!cachedResend) cachedResend = new Resend(apiKey);
+  return cachedResend;
+}
+
+let cachedSmtp: Transporter | null = null;
+function getGmailTransport(): { transport: Transporter; from: string } | null {
+  const user = process.env["GMAIL_USER"];
+  const pass = process.env["GMAIL_APP_PASSWORD"];
+  if (!user || !pass) return null;
+  if (!cachedSmtp) {
+    cachedSmtp = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user, pass },
+    });
+  }
+  // Gmail forces the From address to match the authenticated account, so
+  // we can only customize the display name, not the address itself.
+  const from = `Jourika <${user}>`;
+  return { transport: cachedSmtp, from };
 }
 
 export type NotifyEmailParams = {
@@ -99,34 +124,66 @@ function renderHtml(copy: Copy, shareUrl: string): string {
 </body></html>`;
 }
 
+function renderText(copy: Copy, shareUrl: string): string {
+  return `${copy.greeting}\n\n${copy.heading}\n\n${copy.body}\n\n${copy.cta}: ${shareUrl}\n\n${copy.warning}\n\n${copy.signoff}\n\n---\n${copy.footer}`;
+}
+
 /**
- * Send a "your map is ready" email via Resend. Returns true on success,
- * false on any failure (caller logs and continues — email failures must
- * never block the user-facing flow).
+ * Send a "your map is ready" email. Tries Gmail SMTP first if configured,
+ * then falls back to Resend. Returns true on success, false on any failure
+ * (caller logs and continues — email failures must never block the
+ * user-facing flow).
  */
 export async function sendNotifyEmail(params: NotifyEmailParams): Promise<boolean> {
   const { to, title, styleName, shareUrl, language, log } = params;
-  const client = getClient();
-  if (!client) {
-    log.warn({ to: maskEmail(to) }, "notify-email: RESEND_API_KEY not set — skipping send");
-    return false;
-  }
   const displayTitle = title.trim() || styleName;
   const copy = copyFor(language, displayTitle);
+  const html = renderHtml(copy, shareUrl);
+  const text = renderText(copy, shareUrl);
+
+  const gmail = getGmailTransport();
+  if (gmail) {
+    try {
+      const info = await gmail.transport.sendMail({
+        from: gmail.from,
+        to,
+        subject: copy.subject,
+        html,
+        text,
+      });
+      log.info(
+        { messageId: info.messageId, to: maskEmail(to), language, transport: "gmail" },
+        "notify-email: sent"
+      );
+      return true;
+    } catch (err) {
+      log.error({ err, to: maskEmail(to) }, "notify-email: gmail send failed, trying resend fallback");
+      // fall through to resend
+    }
+  }
+
+  const resend = getResend();
+  if (!resend) {
+    log.warn(
+      { to: maskEmail(to) },
+      "notify-email: no transport configured (set GMAIL_USER+GMAIL_APP_PASSWORD or RESEND_API_KEY) — skipping send"
+    );
+    return false;
+  }
   try {
-    const result = await client.emails.send({
-      from: FROM,
+    const result = await resend.emails.send({
+      from: RESEND_FROM,
       to,
       subject: copy.subject,
-      html: renderHtml(copy, shareUrl),
-      text: `${copy.greeting}\n\n${copy.heading}\n\n${copy.body}\n\n${copy.cta}: ${shareUrl}\n\n${copy.warning}\n\n${copy.signoff}\n\n---\n${copy.footer}`,
+      html,
+      text,
     });
     if (result.error) {
       log.error({ err: result.error, to: maskEmail(to) }, "notify-email: Resend returned an error");
       return false;
     }
     log.info(
-      { messageId: result.data?.id, to: maskEmail(to), language },
+      { messageId: result.data?.id, to: maskEmail(to), language, transport: "resend" },
       "notify-email: sent"
     );
     return true;
