@@ -256,68 +256,171 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
 
   if (dayNumbers.length >= 2) {
     lines.push(``);
-    lines.push(
-      `Per-day clusters — each day's stops belong together and must share a single distinct route color. Place each day's cluster in its own region of the map; DO NOT mix stops from different days into the same area:`
-    );
 
-    const anchorDay = dayNumbers[0];
-    const anchorStops = dayGroups.get(anchorDay)!;
-    const anchorCenter = clusterCenter(anchorStops);
+    // For long trips (8+ days), collapse consecutive days that share a
+    // location into day-range "legs" (e.g. "Days 1–3: Tokyo"). Otherwise
+    // the per-day list overwhelms the prompt and the image model paints
+    // every day as its own distinct region, even when several days clearly
+    // belong to one city. The legs become the primary placement units; we
+    // still list each day's stops underneath so no place is dropped.
+    const useLegs = dayNumbers.length > 7;
+    // Days whose cluster centers are within this radius are considered the
+    // "same place" for grouping purposes. ~40km comfortably covers a city +
+    // its day-trip orbit (e.g. Tokyo + Kamakura) without merging clearly
+    // separate hubs (e.g. Tokyo + Kyoto).
+    const SAME_LOCATION_KM = 40;
 
-    for (const day of dayNumbers) {
-      const dayStops = dayGroups.get(day)!;
-      const dc = clusterCenter(dayStops);
-      const names = dayStops.map(placeName).join(", ");
-
-      let placement: string;
-      if (day === anchorDay) {
-        const distFromCentroid = haversineKm(dc, centroid);
-        const corner =
-          distFromCentroid < 0.5
-            ? "center of the map"
-            : `${compassToCanvasCorner(
-                bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng)
-              )} of the map`;
-        placement = `the trip's anchor cluster → draw in the ${corner}`;
-      } else {
-        const distFromAnchor = haversineKm(dc, anchorCenter);
-        const compassFromAnchor = bearingToCompass(
-          anchorCenter.lat,
-          anchorCenter.lng,
-          dc.lat,
-          dc.lng
-        );
-        const distFromCentroid = haversineKm(dc, centroid);
-        const corner =
-          distFromCentroid < 0.5
-            ? "center of the map"
-            : `${compassToCanvasCorner(
-                bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng)
-              )} of the map`;
-        placement = `~${Math.round(distFromAnchor)}km ${compassFromAnchor} of Day ${anchorDay} → draw in the ${corner}`;
+    type Leg = { days: number[]; center: { lat: number; lng: number; spanKm: number } };
+    const legs: Leg[] = [];
+    if (useLegs) {
+      for (const day of dayNumbers) {
+        const dc = clusterCenter(dayGroups.get(day)!);
+        const tail = legs[legs.length - 1];
+        if (tail && haversineKm(tail.center, dc) <= SAME_LOCATION_KM) {
+          tail.days.push(day);
+          tail.center = clusterCenter(
+            tail.days.flatMap((d) => dayGroups.get(d)!)
+          );
+        } else {
+          legs.push({ days: [day], center: dc });
+        }
       }
-
-      const internalSpan =
-        dc.spanKm > 1 ? `, spans ~${Math.round(dc.spanKm)}km internally` : ``;
-      lines.push(`- Day ${day}: ${names} — ${placement}${internalSpan}.`);
     }
 
-    // Inter-day route direction (anchor → last day).
-    const lastDay = dayNumbers[dayNumbers.length - 1];
-    if (lastDay !== anchorDay) {
-      const lastCenter = clusterCenter(dayGroups.get(lastDay)!);
-      const totalRouteDist = haversineKm(anchorCenter, lastCenter);
-      if (totalRouteDist > 0.5) {
-        const overallDir = bearingToCompass(
-          anchorCenter.lat,
-          anchorCenter.lng,
-          lastCenter.lat,
-          lastCenter.lng
-        );
-        lines.push(``);
-        lines.push(
-          `Route direction: trip starts on Day ${anchorDay} and progresses through each day's cluster in numerical order, ending on Day ${lastDay} ~${Math.round(totalRouteDist)}km ${overallDir} of the start.`
-        );
+    if (useLegs && legs.length < dayNumbers.length) {
+      const fmtRange = (days: number[]) =>
+        days.length === 1
+          ? `Day ${days[0]}`
+          : `Days ${days[0]}–${days[days.length - 1]}`;
+
+      lines.push(
+        `Trip legs (${legs.length} location${legs.length === 1 ? "" : "s"} across ${dayNumbers.length} days) — consecutive days at the same location are grouped. Treat each LEG as one region of the map with one shared route color; draw legs in separate regions and connect them with a single inter-leg route line in numerical order:`
+      );
+
+      const anchorLeg = legs[0];
+      const anchorCenter = anchorLeg.center;
+
+      for (const leg of legs) {
+        const label = fmtRange(leg.days);
+        const allStops = leg.days.flatMap((d) => dayGroups.get(d)!);
+        const uniqueNames = Array.from(new Set(allStops.map(placeName))).join(", ");
+
+        let placement: string;
+        if (leg === anchorLeg) {
+          const distFromCentroid = haversineKm(leg.center, centroid);
+          const corner =
+            distFromCentroid < 0.5
+              ? "center of the map"
+              : `${compassToCanvasCorner(
+                  bearingToCompass(centroid.lat, centroid.lng, leg.center.lat, leg.center.lng)
+                )} of the map`;
+          placement = `the trip's anchor leg → draw in the ${corner}`;
+        } else {
+          const distFromAnchor = haversineKm(leg.center, anchorCenter);
+          const compassFromAnchor = bearingToCompass(
+            anchorCenter.lat,
+            anchorCenter.lng,
+            leg.center.lat,
+            leg.center.lng
+          );
+          const distFromCentroid = haversineKm(leg.center, centroid);
+          const corner =
+            distFromCentroid < 0.5
+              ? "center of the map"
+              : `${compassToCanvasCorner(
+                  bearingToCompass(centroid.lat, centroid.lng, leg.center.lat, leg.center.lng)
+                )} of the map`;
+          placement = `~${Math.round(distFromAnchor)}km ${compassFromAnchor} of the anchor leg → draw in the ${corner}`;
+        }
+
+        const internalSpan =
+          leg.center.spanKm > 1
+            ? `, spans ~${Math.round(leg.center.spanKm)}km internally`
+            : ``;
+        lines.push(`- ${label} (${uniqueNames}) — ${placement}${internalSpan}.`);
+      }
+
+      // Inter-leg route direction.
+      const lastLeg = legs[legs.length - 1];
+      if (lastLeg !== anchorLeg) {
+        const totalRouteDist = haversineKm(anchorCenter, lastLeg.center);
+        if (totalRouteDist > 0.5) {
+          const overallDir = bearingToCompass(
+            anchorCenter.lat,
+            anchorCenter.lng,
+            lastLeg.center.lat,
+            lastLeg.center.lng
+          );
+          lines.push(``);
+          lines.push(
+            `Route direction: trip starts at ${fmtRange(anchorLeg.days)} and progresses through each leg in order, ending at ${fmtRange(lastLeg.days)} ~${Math.round(totalRouteDist)}km ${overallDir} of the start.`
+          );
+        }
+      }
+    } else {
+      lines.push(
+        `Per-day clusters — each day's stops belong together and must share a single distinct route color. Place each day's cluster in its own region of the map; DO NOT mix stops from different days into the same area:`
+      );
+
+      const anchorDay = dayNumbers[0];
+      const anchorStops = dayGroups.get(anchorDay)!;
+      const anchorCenter = clusterCenter(anchorStops);
+
+      for (const day of dayNumbers) {
+        const dayStops = dayGroups.get(day)!;
+        const dc = clusterCenter(dayStops);
+        const names = dayStops.map(placeName).join(", ");
+
+        let placement: string;
+        if (day === anchorDay) {
+          const distFromCentroid = haversineKm(dc, centroid);
+          const corner =
+            distFromCentroid < 0.5
+              ? "center of the map"
+              : `${compassToCanvasCorner(
+                  bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng)
+                )} of the map`;
+          placement = `the trip's anchor cluster → draw in the ${corner}`;
+        } else {
+          const distFromAnchor = haversineKm(dc, anchorCenter);
+          const compassFromAnchor = bearingToCompass(
+            anchorCenter.lat,
+            anchorCenter.lng,
+            dc.lat,
+            dc.lng
+          );
+          const distFromCentroid = haversineKm(dc, centroid);
+          const corner =
+            distFromCentroid < 0.5
+              ? "center of the map"
+              : `${compassToCanvasCorner(
+                  bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng)
+                )} of the map`;
+          placement = `~${Math.round(distFromAnchor)}km ${compassFromAnchor} of Day ${anchorDay} → draw in the ${corner}`;
+        }
+
+        const internalSpan =
+          dc.spanKm > 1 ? `, spans ~${Math.round(dc.spanKm)}km internally` : ``;
+        lines.push(`- Day ${day}: ${names} — ${placement}${internalSpan}.`);
+      }
+
+      // Inter-day route direction (anchor → last day).
+      const lastDay = dayNumbers[dayNumbers.length - 1];
+      if (lastDay !== anchorDay) {
+        const lastCenter = clusterCenter(dayGroups.get(lastDay)!);
+        const totalRouteDist = haversineKm(anchorCenter, lastCenter);
+        if (totalRouteDist > 0.5) {
+          const overallDir = bearingToCompass(
+            anchorCenter.lat,
+            anchorCenter.lng,
+            lastCenter.lat,
+            lastCenter.lng
+          );
+          lines.push(``);
+          lines.push(
+            `Route direction: trip starts on Day ${anchorDay} and progresses through each day's cluster in numerical order, ending on Day ${lastDay} ~${Math.round(totalRouteDist)}km ${overallDir} of the start.`
+          );
+        }
       }
     }
   } else {
