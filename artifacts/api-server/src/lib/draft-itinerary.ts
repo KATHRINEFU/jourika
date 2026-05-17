@@ -86,21 +86,24 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
 
   const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}${notesLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}". You MUST output exactly ${input.days} day line(s), one per day, in order from day 1 to day ${input.days}. Do not skip or merge days.`;
 
-  // Use gpt-4o-mini as the primary model: it produces strong drafts in
-  // ~5-10s. We previously tried gpt-5 first, but as a reasoning model it
-  // consumed the entire `max_completion_tokens` budget on internal thinking
-  // and returned empty output, silently falling through to gpt-4o-mini and
-  // wasting ~25s per request. If we want to reintroduce gpt-5 later we'll
-  // need a much larger token budget and the reasoning-aware API.
-  const tryModels = ["gpt-4o-mini"] as const;
+  // Primary model: gpt-5.1 with reasoning_effort=minimal so the reasoning
+  // tokens don't eat the output budget (gpt-5 without this setting consumed
+  // the entire max_completion_tokens on internal thinking and returned empty
+  // output). Fall back to gpt-4o-mini if gpt-5.1 fails or returns empty.
+  const tryModels = ["gpt-5.1", "gpt-4o-mini"] as const;
   let raw = "";
   let usedModel = "";
   let lastErr: unknown = null;
   for (const model of tryModels) {
     try {
-      // gpt-5 rejects any non-default `temperature` (only 1 is allowed);
-      // gpt-4o-mini accepts custom values. Only pass it when supported.
-      const supportsTemperature = !model.startsWith("gpt-5");
+      const isGpt5Family = model.startsWith("gpt-5");
+      // gpt-5 family rejects custom `temperature` (only the default 1 is
+      // allowed); gpt-4o-mini accepts custom values.
+      const supportsTemperature = !isGpt5Family;
+      // Reasoning models consume tokens on internal thinking; give them
+      // generous headroom on top of the output budget so they don't run dry
+      // mid-itinerary. Non-reasoning models keep the tighter budget.
+      const baseBudget = Math.max(600, 200 + input.days * 150);
       const completion = await openai.chat.completions.create({
         model,
         messages: [
@@ -108,9 +111,11 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
           { role: "user", content: userPrompt },
         ],
         ...(supportsTemperature ? { temperature: 0.6 } : {}),
-        // Scale the token budget with day count so 5+ day trips don't get
-        // truncated mid-itinerary. Roughly ~120 tokens per day plus headroom.
-        max_completion_tokens: Math.max(600, 200 + input.days * 150),
+        // Keep gpt-5.1 reasoning lightweight — this task is structured
+        // generation, not deep planning, and minimal effort returns in a
+        // few seconds with plenty of room left in the token budget.
+        ...(isGpt5Family ? { reasoning_effort: "minimal" as const } : {}),
+        max_completion_tokens: isGpt5Family ? baseBudget + 2000 : baseBudget,
       });
       raw = completion.choices[0]?.message?.content ?? "";
       usedModel = model;
