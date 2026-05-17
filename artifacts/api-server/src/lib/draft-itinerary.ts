@@ -84,10 +84,13 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
 
   const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}${notesLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}". You MUST output exactly ${input.days} day line(s), one per day, in order from day 1 to day ${input.days}. Do not skip or merge days.`;
 
-  // Try gpt-5 first (per product preference); fall back to gpt-4o-mini if the
-  // integrations proxy doesn't have gpt-5 enabled. This keeps the wizard
-  // resilient if the model name changes upstream.
-  const tryModels = ["gpt-5", "gpt-4o-mini"] as const;
+  // Use gpt-4o-mini as the primary model: it produces strong drafts in
+  // ~5-10s. We previously tried gpt-5 first, but as a reasoning model it
+  // consumed the entire `max_completion_tokens` budget on internal thinking
+  // and returned empty output, silently falling through to gpt-4o-mini and
+  // wasting ~25s per request. If we want to reintroduce gpt-5 later we'll
+  // need a much larger token budget and the reasoning-aware API.
+  const tryModels = ["gpt-4o-mini"] as const;
   let raw = "";
   let usedModel = "";
   let lastErr: unknown = null;
@@ -110,6 +113,9 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
       raw = completion.choices[0]?.message?.content ?? "";
       usedModel = model;
       if (raw.trim()) break;
+      // Treat an empty completion as a soft failure so it's visible in logs
+      // instead of silently advancing to the next model.
+      logger.warn({ model }, "draft-itinerary: model returned empty completion, trying fallback");
     } catch (err) {
       lastErr = err;
       logger.warn({ err, model }, "draft-itinerary: model call failed, trying fallback");
