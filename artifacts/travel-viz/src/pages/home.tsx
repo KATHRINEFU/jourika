@@ -40,7 +40,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Map, Download, History, Sparkles, Image as ImageIcon, Loader2, Compass, Languages, Image, X, Maximize2, Wand2, MessageSquare, Square } from "lucide-react";
-import jourikaLogo from "@assets/Jourika-logo-1500ms.webp";
+import jourikaLogo from "@assets/jourika-wordmark-primary.png";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -1131,11 +1131,11 @@ export default function Home() {
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/40">
         <div className="container max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <Compass className="w-7 h-7 text-primary" />
+            <Compass className="w-7 h-7 text-primary animate-jourika-compass" />
             <img
               src={jourikaLogo}
               alt={t.title}
-              className="h-12 w-auto select-none"
+              className="h-12 w-auto select-none animate-jourika-logo origin-left"
               draggable={false}
               data-testid="img-header-logo"
             />

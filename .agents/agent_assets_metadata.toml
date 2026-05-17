@@ -84,3 +84,9 @@ id = "xA0s9lzEYp3iqQjRh5Jzp"
 uri = "file://artifacts/travel-viz/src/assets/style-previews/minimal-navigation.png"
 type = "image"
 title = "minimal ios map"
+
+[[generated]]
+id = "TKVeCDLubS1tFA7eO8nWG"
+uri = "file://attached_assets/jourika-wordmark-primary.png"
+type = "image"
+title = "jourika rust wordmark"
