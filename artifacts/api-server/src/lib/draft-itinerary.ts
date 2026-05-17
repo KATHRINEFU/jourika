@@ -55,7 +55,7 @@ Rules:
 
 Output plain text only.
 No markdown.
-Under 600 characters.`;
+Keep each day's line concise (roughly one short sentence).`;
 
 export interface DraftInput {
   destination: string;
@@ -82,7 +82,7 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
     ? `\nTRAVEL NOTES / SPECIAL REQUESTS (let these strongly shape pacing, activity types, place selection, and tone): ${input.notes.trim()}`
     : "";
 
-  const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}${notesLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}".`;
+  const userPrompt = `Destination: ${input.destination}\nDays: ${input.days}${mustGoLine}${notesLine}\n\n${langInstruction} Use day labels styled like "${dayLabel}". You MUST output exactly ${input.days} day line(s), one per day, in order from day 1 to day ${input.days}. Do not skip or merge days.`;
 
   // Try gpt-5 first (per product preference); fall back to gpt-4o-mini if the
   // integrations proxy doesn't have gpt-5 enabled. This keeps the wizard
@@ -101,7 +101,9 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
         ],
         // gpt-5 ignores `temperature`; gpt-4o-mini honors it. Safe to set.
         temperature: 0.6,
-        max_completion_tokens: 600,
+        // Scale the token budget with day count so 5+ day trips don't get
+        // truncated mid-itinerary. Roughly ~120 tokens per day plus headroom.
+        max_completion_tokens: Math.max(600, 200 + input.days * 150),
       });
       raw = completion.choices[0]?.message?.content ?? "";
       usedModel = model;
