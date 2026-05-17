@@ -890,6 +890,11 @@ export default function Home() {
   });
 
   const abortRef = useRef<AbortController | null>(null);
+  // Persistent inline error shown in the result panel when generation fails.
+  // Toasts can auto-dismiss while the user is on another tab, leaving the
+  // page in an empty state with no indication of what happened. This stays
+  // visible until the user starts another generation or dismisses it.
+  const [lastError, setLastError] = useState<string | null>(null);
 
   const generateMutation = useGenerateItineraryImage({
     mutation: {
@@ -905,14 +910,17 @@ export default function Home() {
         // proxy keepalive. Detect that case and route to the error toast.
         const maybeError = data as unknown as { error?: string; message?: string };
         if (maybeError && typeof maybeError.error === "string") {
+          const desc = maybeError.message || t.errorDesc;
+          setLastError(desc);
           toast({
             variant: "destructive",
             title: t.errorTitle,
-            description: maybeError.message || t.errorDesc,
+            description: desc,
           });
           return;
         }
 
+        setLastError(null);
         queryClient.invalidateQueries({ queryKey: getGetGenerationHistoryQueryKey() });
 
         const matchedStyle = styles?.find(s => s.id === data.styleId);
@@ -943,10 +951,12 @@ export default function Home() {
           // User-initiated cancellation — silent.
           return;
         }
+        const desc = error.message || t.errorDesc;
+        setLastError(desc);
         toast({
           variant: "destructive",
           title: t.errorTitle,
-          description: error.message || t.errorDesc,
+          description: desc,
         });
       }
     }
@@ -1095,6 +1105,7 @@ export default function Home() {
       return;
     }
 
+    setLastError(null);
     generateMutation.mutate({
       data: {
         itinerary,
@@ -1354,7 +1365,30 @@ export default function Home() {
           </div>
 
           <div className="lg:col-span-7 lg:h-full">
-            <div className="lg:sticky lg:top-24 lg:h-full">
+            <div className="lg:sticky lg:top-24 lg:h-full space-y-3">
+              {lastError && currentResult ? (
+                <div
+                  className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 flex items-start gap-3"
+                  data-testid="result-error-banner"
+                >
+                  <X className="w-4 h-4 text-destructive/70 mt-0.5 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-serif font-semibold text-sm text-foreground">{t.errorTitle}</p>
+                    <p className="font-serif text-xs text-muted-foreground break-words">{lastError}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setLastError(null)}
+                    data-testid="button-dismiss-error-banner"
+                    aria-label="Dismiss"
+                    className="h-6 w-6 p-0 shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              ) : null}
               {currentResult ? (
                 <div className="space-y-4 animate-in fade-in zoom-in duration-500 lg:h-full lg:flex lg:flex-col">
                   <div className="group relative w-full lg:flex-1 lg:min-h-0">
@@ -1449,6 +1483,27 @@ export default function Home() {
                 <div className="aspect-[4/3] lg:aspect-auto lg:h-full rounded-2xl border border-border/50 bg-gradient-to-br from-muted/60 to-muted/20 flex flex-col items-center justify-center text-muted-foreground p-8 text-center space-y-4 relative animate-pulse">
                   <Loader2 className="w-12 h-12 animate-spin text-primary" />
                   <p className="font-serif max-w-sm">{t.loadingMessages[loadingMsgIdx % t.loadingMessages.length]}</p>
+                </div>
+              ) : lastError ? (
+                <div
+                  className="aspect-[4/3] lg:aspect-auto lg:h-full rounded-2xl border-2 border-dashed border-destructive/40 bg-destructive/5 flex flex-col items-center justify-center p-8 text-center space-y-4"
+                  data-testid="result-error"
+                >
+                  <X className="w-12 h-12 text-destructive/70" />
+                  <div className="space-y-2 max-w-sm">
+                    <p className="font-serif font-semibold text-foreground">{t.errorTitle}</p>
+                    <p className="font-serif text-sm text-muted-foreground break-words">{lastError}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setLastError(null)}
+                    data-testid="button-dismiss-error"
+                    aria-label="Dismiss"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
                 </div>
               ) : (
                 <div className="aspect-[4/3] lg:aspect-auto lg:h-full rounded-2xl border-2 border-dashed border-border/60 bg-muted/30 flex flex-col items-center justify-center text-muted-foreground p-8 text-center space-y-4">

@@ -93,14 +93,16 @@ export async function draftItinerary(input: DraftInput, logger: Logger): Promise
   let lastErr: unknown = null;
   for (const model of tryModels) {
     try {
+      // gpt-5 rejects any non-default `temperature` (only 1 is allowed);
+      // gpt-4o-mini accepts custom values. Only pass it when supported.
+      const supportsTemperature = !model.startsWith("gpt-5");
       const completion = await openai.chat.completions.create({
         model,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },
         ],
-        // gpt-5 ignores `temperature`; gpt-4o-mini honors it. Safe to set.
-        temperature: 0.6,
+        ...(supportsTemperature ? { temperature: 0.6 } : {}),
         // Scale the token budget with day count so 5+ day trips don't get
         // truncated mid-itinerary. Roughly ~120 tokens per day plus headroom.
         max_completion_tokens: Math.max(600, 200 + input.days * 150),
