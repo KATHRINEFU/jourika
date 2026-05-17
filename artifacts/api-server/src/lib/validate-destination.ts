@@ -1,22 +1,5 @@
 import type { Logger } from "pino";
-
-interface GoogleGeocodeAddressComponent {
-  short_name: string;
-  long_name: string;
-  types: string[];
-}
-
-interface GoogleGeocodeResult {
-  formatted_address: string;
-  types: string[];
-  address_components: GoogleGeocodeAddressComponent[];
-}
-
-interface GoogleGeocodeResponse {
-  status: string;
-  results: GoogleGeocodeResult[];
-  error_message?: string;
-}
+import { openai } from "@workspace/integrations-openai-ai-server";
 
 export interface ValidateResult {
   valid: boolean;
@@ -24,75 +7,86 @@ export interface ValidateResult {
   reason?: "not_found" | "service_unavailable";
 }
 
+const SYSTEM_PROMPT = `You decide whether a short user-supplied string names a real place on Earth that a traveler could visit.
+
+Accept (answer "yes") any real, travelable geographic place at any scale, including:
+- continents, countries, regions, provinces, states (e.g. "美东", "内蒙", "Scandinavia", "the Balkans")
+- cities, towns, neighborhoods, districts
+- national parks, mountains, lakes, rivers, islands, beaches, deserts
+- famous landmarks, historic sites, or tourist attractions
+- colloquial / informal / abbreviated names ("yellowstone", "the Bay Area", "SoCal", "江南")
+- names in any language or script (English, Chinese, Japanese, etc.)
+
+Reject (answer "no") only when the string is:
+- gibberish, random characters, or clearly not a place
+- a non-geographic concept (a person, a brand, a generic verb, a feeling)
+- fictional places that don't exist on Earth (e.g. "Hogwarts", "Narnia")
+- something so vague it could not anchor a trip ("somewhere nice", "anywhere")
+
+Respond with strict JSON only: {"valid": true|false}. No prose, no explanations.`;
+
 /**
- * Validate that a destination string corresponds to a real geographic place.
- * Uses the Google Geocoding API. We accept results that look like a country,
- * region, locality, neighborhood, or other geographic feature — and reject
- * results that only resolve to a street address or a single business, since
- * those are too narrow to be a "destination" for a multi-day trip.
+ * Validate that a destination string corresponds to a real place a traveler
+ * could go to. Uses a small LLM (gpt-4o-mini) so the check is tolerant of
+ * informal names, abbreviations, and non-English input — which the geocoder
+ * struggles with (e.g. "yellowstone" vs "Yellowstone National Park",
+ * "内蒙" vs "内蒙古", "美东" as a regional concept).
  *
- * On API/network failure we return `service_unavailable` (the route then lets
- * the user proceed) rather than blocking them on a transient outage.
+ * On model/network failure we return `service_unavailable` and the caller
+ * lets the user proceed rather than blocking on a transient outage.
  */
 export async function validateDestination(
   raw: string,
   logger: Logger
 ): Promise<ValidateResult> {
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-  if (!apiKey) {
-    logger.warn("validateDestination: GOOGLE_MAPS_API_KEY missing — skipping check");
-    return { valid: true, reason: "service_unavailable" };
-  }
-
   const trimmed = raw.trim();
   if (!trimmed) return { valid: false, reason: "not_found" };
 
-  const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(trimmed)}&key=${apiKey}`;
-  let json: GoogleGeocodeResponse;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-    if (!res.ok) {
-      logger.warn({ status: res.status }, "validateDestination: HTTP error");
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: trimmed },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "destination_check",
+          strict: true,
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["valid"],
+            properties: {
+              valid: { type: "boolean" },
+            },
+          },
+        },
+      },
+      temperature: 0,
+      max_completion_tokens: 20,
+    });
+
+    const content = completion.choices[0]?.message?.content ?? "";
+    let parsed: { valid?: unknown };
+    try {
+      parsed = JSON.parse(content);
+    } catch {
+      logger.warn({ content }, "validateDestination: invalid JSON from model");
       return { valid: true, reason: "service_unavailable" };
     }
-    json = (await res.json()) as GoogleGeocodeResponse;
+
+    if (typeof parsed.valid !== "boolean") {
+      logger.warn({ parsed }, "validateDestination: missing boolean");
+      return { valid: true, reason: "service_unavailable" };
+    }
+
+    return parsed.valid
+      ? { valid: true, displayName: trimmed }
+      : { valid: false, reason: "not_found" };
   } catch (err) {
-    logger.warn({ err }, "validateDestination: request failed");
+    logger.warn({ err }, "validateDestination: model call failed");
     return { valid: true, reason: "service_unavailable" };
   }
-
-  if (json.status === "ZERO_RESULTS" || !json.results?.length) {
-    return { valid: false, reason: "not_found" };
-  }
-  if (json.status !== "OK") {
-    logger.warn({ status: json.status, error: json.error_message }, "validateDestination: non-OK status");
-    return { valid: true, reason: "service_unavailable" };
-  }
-
-  // Accept geographic-scale results; reject pure street/business hits.
-  const ACCEPT_TYPES = new Set([
-    "country",
-    "administrative_area_level_1",
-    "administrative_area_level_2",
-    "administrative_area_level_3",
-    "locality",
-    "sublocality",
-    "neighborhood",
-    "natural_feature",
-    "park",
-    "tourist_attraction",
-    "colloquial_area",
-    "political",
-    "continent",
-    "archipelago",
-    "island",
-  ]);
-
-  const top = json.results[0];
-  const isGeographic = top.types.some((t) => ACCEPT_TYPES.has(t));
-  if (!isGeographic) {
-    return { valid: false, reason: "not_found" };
-  }
-
-  return { valid: true, displayName: top.formatted_address };
 }
