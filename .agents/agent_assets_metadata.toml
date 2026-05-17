@@ -60,3 +60,27 @@ id = "H55-MfLskPOfaEaiBLyGj"
 uri = "file://artifacts/travel-viz/src/assets/style-previews/cinematic-poster.png"
 type = "image"
 title = "style preview cinematic-poster"
+
+[[generated]]
+id = "HlrFrYm-pdcCzYb-KqTVl"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/metro-transit.png"
+type = "image"
+title = "metro transit map"
+
+[[generated]]
+id = "YdyPIGv22x1pDelQ9tjmC"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/fantasy-rpg.png"
+type = "image"
+title = "fantasy rpg map"
+
+[[generated]]
+id = "Ts2SVHnvbTpM4pOV40PAO"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/polaroid-scrapbook.png"
+type = "image"
+title = "polaroid scrapbook map"
+
+[[generated]]
+id = "xA0s9lzEYp3iqQjRh5Jzp"
+uri = "file://artifacts/travel-viz/src/assets/style-previews/minimal-navigation.png"
+type = "image"
+title = "minimal ios map"

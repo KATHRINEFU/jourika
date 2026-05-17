@@ -45,14 +45,14 @@ import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 
-const stylePreviewModules = import.meta.glob("@/assets/style-previews/*.webp", {
+const stylePreviewModules = import.meta.glob("@/assets/style-previews/*.{webp,png,jpg,jpeg}", {
   eager: true,
   query: "?url",
   import: "default",
 }) as Record<string, string>;
 const STYLE_PREVIEW_URLS: Record<string, string> = Object.fromEntries(
   Object.entries(stylePreviewModules).map(([path, url]) => {
-    const id = path.split("/").pop()!.replace(/\.webp$/, "");
+    const id = path.split("/").pop()!.replace(/\.(webp|png|jpe?g)$/i, "");
     return [id, url];
   })
 );
@@ -1190,7 +1190,7 @@ export default function Home() {
         </section>
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-7 space-y-6">
             <div
               className={
                 TRAVEL_QUIZ_ENABLED
@@ -1263,11 +1263,11 @@ export default function Home() {
                     {t.styleLabel}
                   </label>
                   {isLoadingStyles ? (
-                    <div className="grid grid-cols-3 gap-2">
-                      {[1,2,3,4,5,6,7,8,9].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                      {[1,2,3,4,5,6,7,8,9,10,11,12].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                       {styles?.map((style) => {
                         const tr = getStyleTranslation(style, language);
                         const previewUrl = STYLE_PREVIEW_URLS[style.id];
@@ -1364,7 +1364,7 @@ export default function Home() {
             </Card>
           </div>
 
-          <div className="lg:col-span-7 lg:h-full">
+          <div className="lg:col-span-5 lg:h-full">
             <div className="lg:sticky lg:top-24 lg:h-full space-y-3">
               {lastError && currentResult ? (
                 <div
