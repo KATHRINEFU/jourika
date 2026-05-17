@@ -1283,7 +1283,7 @@ export default function Home() {
                                 : "border-transparent bg-muted hover:bg-muted/80"
                             }`}
                           >
-                            <div className="aspect-square w-full mb-1.5 rounded-lg overflow-hidden bg-muted/60 flex items-center justify-center">
+                            <div className="aspect-square w-3/4 mx-auto mb-1.5 rounded-lg overflow-hidden bg-muted/60 flex items-center justify-center">
                               {previewUrl ? (
                                 <img
                                   src={previewUrl}
