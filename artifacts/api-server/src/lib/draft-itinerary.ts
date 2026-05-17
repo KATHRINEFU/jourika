@@ -35,27 +35,29 @@ const DAY_LABELS: Record<string, (n: number) => string> = {
 //   Day 3: stanford university, apple park visitor center, nvidia HQ
 const SYSTEM_PROMPT = `You are an expert travel route planner generating compact, map-friendly itineraries.
 
-Output a tight day-by-day list of REAL, geocodable places.
+Output a tight day-by-day list of REAL, SPECIFIC, NAMED, geocodable places.
+
+CRITICAL — every single item must be a specific proper-noun place that can be found on Google Maps:
+- ✅ GOOD: "Trevi Fountain", "Bar del Fico", "Galleria Borghese", "Trastevere", "Piazza Navona", "Da Enzo al 29", "Ponte Sant'Angelo"
+- ❌ BAD: "ancient walls", "an old church", "a quiet bookstore", "handicraft market", "the garden", "a local cafe", "scenic viewpoint", "the old town", "a seaside restaurant", "sunset spot"
+- If you cannot name a real specific place, DO NOT include a generic placeholder. Pick a different named place instead.
+- Categories like "church", "park", "market", "cafe", "restaurant", "viewpoint" MUST always appear with a real proper name attached (e.g. "Mercato di Testaccio", NOT just "market").
 
 Rules:
 - One day per line:
-  "<DayLabel>: <place>, <place>, <place>"
-- 3–7 places per day.
+  "<DayLabel>: <Named Place>, <Named Place>, <Named Place>"
+- 3–7 named places per day.
+- Use accurate native spellings of place names (preserve diacritics and local names; Chinese place names in 中文 should use their established translations — e.g. Dolomites = 多洛米蒂, NOT a phonetic guess).
 - Keep each day geographically compact and logically sequenced.
-- Prefer realistic movement flow:
-  breakfast/cafe → sights → sunset → dinner/nightlife.
-- Include a mix of anchor landmarks and nearby supporting stops.
-- Prefer visually distinctive places:
-  viewpoints, famous streets, markets, museums, parks, waterfronts, cafes, neighborhoods.
-- Avoid generic activities or vague terms.
+- Realistic movement flow: breakfast/cafe → sights → sunset → dinner.
+- Mix anchor landmarks with notable nearby supporting stops (specific cafes, named viewpoints, named markets, named neighborhoods).
+- Prefer visually distinctive, well-known or locally famous places.
+- Restaurants/cafes must be specific named establishments (e.g. "Pasticceria Marchesi", "Caffè Greco"), not chains and not "a local restaurant".
 - Avoid excessive cross-city travel within the same day.
-- If must-go places are provided, integrate them naturally.
-- Restaurants should be notable/local, not chains.
+- If must-go places are provided, integrate them naturally with named neighbors.
 - Optimize for beautiful and coherent travel-map visualization.
 
-Output plain text only.
-No markdown.
-Keep each day's line concise (roughly one short sentence).`;
+Output plain text only. No markdown. One concise line per day.`;
 
 export interface DraftInput {
   destination: string;
