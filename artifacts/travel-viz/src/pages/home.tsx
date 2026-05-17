@@ -1131,11 +1131,11 @@ export default function Home() {
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/40">
         <div className="container max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <Compass className="w-7 h-7 text-primary animate-jourika-compass" />
+            <Compass className="w-10 h-10 text-primary animate-jourika-compass" />
             <img
               src={jourikaLogo}
               alt={t.title}
-              className="h-12 w-auto select-none animate-jourika-logo origin-left"
+              className="h-20 w-auto select-none animate-jourika-logo origin-left"
               draggable={false}
               data-testid="img-header-logo"
             />
