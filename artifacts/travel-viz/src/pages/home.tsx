@@ -1316,14 +1316,17 @@ export default function Home() {
                     className="justify-start"
                     data-testid="toggle-image-size"
                   >
-                    <ToggleGroupItem value="1536x1024" aria-label="Landscape" className="px-4">
-                      {t.landscape}
+                    <ToggleGroupItem value="1536x1024" aria-label="Landscape" className="px-4 flex items-center gap-1.5">
+                      <span>{t.landscape}</span>
+                      <span className="text-[10px] opacity-60 font-mono">3:2</span>
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="1024x1024" aria-label="Square" className="px-4">
-                      {t.square}
+                    <ToggleGroupItem value="1024x1024" aria-label="Square" className="px-4 flex items-center gap-1.5">
+                      <span>{t.square}</span>
+                      <span className="text-[10px] opacity-60 font-mono">1:1</span>
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="1024x1536" aria-label="Portrait" className="px-4">
-                      {t.portrait}
+                    <ToggleGroupItem value="1024x1536" aria-label="Portrait" className="px-4 flex items-center gap-1.5">
+                      <span>{t.portrait}</span>
+                      <span className="text-[10px] opacity-60 font-mono">2:3</span>
                     </ToggleGroupItem>
                   </ToggleGroup>
                 </div>
