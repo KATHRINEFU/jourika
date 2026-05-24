@@ -220,6 +220,7 @@ export function buildGeoContext(
   // day's cluster center (relative to overall span), the trip forms a loop —
   // tell the model so it draws a closing route segment and centers the loop's
   // interior (often a lake, bay, or city core) prominently.
+  let loopDetected = false;
   {
     const dayMap = new Map<number, GeocodedStop[]>();
     for (const s of framingStops) {
@@ -234,8 +235,62 @@ export function buildGeoContext(
       const closeKm = haversineKm(firstC, lastC);
       // Day-clusters within 25% of total span (and <80km absolute) ⇒ loop.
       if (closeKm < Math.min(80, span * 0.25) && span > 5) {
+        loopDetected = true;
+        // Compute each day's compass position relative to the loop's center.
+        // Map 8-point compass to canvas-corner language the image model
+        // follows more reliably than abstract bearings.
+        const perimeterEntries: string[] = [];
+        for (const day of dayNums) {
+          const dc = clusterCenter(dayMap.get(day)!);
+          const distFromCenter = haversineKm(dc, centroid);
+          if (distFromCenter < 0.5) {
+            perimeterEntries.push(`Day ${day} sits at the very center of the loop`);
+            continue;
+          }
+          const compass = bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng);
+          const corner = compassToCanvasCorner(compass);
+          perimeterEntries.push(
+            `Day ${day} sits on the ${compass} edge of the central feature → place it in the ${corner} of the map`
+          );
+        }
+
+        // Detect loop direction (clockwise vs counter-clockwise) by checking
+        // the sign of consecutive bearing changes around the centroid.
+        let bearingSum = 0;
+        let prevBearing: number | null = null;
+        for (const day of dayNums) {
+          const dc = clusterCenter(dayMap.get(day)!);
+          const dLng = toRad(dc.lng - centroid.lng);
+          const lat1 = toRad(centroid.lat);
+          const lat2 = toRad(dc.lat);
+          const y = Math.sin(dLng) * Math.cos(lat2);
+          const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+          const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+          if (prevBearing !== null) {
+            let delta = bearing - prevBearing;
+            if (delta > 180) delta -= 360;
+            if (delta < -180) delta += 360;
+            bearingSum += delta;
+          }
+          prevBearing = bearing;
+        }
+        const loopDirection =
+          bearingSum > 0 ? "clockwise" : "counter-clockwise";
+
         lines.push(
-          `- LOOP TRIP: the last day's stops end near the first day's stops (${Math.round(closeKm)}km apart, vs. total span ~${Math.round(span)}km). Draw the daily clusters arranged AROUND a central area (clockwise or counter-clockwise), with the central feature (lake, bay, plaza, mountain, valley — whatever the trip encloses) rendered LARGE in the middle of the composition. The route line must close back toward Day ${dayNums[0]}.`
+          `- LOOP TRIP around a central feature: the last day's stops end near the first day's stops (${Math.round(closeKm)}km apart, vs. total span ~${Math.round(span)}km). The trip forms a ${loopDirection} loop around a central geographic feature.`
+        );
+        lines.push(
+          `  • CENTRAL FEATURE SIZING: the central feature named in the GEOGRAPHIC THEME above (lake / bay / valley / mountain / city core — whatever the trip encloses) MUST be drawn LARGE, occupying roughly the middle 40–60% of the canvas. Do NOT shrink it to a small background detail or tiny corner element. Every viewer must immediately see that the trip wraps around this feature.`
+        );
+        lines.push(
+          `  • DAILY CLUSTER POSITIONS AROUND THE PERIMETER (these positions are mandatory — north-up):`
+        );
+        for (const entry of perimeterEntries) {
+          lines.push(`    - ${entry}`);
+        }
+        lines.push(
+          `  • ROUTE PATH: draw the route as a continuous loop that physically traces the perimeter of the central feature in ${loopDirection} order (Day ${dayNums.join(" → Day ")}), then closes back to Day ${dayNums[0]}. The route line MUST NOT cut across the middle of the central feature — it must follow the feature's outer edge.`
         );
       }
     }
