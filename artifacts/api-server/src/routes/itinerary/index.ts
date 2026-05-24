@@ -129,7 +129,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
         const tGeocode = Date.now() - t1;
 
         const t2 = Date.now();
-        geoContext = buildGeoContext(result.stops);
+        geoContext = buildGeoContext(result.stops, extracted.geographicTheme);
         const tBuildContext = Date.now() - t2;
 
         const lookups = result.cacheHits + result.cacheMisses;

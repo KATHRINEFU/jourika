@@ -153,18 +153,31 @@ function dedupeByName<T extends { displayName: string }>(items: T[]): T[] {
   return out;
 }
 
-export function buildGeoContext(stops: GeocodedStop[]): string {
+export function buildGeoContext(
+  stops: GeocodedStop[],
+  geographicTheme?: string | null
+): string {
   if (stops.length === 0) return "";
+
+  const themeLine = geographicTheme && geographicTheme.trim().length > 0
+    ? `- TRIP GEOGRAPHIC THEME (this defines what the map MUST emphasize visually — render the named natural feature large and prominent, not as a tiny background detail): ${geographicTheme.trim()}`
+    : null;
+
+  const orientationLine =
+    `- MAP ORIENTATION: NORTH MUST BE AT THE TOP of the image, SOUTH AT THE BOTTOM, EAST ON THE RIGHT, WEST ON THE LEFT. Do NOT rotate, mirror, or flip the map. All compass directions given below assume this standard orientation.`;
 
   // Single stop — minimal context
   if (stops.length === 1) {
     const s = stops[0];
     const where = [s.region, s.countryCode].filter(Boolean).join(", ");
-    return [
+    const out = [
       `GEOGRAPHIC LAYOUT (use this to anchor the map):`,
+      orientationLine,
       `- Single destination: ${s.displayName}${where ? ` — in ${where}` : ""}.`,
       `- The map should center on this location, with ${s.description ?? "the landmark"} prominently featured.`,
-    ].join("\n");
+    ];
+    if (themeLine) out.push(themeLine);
+    return out.join("\n");
   }
 
   // Outlier-aware framing: keep the map focused on the dense cluster and
@@ -200,6 +213,33 @@ export function buildGeoContext(stops: GeocodedStop[]): string {
   const uniqueOutliers = dedupeByName(outliers);
   const lines: string[] = [];
   lines.push(`GEOGRAPHIC LAYOUT (use these to position stops accurately on the map):`);
+  lines.push(orientationLine);
+  if (themeLine) lines.push(themeLine);
+
+  // Loop detection: if the last day's cluster center is close to the first
+  // day's cluster center (relative to overall span), the trip forms a loop —
+  // tell the model so it draws a closing route segment and centers the loop's
+  // interior (often a lake, bay, or city core) prominently.
+  {
+    const dayMap = new Map<number, GeocodedStop[]>();
+    for (const s of framingStops) {
+      const arr = dayMap.get(s.day) ?? [];
+      arr.push(s);
+      dayMap.set(s.day, arr);
+    }
+    const dayNums = Array.from(dayMap.keys()).filter((d) => d > 0).sort((a, b) => a - b);
+    if (dayNums.length >= 3) {
+      const firstC = clusterCenter(dayMap.get(dayNums[0])!);
+      const lastC = clusterCenter(dayMap.get(dayNums[dayNums.length - 1])!);
+      const closeKm = haversineKm(firstC, lastC);
+      // Day-clusters within 25% of total span (and <80km absolute) ⇒ loop.
+      if (closeKm < Math.min(80, span * 0.25) && span > 5) {
+        lines.push(
+          `- LOOP TRIP: the last day's stops end near the first day's stops (${Math.round(closeKm)}km apart, vs. total span ~${Math.round(span)}km). Draw the daily clusters arranged AROUND a central area (clockwise or counter-clockwise), with the central feature (lake, bay, plaza, mountain, valley — whatever the trip encloses) rendered LARGE in the middle of the composition. The route line must close back toward Day ${dayNums[0]}.`
+        );
+      }
+    }
+  }
 
   if (uniqueOutliers.length > 0) {
     lines.push(
