@@ -353,23 +353,39 @@ export function buildGeoContext(
           const right = pad - left;
           return " ".repeat(left) + txt + " ".repeat(right);
         };
-        const W = 10;
+        const W = 12;
+        const totalInside = W * 3 + 2; // 3 cells + 2 separators
+        const centerTop = " CENTRAL ".padStart(Math.ceil((W + 9) / 2), " ").padEnd(W, " ");
+        const centerBot = " FEATURE ".padStart(Math.ceil((W + 9) / 2), " ").padEnd(W, " ");
+        const northBanner = ` NORTH (top of image) `.padStart(Math.ceil((totalInside + 22) / 2), " ").padEnd(totalInside, " ");
+        const southBanner = ` SOUTH (bottom of image) `.padStart(Math.ceil((totalInside + 25) / 2), " ").padEnd(totalInside, " ");
         const sketchLines = [
+          `         N`,
+          `         ↑`,
+          `         │`,
+          ` ${northBanner}`,
           `┌${"─".repeat(W)}┬${"─".repeat(W)}┬${"─".repeat(W)}┐`,
           `│${fmt("NW", W)}│${fmt("N", W)}│${fmt("NE", W)}│`,
-          `├${"─".repeat(W)}┼${"─".repeat(W)}┼${"─".repeat(W)}┤`,
-          `│${fmt("W", W)}│${" CENTRAL ".padStart(Math.ceil((W + 9) / 2), " ").padEnd(W, " ")}│${fmt("E", W)}│`,
-          `│${" ".repeat(W)}│${" FEATURE ".padStart(Math.ceil((W + 9) / 2), " ").padEnd(W, " ")}│${" ".repeat(W)}│`,
+          `├${"─".repeat(W)}┼${"─".repeat(W)}┼${"─".repeat(W)}┤   W ←──┼──→ E`,
+          `│${fmt("W", W)}│${centerTop}│${fmt("E", W)}│`,
+          `│${" ".repeat(W)}│${centerBot}│${" ".repeat(W)}│`,
           `├${"─".repeat(W)}┼${"─".repeat(W)}┼${"─".repeat(W)}┤`,
           `│${fmt("SW", W)}│${fmt("S", W)}│${fmt("SE", W)}│`,
           `└${"─".repeat(W)}┴${"─".repeat(W)}┴${"─".repeat(W)}┘`,
+          ` ${southBanner}`,
+          `         │`,
+          `         ↓`,
+          `         S`,
         ];
         lines.push(
-          `  • MAP LAYOUT SKETCH — copy this 3×3 placement exactly (north is up; D1 = Day 1's stops, D2 = Day 2's stops, etc.; the central feature fills the middle cell and visually extends across the whole image):`
+          `  • MAP LAYOUT SKETCH — the sketch below shows the EXACT placement of each day on the final image. Copy it 1:1. The left column is the WEST side of the image (your left as a viewer looking at the map), the right column is the EAST side (your right). Do NOT mirror or flip horizontally. D1 = Day 1's stops, D2 = Day 2's stops, etc. The central feature fills the middle cell and visually extends across most of the image:`
         );
         for (const sl of sketchLines) {
           lines.push(`    ${sl}`);
         }
+        lines.push(
+          `  • COMPASS / MIRROR CHECK: a viewer looking at the finished map sees NORTH at the top, SOUTH at the bottom, EAST on their right, WEST on their left. The route must read as ${loopDirection} when read in that orientation. If you would otherwise draw it ${loopDirection === "clockwise" ? "counter-clockwise" : "clockwise"}, you have mirrored the map — flip it back so east is on the right.`
+        );
       }
     }
   }
