@@ -42,6 +42,22 @@ function compassToCanvasCorner(compass: string): string {
   }
 }
 
+// Convert a bearing (0° = N) to an analog-clock position. Image models follow
+// clock positions ("at 9 o'clock") more reliably than abstract compass codes.
+function bearingToClock(bearing: number): string {
+  const hour = Math.round(bearing / 30) % 12;
+  return `${hour === 0 ? 12 : hour} o'clock`;
+}
+
+function bearingDeg(fromLat: number, fromLng: number, toLat: number, toLng: number): number {
+  const dLng = toRad(toLng - fromLng);
+  const lat1 = toRad(fromLat);
+  const lat2 = toRad(toLat);
+  const y = Math.sin(dLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
 function spanLabel(km: number): string {
   if (km < 5) return "very compact (~city block scale)";
   if (km < 30) return `compact city scale (~${Math.round(km)}km)`;
@@ -239,40 +255,55 @@ export function buildGeoContext(
         // Compute each day's compass position relative to the loop's center.
         // Map 8-point compass to canvas-corner language the image model
         // follows more reliably than abstract bearings.
-        const perimeterEntries: string[] = [];
+        type PerimeterEntry = {
+          day: number;
+          names: string;
+          compass: string;
+          corner: string;
+          clock: string;
+          bearing: number;
+        };
+        const perimeterEntries: PerimeterEntry[] = [];
         for (const day of dayNums) {
-          const dc = clusterCenter(dayMap.get(day)!);
+          const stops = dayMap.get(day)!;
+          const dc = clusterCenter(stops);
+          const names = Array.from(new Set(stops.map(placeName))).join(", ");
           const distFromCenter = haversineKm(dc, centroid);
           if (distFromCenter < 0.5) {
-            perimeterEntries.push(`Day ${day} sits at the very center of the loop`);
+            perimeterEntries.push({
+              day,
+              names,
+              compass: "center",
+              corner: "center of the map",
+              clock: "center",
+              bearing: 0,
+            });
             continue;
           }
+          const bearing = bearingDeg(centroid.lat, centroid.lng, dc.lat, dc.lng);
           const compass = bearingToCompass(centroid.lat, centroid.lng, dc.lat, dc.lng);
-          const corner = compassToCanvasCorner(compass);
-          perimeterEntries.push(
-            `Day ${day} sits on the ${compass} edge of the central feature → place it in the ${corner} of the map`
-          );
+          perimeterEntries.push({
+            day,
+            names,
+            compass,
+            corner: compassToCanvasCorner(compass),
+            clock: bearingToClock(bearing),
+            bearing,
+          });
         }
 
         // Detect loop direction (clockwise vs counter-clockwise) by checking
         // the sign of consecutive bearing changes around the centroid.
         let bearingSum = 0;
         let prevBearing: number | null = null;
-        for (const day of dayNums) {
-          const dc = clusterCenter(dayMap.get(day)!);
-          const dLng = toRad(dc.lng - centroid.lng);
-          const lat1 = toRad(centroid.lat);
-          const lat2 = toRad(dc.lat);
-          const y = Math.sin(dLng) * Math.cos(lat2);
-          const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
-          const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+        for (const e of perimeterEntries) {
           if (prevBearing !== null) {
-            let delta = bearing - prevBearing;
+            let delta = e.bearing - prevBearing;
             if (delta > 180) delta -= 360;
             if (delta < -180) delta += 360;
             bearingSum += delta;
           }
-          prevBearing = bearing;
+          prevBearing = e.bearing;
         }
         const loopDirection =
           bearingSum > 0 ? "clockwise" : "counter-clockwise";
@@ -281,16 +312,25 @@ export function buildGeoContext(
           `- LOOP TRIP around a central feature: the last day's stops end near the first day's stops (${Math.round(closeKm)}km apart, vs. total span ~${Math.round(span)}km). The trip forms a ${loopDirection} loop around a central geographic feature.`
         );
         lines.push(
-          `  • CENTRAL FEATURE SIZING: the central feature named in the GEOGRAPHIC THEME above (lake / bay / valley / mountain / city core — whatever the trip encloses) MUST be drawn LARGE, occupying roughly the middle 40–60% of the canvas. Do NOT shrink it to a small background detail or tiny corner element. Every viewer must immediately see that the trip wraps around this feature.`
+          `  • CENTRAL FEATURE SIZING (MANDATORY): the central feature named in the GEOGRAPHIC THEME above (lake / bay / valley / mountain / city core — whatever the trip encloses) MUST be drawn LARGE, occupying roughly the middle 40–60% of the canvas. Do NOT shrink it to a small background detail or tiny corner element. Every viewer must immediately see that the trip wraps around this feature.`
         );
         lines.push(
-          `  • DAILY CLUSTER POSITIONS AROUND THE PERIMETER (these positions are mandatory — north-up):`
+          `  • MANDATORY PLACEMENT OF EACH DAY'S STOPS AROUND THE CENTRAL FEATURE (north-up; clock positions are read on the map as if it were a clock face with 12 at top/north, 3 at right/east, 6 at bottom/south, 9 at left/west). Each day's stops MUST be drawn at the position listed below — these positions override any other framing instinct:`
         );
-        for (const entry of perimeterEntries) {
-          lines.push(`    - ${entry}`);
+        for (const e of perimeterEntries) {
+          if (e.compass === "center") {
+            lines.push(`    - Day ${e.day} (${e.names}) → draw at the center of the map.`);
+          } else {
+            lines.push(
+              `    - Day ${e.day} (${e.names}) → at the ${e.clock} position on the central feature's perimeter (${e.compass} side) → draw in the ${e.corner} of the map.`
+            );
+          }
         }
         lines.push(
           `  • ROUTE PATH: draw the route as a continuous loop that physically traces the perimeter of the central feature in ${loopDirection} order (Day ${dayNums.join(" → Day ")}), then closes back to Day ${dayNums[0]}. The route line MUST NOT cut across the middle of the central feature — it must follow the feature's outer edge.`
+        );
+        lines.push(
+          `  • DO NOT swap or shuffle day positions. If Day X is listed at the 3 o'clock position, it MUST appear on the right side of the map, not anywhere else.`
         );
       }
     }
@@ -349,7 +389,7 @@ export function buildGeoContext(
     .filter((d) => d > 0)
     .sort((a, b) => a - b);
 
-  if (dayNumbers.length >= 2) {
+  if (dayNumbers.length >= 2 && !loopDetected) {
     lines.push(``);
 
     // For long trips (8+ days), collapse consecutive days that share a
