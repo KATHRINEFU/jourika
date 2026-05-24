@@ -332,6 +332,44 @@ export function buildGeoContext(
         lines.push(
           `  • DO NOT swap or shuffle day positions. If Day X is listed at the 3 o'clock position, it MUST appear on the right side of the map, not anywhere else.`
         );
+
+        // ASCII layout sketch — image models follow visual/spatial layouts in
+        // text far better than verbal compass descriptions. Build a 3×3 grid
+        // (NW/N/NE — W/Center/E — SW/S/SE) and drop each day's label into the
+        // right cell so the model can literally copy the layout.
+        const cells: Record<string, string[]> = {
+          NW: [], N: [], NE: [],
+          W: [], C: [], E: [],
+          SW: [], S: [], SE: [],
+        };
+        for (const e of perimeterEntries) {
+          const key = e.compass === "center" ? "C" : e.compass;
+          cells[key].push(`D${e.day}`);
+        }
+        const fmt = (key: string, width: number): string => {
+          const txt = cells[key].length === 0 ? "·" : cells[key].join("+");
+          const pad = Math.max(0, width - txt.length);
+          const left = Math.floor(pad / 2);
+          const right = pad - left;
+          return " ".repeat(left) + txt + " ".repeat(right);
+        };
+        const W = 10;
+        const sketchLines = [
+          `┌${"─".repeat(W)}┬${"─".repeat(W)}┬${"─".repeat(W)}┐`,
+          `│${fmt("NW", W)}│${fmt("N", W)}│${fmt("NE", W)}│`,
+          `├${"─".repeat(W)}┼${"─".repeat(W)}┼${"─".repeat(W)}┤`,
+          `│${fmt("W", W)}│${" CENTRAL ".padStart(Math.ceil((W + 9) / 2), " ").padEnd(W, " ")}│${fmt("E", W)}│`,
+          `│${" ".repeat(W)}│${" FEATURE ".padStart(Math.ceil((W + 9) / 2), " ").padEnd(W, " ")}│${" ".repeat(W)}│`,
+          `├${"─".repeat(W)}┼${"─".repeat(W)}┼${"─".repeat(W)}┤`,
+          `│${fmt("SW", W)}│${fmt("S", W)}│${fmt("SE", W)}│`,
+          `└${"─".repeat(W)}┴${"─".repeat(W)}┴${"─".repeat(W)}┘`,
+        ];
+        lines.push(
+          `  • MAP LAYOUT SKETCH — copy this 3×3 placement exactly (north is up; D1 = Day 1's stops, D2 = Day 2's stops, etc.; the central feature fills the middle cell and visually extends across the whole image):`
+        );
+        for (const sl of sketchLines) {
+          lines.push(`    ${sl}`);
+        }
       }
     }
   }
