@@ -411,6 +411,33 @@ export function buildGeoContext(
     if (extremes.length > 0) {
       lines.push(`- Bounding box: ${extremes.join("; ")}`);
     }
+
+    // Named left/right/top/bottom anchors. Image models (including
+    // gpt-image-2) reliably mirror east↔west when given only abstract
+    // compass words, so we pin the actual extreme PLACES to concrete image
+    // edges. Naming a real place ("X must be on the left edge") is far more
+    // robust than "west is on the left". This is the strongest single guard
+    // against the map being flipped horizontally.
+    const anchors: string[] = [];
+    if (westStop !== eastStop) {
+      anchors.push(
+        `${placeName(westStop)} is the WEST-MOST stop → it MUST be drawn on the LEFT side of the image. ${placeName(eastStop)} is the EAST-MOST stop → it MUST be drawn on the RIGHT side of the image`
+      );
+    }
+    if (northStop !== southStop) {
+      anchors.push(
+        `${placeName(northStop)} is the NORTH-MOST stop → it MUST be drawn toward the TOP. ${placeName(southStop)} is the SOUTH-MOST stop → it MUST be drawn toward the BOTTOM`
+      );
+    }
+    if (anchors.length > 0) {
+      lines.push(`- EDGE ANCHORS (MANDATORY — these fix the map orientation and prevent mirroring/flipping):`);
+      for (const a of anchors) lines.push(`  • ${a}.`);
+      if (westStop !== eastStop) {
+        lines.push(
+          `  • SANITY CHECK: if ${placeName(westStop)} ends up on the right or ${placeName(eastStop)} ends up on the left, you have mirrored the image horizontally — flip it back so east is on the right.`
+        );
+      }
+    }
   }
 
   // Long-haul connections (transcontinental flights, etc.) — described
