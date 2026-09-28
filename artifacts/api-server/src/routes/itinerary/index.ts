@@ -177,7 +177,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
     const tImage = Date.now();
     const buffer = await generateImageBuffer(
       prompt,
-      imageSize as "1024x1024" | "1536x1024" | "1024x1536",
+      imageSize,
       "medium"
     );
     const imageMs = Date.now() - tImage;

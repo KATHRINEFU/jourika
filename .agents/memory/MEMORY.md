@@ -1,0 +1,1 @@
+- [Map output ratios](map-output-ratios.md) — Prefer native dimensions over cropping so itinerary stops and geographic anchors remain intact.

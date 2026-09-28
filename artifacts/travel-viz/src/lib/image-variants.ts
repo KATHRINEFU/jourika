@@ -88,7 +88,48 @@ function roundRectPath(
   ctx.closePath();
 }
 
-export function downloadDataUrl(dataUrl: string, filename: string) {
+export async function downloadDataUrl(dataUrl: string, filename: string) {
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (mobile) {
+    // Decode synchronously so navigator.share keeps the click's user activation.
+    const [header, encoded] = dataUrl.split(",");
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    const file = new File([bytes], filename, {
+      type: header.match(/data:([^;]+)/)?.[1] || "image/png",
+    });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (error) {
+        // Dismissing the sheet is not a failure and must not trigger a download.
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+    // Embedded browsers may block file sharing. Keep the real image available
+    // for the browser's long-press Save Image action without opening a popup.
+    const chinese = navigator.language.startsWith("zh");
+    const dialog = document.createElement("dialog");
+    dialog.style.cssText = "width:min(94vw,640px);max-height:92dvh;padding:16px;border:0;border-radius:16px;background:#fff;color:#111;overflow:auto";
+    const close = document.createElement("button");
+    close.textContent = chinese ? "关闭" : "Close";
+    close.style.cssText = "display:block;margin-left:auto;padding:10px 16px;font-size:16px";
+    const instructions = document.createElement("p");
+    instructions.textContent = chinese
+      ? "长按图片，选择“存储图像”或“保存图片”。若没有此选项，请在 Safari 或 Chrome 中打开。"
+      : "Touch and hold the image, then choose Save Image or Save to Photos. If unavailable, open this page in Safari or Chrome.";
+    const image = document.createElement("img");
+    image.src = dataUrl;
+    image.alt = filename;
+    image.style.cssText = "display:block;width:100%;height:auto";
+    dialog.append(close, instructions, image);
+    document.body.append(dialog);
+    close.onclick = () => dialog.close();
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    dialog.showModal();
+    return;
+  }
   const a = document.createElement("a");
   a.href = dataUrl;
   a.download = filename;

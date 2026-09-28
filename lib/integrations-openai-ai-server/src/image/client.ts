@@ -39,7 +39,7 @@ const directImageModel = "gpt-image-2";
 const proxyImageModel = "gpt-image-1";
 const imageModel = useDirectOpenAI ? directImageModel : proxyImageModel;
 
-export type ImageSize = "1024x1024" | "1536x1024" | "1024x1536" | "auto";
+export type ImageSize = "1024x1024" | "1536x1024" | "1024x1536" | "1152x1536" | "864x1536" | "auto";
 export type ImageQuality = "low" | "medium" | "high" | "auto";
 
 export async function generateImageBuffer(
@@ -51,10 +51,14 @@ export async function generateImageBuffer(
   // "high", which makes a single image take 100–250 s on gpt-image-2.
   // "medium" typically returns in 30–60 s with only modest detail loss for
   // poster-style illustrations like ours; "low" is ~5× faster than "high".
+  if (!useDirectOpenAI && (size === "1152x1536" || size === "864x1536")) {
+    throw new Error("3:4 and 9:16 generation requires the direct GPT Image 2 connection.");
+  }
   const response = await imageClient.images.generate({
     model: imageModel,
     prompt,
-    size,
+    // GPT Image 2 accepts custom dimensions; this SDK predates those sizes.
+    size: size as OpenAI.Images.ImageGenerateParams["size"],
     quality,
   });
   const base64 = (response.data ?? [])[0]?.b64_json ?? "";

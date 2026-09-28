@@ -72,7 +72,7 @@ export const SubmitFeedbackResponse = zod.object({
 });
 
 /**
- * Uses Google Geocoding to check that the user's destination resolves to a country, region, city, neighborhood, or similar geographic feature. Returns `valid=false` with `reason=not_found` if it does not. On geocoder outage, returns `valid=true` so the user is not blocked.
+ * Asks a small LLM whether the user's destination names a real, travelable place on Earth (at any scale — country, region, city, park, landmark, colloquial area, in any language). Returns `valid=false` with `reason=not_found` only for gibberish, fictional, or non-geographic input. On model/network outage, returns `valid=true` so the user is not blocked.
  * @summary Verify that a destination string maps to a real geographic place
  */
 export const validateDestinationBodyDestinationMax = 200;
@@ -168,7 +168,7 @@ export const GenerateItineraryImageBody = zod.object({
     .optional()
     .describe("UI language preference"),
   imageSize: zod
-    .enum(["1024x1024", "1536x1024", "1024x1536"])
+    .enum(["1024x1024", "1536x1024", "1024x1536", "1152x1536", "864x1536"])
     .optional()
     .describe("Output image size (default 1536x1024 landscape)"),
   source: zod

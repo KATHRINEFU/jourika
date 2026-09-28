@@ -44,6 +44,7 @@ import jourikaLogo from "@assets/jourika-wordmark-primary.png";
 import { format } from "date-fns";
 import { enUS, zhCN, es, fr, de, ja, ko, pt, it, ar, type Locale } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
+import { downloadDataUrl } from "@/lib/image-variants";
 
 const stylePreviewModules = import.meta.glob("@/assets/style-previews/*.{webp,png,jpg,jpeg}", {
   eager: true,
@@ -1313,7 +1314,7 @@ export default function Home() {
                     type="single"
                     value={imageSize}
                     onValueChange={(val) => val && setImageSize(val as GenerateItineraryRequestImageSize)}
-                    className="justify-start"
+                    className="justify-start flex-wrap"
                     data-testid="toggle-image-size"
                   >
                     <ToggleGroupItem value="1536x1024" aria-label="Landscape" className="px-4 flex items-center gap-1.5">
@@ -1327,6 +1328,14 @@ export default function Home() {
                     <ToggleGroupItem value="1024x1536" aria-label="Portrait" className="px-4 flex items-center gap-1.5">
                       <span>{t.portrait}</span>
                       <span className="text-[10px] opacity-60 font-mono">2:3</span>
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="1152x1536" aria-label="Portrait 3:4" className="px-4 flex items-center gap-1.5">
+                      <span>{t.portrait}</span>
+                      <span className="text-[10px] opacity-60 font-mono">3:4</span>
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="864x1536" aria-label="Portrait 9:16" className="px-4 flex items-center gap-1.5">
+                      <span>{t.portrait}</span>
+                      <span className="text-[10px] opacity-60 font-mono">9:16</span>
                     </ToggleGroupItem>
                   </ToggleGroup>
                 </div>
@@ -1471,15 +1480,15 @@ export default function Home() {
                         {formatDate(currentResult.createdAt)}
                       </div>
                     </div>
-                    <a
-                      href={`data:image/png;base64,${currentResult.imageBase64}`}
-                      download={`journey-${currentResult.id}.png`}
+                    <button
+                      type="button"
+                      onClick={() => downloadDataUrl(`data:image/png;base64,${currentResult.imageBase64}`, `journey-${currentResult.id}.png`)}
                       data-testid="button-download"
                       className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
                     >
                       <Download className="w-4 h-4" />
                       {t.download}
-                    </a>
+                    </button>
                   </div>
                 </div>
               ) : isShareLoading ? (

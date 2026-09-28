@@ -274,7 +274,7 @@ export const useSubmitFeedback = <
 };
 
 /**
- * Uses Google Geocoding to check that the user's destination resolves to a country, region, city, neighborhood, or similar geographic feature. Returns `valid=false` with `reason=not_found` if it does not. On geocoder outage, returns `valid=true` so the user is not blocked.
+ * Asks a small LLM whether the user's destination names a real, travelable place on Earth (at any scale — country, region, city, park, landmark, colloquial area, in any language). Returns `valid=false` with `reason=not_found` only for gibberish, fictional, or non-geographic input. On model/network outage, returns `valid=true` so the user is not blocked.
  * @summary Verify that a destination string maps to a real geographic place
  */
 export const getValidateDestinationUrl = () => {
