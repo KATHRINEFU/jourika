@@ -15,6 +15,62 @@ tags:
   - name: feedback
     description: User feedback submissions
 paths:
+  /explore:
+    get:
+      operationId: getExploreStyles
+      tags: [itinerary]
+      summary: Discover travel-map styles adapted from popular X posts
+      responses:
+        "200":
+          description: Published styles and latest daily refresh status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExploreFeed"
+  /explore/styles/{id}/image:
+    get:
+      operationId: getExploreStyleImage
+      tags: [itinerary]
+      summary: Generated travel-map sample image
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: PNG image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Sample not available
+  /admin/explore/refresh:
+    post:
+      operationId: refreshExploreStyles
+      tags: [itinerary]
+      summary: Admin-only daily refresh (HTTP Basic authentication)
+      parameters:
+        - in: header
+          name: X-Jourika-Admin
+          required: true
+          schema:
+            type: string
+            enum: [explore-refresh]
+      responses:
+        "202":
+          description: Refresh started or already running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExploreRefreshResult"
+        "401":
+          description: Admin authentication required
+        "429":
+          description: Daily refresh already attempted
   /healthz:
     get:
       operationId: healthCheck
@@ -293,6 +349,71 @@ paths:
 
 components:
   schemas:
+    ExploreStyle:
+      type: object
+      required: [id, title, description, author, sourceUrl, promptSourceUrl, originalPrompt, adaptedPrompt, sampleItinerary, imageUrl, likes, reposts, score, discoveredAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        author:
+          type: string
+        sourceUrl:
+          type: string
+        promptSourceUrl:
+          type: string
+        originalPrompt:
+          type: string
+        adaptedPrompt:
+          type: string
+        sampleItinerary:
+          type: string
+        imageUrl:
+          type: string
+        likes:
+          type: integer
+        reposts:
+          type: integer
+        score:
+          type: integer
+        discoveredAt:
+          type: string
+          format: date-time
+    ExploreFeed:
+      type: object
+      required: [styles, status, lastAttemptAt, lastSuccessAt, nextRefreshAt, message, dailyLimit, rankingDescription]
+      properties:
+        styles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExploreStyle"
+        status:
+          type: string
+          enum: [idle, running, success, partial, error]
+        lastAttemptAt:
+          type: [string, "null"]
+          format: date-time
+        lastSuccessAt:
+          type: [string, "null"]
+          format: date-time
+        nextRefreshAt:
+          type: string
+          format: date-time
+        message:
+          type: [string, "null"]
+        dailyLimit:
+          type: integer
+        rankingDescription:
+          type: string
+    ExploreRefreshResult:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
     HealthStatus:
       type: object
       properties:

@@ -8,6 +8,51 @@
 import * as zod from "zod";
 
 /**
+ * @summary Discover travel-map styles adapted from popular X posts
+ */
+export const GetExploreStylesResponse = zod.object({
+  styles: zod.array(
+    zod.object({
+      id: zod.string(),
+      title: zod.string(),
+      description: zod.string(),
+      author: zod.string(),
+      sourceUrl: zod.string(),
+      promptSourceUrl: zod.string(),
+      originalPrompt: zod.string(),
+      adaptedPrompt: zod.string(),
+      sampleItinerary: zod.string(),
+      imageUrl: zod.string(),
+      likes: zod.number(),
+      reposts: zod.number(),
+      score: zod.number(),
+      discoveredAt: zod.coerce.date(),
+    }),
+  ),
+  status: zod.enum(["idle", "running", "success", "partial", "error"]),
+  lastAttemptAt: zod.coerce.date().nullable(),
+  lastSuccessAt: zod.coerce.date().nullable(),
+  nextRefreshAt: zod.coerce.date(),
+  message: zod.string().nullable(),
+  dailyLimit: zod.number(),
+  rankingDescription: zod.string(),
+});
+
+/**
+ * @summary Generated travel-map sample image
+ */
+export const GetExploreStyleImageParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary Admin-only daily refresh (HTTP Basic authentication)
+ */
+export const RefreshExploreStylesHeader = zod.object({
+  "X-Jourika-Admin": zod.enum(["explore-refresh"]),
+});
+
+/**
  * Returns server health status
  * @summary Health check
  */

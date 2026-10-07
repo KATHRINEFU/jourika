@@ -45,7 +45,8 @@ export type ImageQuality = "low" | "medium" | "high" | "auto";
 export async function generateImageBuffer(
   prompt: string,
   size: ImageSize = "1024x1024",
-  quality: ImageQuality = "medium"
+  quality: ImageQuality = "medium",
+  options?: { maxRetries?: number; timeout?: number }
 ): Promise<Buffer> {
   // Default `quality` is "medium" — the model's `auto` setting biases toward
   // "high", which makes a single image take 100–250 s on gpt-image-2.
@@ -60,7 +61,7 @@ export async function generateImageBuffer(
     // GPT Image 2 accepts custom dimensions; this SDK predates those sizes.
     size: size as OpenAI.Images.ImageGenerateParams["size"],
     quality,
-  });
+  }, options);
   const base64 = (response.data ?? [])[0]?.b64_json ?? "";
   return Buffer.from(base64, "base64");
 }

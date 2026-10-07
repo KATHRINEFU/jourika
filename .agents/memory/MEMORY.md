@@ -1,1 +1,2 @@
 - [Map output ratios](map-output-ratios.md) — Prefer native dimensions over cropping so itinerary stops and geographic anchors remain intact.
+- [Explore discovery policy](explore-policy.md) — Require published prompt provenance, cap paid attempts across workers, and get consent before changing publishing compute.

@@ -8,6 +8,8 @@
 - `pnpm run build` — Type-check and build all packages.
 - `pnpm --filter @workspace/api-spec run codegen` — Regenerate API hooks and Zod schemas.
 - `pnpm --filter @workspace/db run push` — Push database schema changes (development only).
+- `pnpm --filter @workspace/api-server run test:explore` — Check Explore budgeting, daily claims, and prompt provenance.
+- `pnpm --filter @workspace/api-server run explore:daily` — Run the standalone daily Explore worker after building the API.
 
 **Environment Variables:**
 - `OPENAI_API_KEY`: For direct OpenAI image client access.
@@ -56,6 +58,9 @@
 - Integrated social sharing features for X, Threads, Instagram, and direct image download.
 - Mobile-specific features including native share sheets and haptic feedback.
 - Multilingual support for English and Chinese.
+- Explore at `/explore` discovers popular GPT Image 2 prompts among recent X search results, adapts creator-published prompts into reusable travel-map styles, and publishes generated Kyoto sample maps. Samples are stored in App Storage, separate from existing map history.
+- Explore admin at `/api/admin/explore` uses the existing admin login. The UTC-day refresh allows up to three image attempts, including failures, with no image retries. X access errors before any image attempt can be manually retried twice, after a 60-second cooldown.
+- Daily checks run while the API is awake, with catch-up when Explore is requested. Autoscale does not guarantee idle-time background runs; use an always-on deployment or a separately scheduled daily worker for that guarantee.
 
 ## User preferences
 

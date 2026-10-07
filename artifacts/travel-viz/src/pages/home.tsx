@@ -28,6 +28,7 @@ import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
 } from "@workspace/api-client-react";
+import { Link } from "wouter";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -1142,6 +1143,14 @@ export default function Home() {
             />
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/explore"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
+              data-testid="link-explore"
+            >
+              <Compass className="w-4 h-4" />
+              Explore
+            </Link>
             <Languages className="w-4 h-4 text-muted-foreground" />
             <Select
               value={language}

@@ -23,7 +23,7 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(ab, bb);
 }
 
-function basicAuth(req: Request, res: Response, next: NextFunction): void {
+export function basicAuth(req: Request, res: Response, next: NextFunction): void {
   const expected = process.env["ADMIN_PASSWORD"];
   if (!expected) {
     res.status(503).type("text/plain").send("Admin disabled: ADMIN_PASSWORD not set on the server.");
@@ -257,6 +257,7 @@ adminRouter.get("/admin", basicAuth, async (req, res) => {
 </head><body>
 <header>
   <h1>Jourika Admin</h1>
+  <p><a href="/api/admin/explore">Explore styles · daily refresh status</a></p>
   <div class="stats">
     <b>${total}</b> generations · <b>${subs}</b> notify-me subs (<b>${delivered}</b> delivered) · page <b>${page}</b> of <b>${totalPages}</b>
   </div>

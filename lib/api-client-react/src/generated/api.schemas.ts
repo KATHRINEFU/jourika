@@ -5,6 +5,52 @@
  * Jourika API — illustrated travel-map generator
  * OpenAPI spec version: 0.1.0
  */
+export interface ExploreStyle {
+  id: string;
+  title: string;
+  description: string;
+  author: string;
+  sourceUrl: string;
+  promptSourceUrl: string;
+  originalPrompt: string;
+  adaptedPrompt: string;
+  sampleItinerary: string;
+  imageUrl: string;
+  likes: number;
+  reposts: number;
+  score: number;
+  discoveredAt: string;
+}
+
+export type ExploreFeedStatus =
+  (typeof ExploreFeedStatus)[keyof typeof ExploreFeedStatus];
+
+export const ExploreFeedStatus = {
+  idle: "idle",
+  running: "running",
+  success: "success",
+  partial: "partial",
+  error: "error",
+} as const;
+
+export interface ExploreFeed {
+  styles: ExploreStyle[];
+  status: ExploreFeedStatus;
+  /** @nullable */
+  lastAttemptAt: string | null;
+  /** @nullable */
+  lastSuccessAt: string | null;
+  nextRefreshAt: string;
+  /** @nullable */
+  message: string | null;
+  dailyLimit: number;
+  rankingDescription: string;
+}
+
+export interface ExploreRefreshResult {
+  message: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

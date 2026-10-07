@@ -21,6 +21,8 @@ import type {
   DraftItineraryRequest,
   DraftItineraryResult,
   ErrorResponse,
+  ExploreFeed,
+  ExploreRefreshResult,
   FeedbackRequest,
   FeedbackResult,
   GenerateItineraryRequest,
@@ -43,6 +45,250 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary Discover travel-map styles adapted from popular X posts
+ */
+export const getGetExploreStylesUrl = () => {
+  return `/api/explore`;
+};
+
+export const getExploreStyles = async (
+  options?: RequestInit,
+): Promise<ExploreFeed> => {
+  return customFetch<ExploreFeed>(getGetExploreStylesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetExploreStylesQueryKey = () => {
+  return [`/api/explore`] as const;
+};
+
+export const getGetExploreStylesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExploreStyles>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getExploreStyles>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetExploreStylesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getExploreStyles>>
+  > = ({ signal }) => getExploreStyles({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExploreStyles>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetExploreStylesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExploreStyles>>
+>;
+export type GetExploreStylesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Discover travel-map styles adapted from popular X posts
+ */
+
+export function useGetExploreStyles<
+  TData = Awaited<ReturnType<typeof getExploreStyles>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getExploreStyles>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetExploreStylesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Generated travel-map sample image
+ */
+export const getGetExploreStyleImageUrl = (id: string) => {
+  return `/api/explore/styles/${id}/image`;
+};
+
+export const getExploreStyleImage = async (
+  id: string,
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getGetExploreStyleImageUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetExploreStyleImageQueryKey = (id: string) => {
+  return [`/api/explore/styles/${id}/image`] as const;
+};
+
+export const getGetExploreStyleImageQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExploreStyleImage>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExploreStyleImage>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetExploreStyleImageQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getExploreStyleImage>>
+  > = ({ signal }) => getExploreStyleImage(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExploreStyleImage>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetExploreStyleImageQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExploreStyleImage>>
+>;
+export type GetExploreStyleImageQueryError = ErrorType<void>;
+
+/**
+ * @summary Generated travel-map sample image
+ */
+
+export function useGetExploreStyleImage<
+  TData = Awaited<ReturnType<typeof getExploreStyleImage>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExploreStyleImage>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetExploreStyleImageQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Admin-only daily refresh (HTTP Basic authentication)
+ */
+export const getRefreshExploreStylesUrl = () => {
+  return `/api/admin/explore/refresh`;
+};
+
+export const refreshExploreStyles = async (
+  options?: RequestInit,
+): Promise<ExploreRefreshResult> => {
+  return customFetch<ExploreRefreshResult>(getRefreshExploreStylesUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRefreshExploreStylesMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof refreshExploreStyles>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof refreshExploreStyles>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["refreshExploreStyles"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof refreshExploreStyles>>,
+    void
+  > = () => {
+    return refreshExploreStyles(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RefreshExploreStylesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof refreshExploreStyles>>
+>;
+
+export type RefreshExploreStylesMutationError = ErrorType<void>;
+
+/**
+ * @summary Admin-only daily refresh (HTTP Basic authentication)
+ */
+export const useRefreshExploreStyles = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof refreshExploreStyles>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof refreshExploreStyles>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getRefreshExploreStylesMutationOptions(options));
+};
 
 /**
  * Returns server health status
