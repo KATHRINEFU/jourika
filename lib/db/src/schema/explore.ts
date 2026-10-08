@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 export const exploreStylesTable = pgTable("explore_styles", {
   id: text("id").primaryKey(),
   postId: text("post_id").notNull().unique(),
+  origin: text("origin").notNull().default("x"),
   title: text("title").notNull(),
   description: text("description").notNull(),
   author: text("author").notNull(),

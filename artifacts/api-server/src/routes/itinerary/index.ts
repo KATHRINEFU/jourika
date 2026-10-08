@@ -3,7 +3,8 @@ import { db } from "@workspace/db";
 import { generationsTable, notifySubscriptionsTable } from "@workspace/db";
 import { DraftItineraryBody, GenerateItineraryImageBody, SubscribeNotifyMeBody, UpdateGenerationBody, ValidateDestinationBody } from "@workspace/api-zod";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
-import { STYLES } from "./styles";
+import { type Style } from "./styles";
+import { listGenerationStyles, resolveGenerationStyle } from "../../lib/explore/generation-styles";
 import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import { extractPlaces } from "../../lib/geo/extract-places";
 import { geocodeBatch } from "../../lib/geo/geocode";
@@ -18,12 +19,7 @@ const itineraryRouter = Router();
 // GET /api/itinerary/styles
 itineraryRouter.get("/itinerary/styles", async (req, res) => {
   try {
-    const styles = STYLES.map(({ id, promptSuffix, previewEmoji, translations }) => ({
-      id,
-      promptSuffix,
-      previewEmoji,
-      translations,
-    }));
+    const styles = await listGenerationStyles();
     res.json(styles);
   } catch (err) {
     req.log.error(err, "Failed to get styles");
@@ -78,7 +74,14 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
 
   const { itinerary, styleId, language = "en", imageSize = "1536x1024", source } = parsed.data;
 
-  const style = STYLES.find((s) => s.id === styleId);
+  let style: Style | undefined;
+  try {
+    style = await resolveGenerationStyle(styleId);
+  } catch (err) {
+    req.log.error({ err }, "Could not load generation style");
+    res.status(503).json({ error: "styles_unavailable", message: "Styles are temporarily unavailable. Please try again." });
+    return;
+  }
   if (!style) {
     res.status(400).json({ error: "invalid_style", message: `Style '${styleId}' not found` });
     return;

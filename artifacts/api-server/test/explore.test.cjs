@@ -7,13 +7,13 @@ const ts = require("typescript");
 const { createRequire } = require("node:module");
 const apiRequire = createRequire(path.resolve(__dirname, "../package.json"));
 
-function load(relative, imports) {
+function load(relative, imports, globals = {}) {
   const filename = path.resolve(__dirname, "../src/lib/explore", relative);
   const js = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const context = { exports: {}, require: (id) => imports[id] || apiRequire(id),
-    process: { env: { OPENAI_API_KEY: "test-presence-only" } }, Date, setInterval, URLSearchParams };
+    process: { env: { OPENAI_API_KEY: "test-presence-only" } }, Date, setInterval, URLSearchParams, ...globals };
   vm.runInNewContext(js, context, { filename });
   return context.exports;
 }
@@ -159,4 +159,69 @@ test("prompt adaptation rejects invented original prompts", async () => {
   });
   assert.equal(await make("A fabricated prompt that is definitely not present in the source post.").adaptPrompt(sources), null);
   assert.ok(await make(sources[0].text).adaptPrompt(sources));
+});
+
+test("gallery styles resolve only published IDs and use their server-owned map prompts", async () => {
+  const table = { id: "id", status: "status", discoveredAt: "discoveredAt", score: "score" };
+  const preset = { id: "preset-watercolor", promptSuffix: "Existing preset", translations: { en: { name: "Preset" } } };
+  const rows = [
+    { id: "explore-curated-ghibli", title: "Ghibli-inspired", description: "Hand-painted map",
+      origin: "curated", status: "ready", adaptedPrompt: "The exact persisted travel-map prompt" },
+    { id: "pending-style", title: "Pending", origin: "x", status: "pending", adaptedPrompt: "Not published" },
+    { id: "failed-style", title: "Failed", origin: "x", status: "failed", adaptedPrompt: "Not published" },
+  ];
+  const db = { select: () => ({ from: () => {
+    let predicate = () => true;
+    const query = { where: (p) => { predicate = p; return query; }, orderBy: () => query, limit: () => query,
+      then: (resolve) => Promise.resolve(rows.filter(predicate)).then(resolve) };
+    return query;
+  } }) };
+  const api = load("generation-styles.ts", {
+    "@workspace/db": { db, exploreStylesTable: table },
+    "../../routes/itinerary/styles": { STYLES: [preset] },
+    "drizzle-orm": { eq: (key, value) => (row) => row[key] === value,
+      and: (...p) => (row) => p.every((fn) => fn(row)), desc: (key) => key },
+  });
+  assert.equal(await api.resolveGenerationStyle(preset.id), preset);
+  const selected = await api.resolveGenerationStyle("explore-curated-ghibli");
+  assert.equal(selected.promptSuffix, rows[0].adaptedPrompt);
+  assert.equal(selected.translations.en.name, "Ghibli-inspired");
+  assert.equal(selected.origin, "curated");
+  assert.equal(selected.previewImageUrl, "/api/explore/styles/explore-curated-ghibli/image");
+  for (const id of ["pending-style", "failed-style", "invented-style"]) {
+    assert.equal(await api.resolveGenerationStyle(id), undefined);
+  }
+  const available = await api.listGenerationStyles();
+  assert.equal(available.length, 2);
+  assert.equal(available[0].origin, "preset");
+  assert.equal(available[1].id, rows[0].id);
+});
+
+test("starter catalogue has eight distinct reusable itinerary-map prompts", () => {
+  const { CURATED_STYLES, curatedPrompt } = load("curated-styles.ts", {});
+  assert.equal(CURATED_STYLES.length, 8);
+  assert.equal(new Set(CURATED_STYLES.map((s) => s.slug)).size, 8);
+  for (const style of CURATED_STYLES) {
+    const prompt = curatedPrompt(style);
+    assert.match(prompt, /travel itinerary MAP/);
+    assert.match(prompt, /north-up/);
+    assert.match(prompt, /numbered stop markers/);
+    assert.match(prompt, /Made by Jourika/);
+    assert.ok(prompt.includes(style.art));
+    assert.ok(!prompt.includes("Kyoto"), "Reusable prompts must not force the sample destination");
+  }
+});
+
+test("itinerary drafts survive style-gallery navigation and clear intentionally", () => {
+  const values = new Map();
+  const sessionStorage = { getItem: (key) => values.get(key) || null,
+    setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) };
+  const drafts = load("../../../../travel-viz/src/lib/itinerary-draft.ts", {}, { sessionStorage });
+  drafts.saveItineraryDraft({ itinerary: "Day 1: London, Tower Bridge", source: "quick_start" });
+  const restored = drafts.readItineraryDraft();
+  assert.equal(restored.itinerary, "Day 1: London, Tower Bridge");
+  assert.equal(restored.source, "quick_start");
+  drafts.saveItineraryDraft({ itinerary: "", source: "manual" });
+  assert.equal(drafts.readItineraryDraft().itinerary, "");
+  assert.equal(values.size, 0);
 });

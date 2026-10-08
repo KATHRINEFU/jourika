@@ -6,10 +6,14 @@ function sampleFile(objectPath: string) {
   return objectStorageClient.bucket(match[1]).file(match[2]);
 }
 
-export async function storeSample(id: string, image: Buffer): Promise<string> {
+export function sampleObjectPath(id: string): string {
   const dir = process.env.PRIVATE_OBJECT_DIR;
   if (!dir) throw new Error("Explore sample storage has not been configured.");
-  const path = `${dir.replace(/\/$/, "")}/explore/${id}.png`;
+  return `${dir.replace(/\/$/, "")}/explore/${id}.png`;
+}
+
+export async function storeSample(id: string, image: Buffer): Promise<string> {
+  const path = sampleObjectPath(id);
   await sampleFile(path).save(image, {
     resumable: false,
     metadata: { contentType: "image/png", cacheControl: "public, max-age=86400" },

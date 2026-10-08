@@ -4,6 +4,8 @@ export type Style = {
   id: string;
   promptSuffix: string;
   previewEmoji: string;
+  previewImageUrl?: string;
+  origin?: "preset" | "curated" | "x";
   translations: Record<string, StyleTranslation>;
 };
 

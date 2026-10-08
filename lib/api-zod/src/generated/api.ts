@@ -17,6 +17,7 @@ export const GetExploreStylesResponse = zod.object({
       title: zod.string(),
       description: zod.string(),
       author: zod.string(),
+      origin: zod.enum(["x", "curated"]),
       sourceUrl: zod.string(),
       promptSourceUrl: zod.string(),
       originalPrompt: zod.string(),
@@ -72,6 +73,11 @@ export const GetStylesResponseItem = zod.object({
       "Style-specific prompt instructions appended to the user's itinerary",
     ),
   previewEmoji: zod.string().describe("Emoji representing the style"),
+  previewImageUrl: zod
+    .string()
+    .optional()
+    .describe("Sample itinerary image for a published Explore style"),
+  origin: zod.enum(["preset", "curated", "x"]).optional(),
   translations: zod
     .record(
       zod.string(),

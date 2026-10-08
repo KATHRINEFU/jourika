@@ -8,6 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "explore:daily": "node --enable-source-maps ./dist/explore-job.mjs",
+    "explore:curated": "node --enable-source-maps ./dist/explore-curated-job.mjs",
     "test:explore": "node --test test/explore.test.cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

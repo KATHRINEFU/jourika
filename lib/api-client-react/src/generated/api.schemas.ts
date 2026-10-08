@@ -5,11 +5,20 @@
  * Jourika API — illustrated travel-map generator
  * OpenAPI spec version: 0.1.0
  */
+export type ExploreStyleOrigin =
+  (typeof ExploreStyleOrigin)[keyof typeof ExploreStyleOrigin];
+
+export const ExploreStyleOrigin = {
+  x: "x",
+  curated: "curated",
+} as const;
+
 export interface ExploreStyle {
   id: string;
   title: string;
   description: string;
   author: string;
+  origin: ExploreStyleOrigin;
   sourceUrl: string;
   promptSourceUrl: string;
   originalPrompt: string;
@@ -60,6 +69,14 @@ export interface StyleTranslation {
   description: string;
 }
 
+export type StyleOrigin = (typeof StyleOrigin)[keyof typeof StyleOrigin];
+
+export const StyleOrigin = {
+  preset: "preset",
+  curated: "curated",
+  x: "x",
+} as const;
+
 /**
  * Map of language code to localized name/description
  */
@@ -72,6 +89,9 @@ export interface Style {
   promptSuffix: string;
   /** Emoji representing the style */
   previewEmoji: string;
+  /** Sample itinerary image for a published Explore style */
+  previewImageUrl?: string;
+  origin?: StyleOrigin;
   /** Map of language code to localized name/description */
   translations: StyleTranslations;
 }

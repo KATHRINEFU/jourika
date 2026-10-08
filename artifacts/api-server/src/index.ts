@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { startExploreScheduler } from "./lib/explore/refresh";
+import { registerExistingCuratedSamples } from "./lib/explore/seed-curated";
 
 const rawPort = process.env["PORT"];
 
@@ -24,4 +25,6 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
   startExploreScheduler();
+  void registerExistingCuratedSamples().catch((err) =>
+    logger.error({ err }, "Could not register existing curated gallery samples"));
 });

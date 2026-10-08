@@ -15,6 +15,7 @@ import {
 import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@/components/journey-actions";
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
+import { readItineraryDraft, saveItineraryDraft } from "@/lib/itinerary-draft";
 import { TravelQuiz, type QuizResult } from "@/components/travel-quiz";
 
 // Feature flag — temporarily hidden while we decide whether the quiz adds
@@ -28,7 +29,7 @@ import type {
   GenerateItineraryRequestImageSize,
   GenerateItineraryRequestLanguage,
 } from "@workspace/api-client-react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -717,14 +718,17 @@ export default function Home() {
   const t = TRANSLATIONS[language];
   const a = ACTION_LABELS[language];
 
-  const [itinerary, setItinerary] = useState("");
+  const [itinerary, setItinerary] = useState(() => readItineraryDraft().itinerary);
   // Track how the *current* itinerary text was authored so we can report
   // quick-start vs manual-typed generations on the admin dashboard.
   // - "quick_start": came from the onboarding wizard's auto-draft.
   // - "manual": typed in the textarea or reused from history. The instant
   //   the user edits a quick-start draft we still consider it "manual"
   //   since they've made it their own.
-  const [itinerarySource, setItinerarySource] = useState<"quick_start" | "manual">("manual");
+  const [itinerarySource, setItinerarySource] = useState<"quick_start" | "manual">(() => readItineraryDraft().source);
+  useEffect(() => {
+    saveItineraryDraft({ itinerary, source: itinerarySource });
+  }, [itinerary, itinerarySource]);
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
   const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1024");
 
@@ -970,11 +974,29 @@ export default function Home() {
     generateMutation.reset();
   };
 
+  const search = useSearch();
+  const styleParam = new URLSearchParams(search).get("style");
+  const appliedStyleParamRef = useRef<string | null>(null);
+  const [styleParamError, setStyleParamError] = useState<string | null>(null);
   useEffect(() => {
-    if (styles && styles.length > 0 && !selectedStyleId) {
-      setSelectedStyleId(styles[0].id);
+    if (!styleParam) {
+      appliedStyleParamRef.current = null;
+      setStyleParamError(null);
     }
-  }, [styles, selectedStyleId]);
+  }, [styleParam]);
+  useEffect(() => {
+    if (!styles || styles.length === 0) return;
+    if (styleParam && appliedStyleParamRef.current !== styleParam) {
+      appliedStyleParamRef.current = styleParam;
+      if (styles.some((s) => s.id === styleParam)) {
+        setSelectedStyleId(styleParam);
+        setStyleParamError(null);
+        return;
+      }
+      setStyleParamError(styleParam);
+    }
+    if (!selectedStyleId) setSelectedStyleId(styles[0].id);
+  }, [styles, selectedStyleId, styleParam]);
 
   // Shared-link landing: when someone opens /api/share/:id the server
   // bounces them here with ?share=<id>. Fetch that generation publicly,
@@ -1054,7 +1076,8 @@ export default function Home() {
     // their own from scratch. The share-prefill effect runs in the same
     // mount tick and would otherwise be visually overridden by this one.
     if (typeof window !== "undefined" &&
-        new URLSearchParams(window.location.search).has("share")) {
+        (new URLSearchParams(window.location.search).has("share") ||
+         new URLSearchParams(window.location.search).has("style"))) {
       return;
     }
     try {
@@ -1272,6 +1295,12 @@ export default function Home() {
                     <Sparkles className="w-4 h-4 text-primary" />
                     {t.styleLabel}
                   </label>
+                  {styleParamError && (
+                    <div role="alert" className="text-sm rounded-lg border border-destructive/40 bg-destructive/5 p-3 flex items-start justify-between gap-2" data-testid="alert-style-invalid">
+                      <span>The style link you followed ("{styleParamError}") is no longer available. Pick another style below, or <Link href="/explore" className="underline text-primary">browse Explore</Link>.</span>
+                      <button type="button" onClick={() => setStyleParamError(null)} aria-label="Dismiss" data-testid="button-dismiss-style-error"><X className="w-4 h-4" /></button>
+                    </div>
+                  )}
                   {isLoadingStyles ? (
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                       {[1,2,3,4,5,6,7,8,9,10,11,12].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
@@ -1280,11 +1309,12 @@ export default function Home() {
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                       {styles?.map((style) => {
                         const tr = getStyleTranslation(style, language);
-                        const previewUrl = STYLE_PREVIEW_URLS[style.id];
+                        const previewUrl = style.previewImageUrl || STYLE_PREVIEW_URLS[style.id];
                         return (
                           <button
                             key={style.id}
                             data-testid={`style-card-${style.id}`}
+                            aria-pressed={selectedStyleId === style.id}
                             onClick={() => setSelectedStyleId(style.id)}
                             title={tr.name}
                             className={`group relative text-center p-1.5 rounded-xl transition-all duration-200 border-2 ${
@@ -1300,7 +1330,7 @@ export default function Home() {
                                   alt=""
                                   loading="lazy"
                                   draggable={false}
-                                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+                                  className={`w-full h-full ${style.previewImageUrl ? "object-contain" : "object-cover"} transition-transform duration-200 group-hover:scale-[1.04]`}
                                 />
                               ) : (
                                 <span className="text-2xl" aria-hidden>{style.previewEmoji}</span>

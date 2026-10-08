@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useGetExploreStyles, getGetExploreStylesQueryKey } from "@workspace/api-client-react";
 import type { ExploreStyle } from "@workspace/api-client-react";
-import { ArrowLeft, Compass, Copy, Check, ExternalLink, Heart, Repeat2, RefreshCw, AlertTriangle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, Copy, Check, ExternalLink, Heart, Repeat2, RefreshCw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -37,22 +37,28 @@ function CopyBtn({ text, id }: { text: string; id: string }) {
 }
 
 function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
+  const curated = s.origin === "curated";
+  const useHref = `/?style=${encodeURIComponent(s.id)}`;
   return (
     <article
-      className="group grid md:grid-cols-5 gap-0 rounded-2xl overflow-hidden border border-border bg-card shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-700 fill-mode-both"
+      className="group flex flex-col rounded-2xl overflow-hidden border border-border bg-card shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-700 fill-mode-both"
       style={{ animationDelay: `${i * 120}ms` }}
       data-testid={`card-style-${s.id}`}
     >
-      <div className="md:col-span-3 bg-[hsl(36_30%_92%)] overflow-hidden">
+      <Link href={useHref} className="block bg-[hsl(36_30%_92%)]" data-testid={`link-sample-${s.id}`} aria-label={`Use the style ${s.title}`}>
         <img src={s.imageUrl} alt={`Sample travel map in the style: ${s.title}`} loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" data-testid={`img-sample-${s.id}`} />
-      </div>
-      <div className="md:col-span-2 p-5 md:p-6 flex flex-col gap-4">
+          className="w-full h-auto object-contain" data-testid={`img-sample-${s.id}`} />
+      </Link>
+      <div className="p-4 flex flex-col gap-3 flex-1">
         <div>
-          <p className="text-xs uppercase tracking-widest text-primary font-medium">No. {i + 1} today</p>
-          <h2 className="text-2xl mt-1" data-testid={`text-title-${s.id}`}>{s.title}</h2>
+          <p className="text-xs uppercase tracking-widest text-primary font-medium" data-testid={`badge-origin-${s.id}`}>{curated ? "Jourika curated prompt" : "Discovered on X"}</p>
+          <h2 className="text-xl mt-1" data-testid={`text-title-${s.id}`}><Link href={useHref} className="hover:text-primary" data-testid={`link-title-${s.id}`}>{s.title}</Link></h2>
           <p className="text-sm text-muted-foreground mt-2">{s.description}</p>
         </div>
+        <div>
+          <Link href={useHref} className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90" data-testid={`link-use-style-${s.id}`}>Use this style <ArrowRight className="w-4 h-4" /></Link>
+        </div>
+        {!curated && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-secondary font-medium underline-offset-4 hover:underline" data-testid={`link-source-${s.id}`}>
             {s.author} on X <ExternalLink className="w-3.5 h-3.5" />
@@ -60,21 +66,24 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
           <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.likes} likes`}><Heart className="w-3.5 h-3.5" />{s.likes.toLocaleString()}</span>
           <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.reposts} reposts`}><Repeat2 className="w-3.5 h-3.5" />{s.reposts.toLocaleString()}</span>
         </div>
-        <details className="rounded-lg bg-accent/60 p-3 text-sm">
+        )}
+        {!curated && <details className="rounded-lg bg-accent/60 p-3 text-sm">
           <summary className="cursor-pointer font-medium">Original prompt from X</summary>
           <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-original-${s.id}`}>{s.originalPrompt}</p>
-          <a href={s.promptSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-2 text-primary underline">Read the published prompt <ExternalLink className="w-3 h-3" /></a>
-        </details>
-        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
-          <p className="font-medium text-primary mb-1">Adapted for readable maps</p>
+          {!curated && <a href={s.promptSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-2 text-primary underline">Read the published prompt <ExternalLink className="w-3 h-3" /></a>}
+        </details>}
+        <details className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm" data-testid={`details-adapted-${s.id}`}>
+          <summary className="cursor-pointer font-medium text-primary">Adapted prompt</summary>
+          <div className="mt-2">
           <p className="whitespace-pre-wrap" data-testid={`text-adapted-${s.id}`}>{s.adaptedPrompt}</p>
           <div className="mt-3"><CopyBtn text={s.adaptedPrompt} id={s.id} /></div>
-        </div>
+          </div>
+        </details>
         <details className="rounded-lg bg-accent/60 p-3 text-sm">
           <summary className="cursor-pointer font-medium">Example itinerary</summary>
           <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-itinerary-${s.id}`}>{s.sampleItinerary}</p>
         </details>
-        <p className="text-xs text-muted-foreground mt-auto">Found {fmt(s.discoveredAt) ?? "recently"} · score {s.score}</p>
+        <p className="text-xs text-muted-foreground mt-auto">{curated ? `Added ${fmt(s.discoveredAt) ?? "recently"} · Jourika starter collection` : `Found ${fmt(s.discoveredAt) ?? "recently"} · score ${s.score}`}</p>
       </div>
     </article>
   );
@@ -121,13 +130,17 @@ export default function Explore() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4">
+      <main className="max-w-6xl mx-auto px-4">
         <section className="py-12 md:py-16">
           <p className="text-xs uppercase tracking-[0.25em] text-secondary font-medium">Explore</p>
           <h1 className="text-4xl md:text-6xl mt-3 leading-[1.05] max-w-3xl">Fresh styles for your <em className="text-primary">next journey.</em></h1>
           <p className="mt-4 text-muted-foreground max-w-2xl">
-            Visual looks shared by creators on X, rewritten so the route, stops and labels stay readable.
+            Illustrated map styles, rewritten so the route, stops and labels stay readable.
           </p>
+          <div className="mt-4 grid sm:grid-cols-2 gap-3 max-w-3xl text-sm" data-testid="text-explore-explainer">
+            <p className="rounded-lg bg-accent/60 p-3"><span className="font-medium">Live X discovery.</span> When a refresh succeeds, we look for popular map-style prompts shared by creators on X and adapt them. Those cards link to the original posts.</p>
+            <p className="rounded-lg bg-accent/60 p-3"><span className="font-medium">Curated starter collection.</span> Prompts written by Jourika so there is always something to try. They are not X trends and have no X source.</p>
+          </div>
           {data && (
             <p className="mt-3 text-sm text-muted-foreground" data-testid="text-ranking">{data.rankingDescription}</p>
           )}
@@ -162,7 +175,7 @@ export default function Explore() {
             {[0, 1].map((k) => <Skeleton key={k} className="h-80 w-full rounded-2xl" />)}
           </div>
         ) : styles.length > 0 ? (
-          <div className="space-y-10">{styles.map((s, i) => <StyleCard key={s.id} s={s} i={i} />)}</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">{styles.map((s, i) => <StyleCard key={s.id} s={s} i={i} />)}</div>
         ) : !isError ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center" data-testid="empty-explore">
             <Compass className="w-10 h-10 mx-auto text-primary" />

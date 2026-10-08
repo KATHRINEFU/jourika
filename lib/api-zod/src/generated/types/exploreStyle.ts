@@ -5,12 +5,14 @@
  * Jourika API — illustrated travel-map generator
  * OpenAPI spec version: 0.1.0
  */
+import type { ExploreStyleOrigin } from "./exploreStyleOrigin";
 
 export interface ExploreStyle {
   id: string;
   title: string;
   description: string;
   author: string;
+  origin: ExploreStyleOrigin;
   sourceUrl: string;
   promptSourceUrl: string;
   originalPrompt: string;

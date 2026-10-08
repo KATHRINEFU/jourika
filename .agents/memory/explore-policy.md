@@ -2,11 +2,17 @@
 name: Explore discovery policy
 description: Prompt provenance and automatic-generation safeguards for Explore.
 ---
-Explore is for styles adapted from prompts actually published by creators, not prompts guessed from images.
+X-discovered Explore styles must be adapted from prompts actually published by creators, not prompts guessed from images. A separately labeled Jourika-authored starter collection is allowed.
 
-**Why:** The feature promises source attribution and a transparent original-to-travel-map adaptation. A plausible reconstruction would misrepresent the creator's published instructions.
+**Why:** X attribution promises a transparent original-to-travel-map adaptation. The user also requested a usable gallery of familiar visual looks; authored starter prompts must not be misrepresented as retrieved or currently trending X prompts.
 
-**How to apply:** Skip inaccessible or prompt-less posts rather than inventing source prompts. Keep original post engagement attribution separate from the author's prompt-reply link.
+**How to apply:** Skip inaccessible or prompt-less X posts rather than inventing sources. Keep original post engagement separate from the author's prompt-reply link. Curated cards must have explicit provenance and no invented X sources or metrics.
+
+An explicitly requested one-time starter-gallery generation batch is separate from autonomous daily X discovery. Reopening the gallery, restarting, or publishing must reuse existing samples, not regenerate them.
+
+**Why:** The user requested one image per curated style, while the daily discovery budget protects ongoing automated spending. Those are different scopes, not permission for an unbounded recurring curated batch.
+
+**How to apply:** Require an explicit bounded setup action for new curated sample generation; normal startup may restore metadata for existing stored objects but must not make paid image calls.
 
 Autonomous sample generation must cap paid attempts, including failures, and use a durable cross-instance claim. Recovery from a provider-access failure may retry discovery only before any paid image attempts.
 

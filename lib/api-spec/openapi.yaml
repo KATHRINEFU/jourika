@@ -351,7 +351,7 @@ components:
   schemas:
     ExploreStyle:
       type: object
-      required: [id, title, description, author, sourceUrl, promptSourceUrl, originalPrompt, adaptedPrompt, sampleItinerary, imageUrl, likes, reposts, score, discoveredAt]
+      required: [id, title, description, origin, author, sourceUrl, promptSourceUrl, originalPrompt, adaptedPrompt, sampleItinerary, imageUrl, likes, reposts, score, discoveredAt]
       properties:
         id:
           type: string
@@ -361,6 +361,9 @@ components:
           type: string
         author:
           type: string
+        origin:
+          type: string
+          enum: [x, curated]
         sourceUrl:
           type: string
         promptSourceUrl:
@@ -445,6 +448,12 @@ components:
         previewEmoji:
           type: string
           description: Emoji representing the style
+        previewImageUrl:
+          type: string
+          description: Sample itinerary image for a published Explore style
+        origin:
+          type: string
+          enum: [preset, curated, x]
         translations:
           type: object
           description: Map of language code to localized name/description

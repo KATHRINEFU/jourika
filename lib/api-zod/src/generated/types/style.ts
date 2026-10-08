@@ -5,6 +5,7 @@
  * Jourika API — illustrated travel-map generator
  * OpenAPI spec version: 0.1.0
  */
+import type { StyleOrigin } from "./styleOrigin";
 import type { StyleTranslations } from "./styleTranslations";
 
 export interface Style {
@@ -14,6 +15,9 @@ export interface Style {
   promptSuffix: string;
   /** Emoji representing the style */
   previewEmoji: string;
+  /** Sample itinerary image for a published Explore style */
+  previewImageUrl?: string;
+  origin?: StyleOrigin;
   /** Map of language code to localized name/description */
   translations: StyleTranslations;
 }
