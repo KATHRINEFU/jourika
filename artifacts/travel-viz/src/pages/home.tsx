@@ -16,6 +16,7 @@ import { ShareMenu, ActionsMenu, InlineTitle, type JourneyActionLabels } from "@
 import { RevealScreen, type RevealLabels } from "@/components/reveal-screen";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { readItineraryDraft, saveItineraryDraft } from "@/lib/itinerary-draft";
+import { StyleOptions } from "@/components/style-options";
 import { TravelQuiz, type QuizResult } from "@/components/travel-quiz";
 
 // Feature flag — temporarily hidden while we decide whether the quiz adds
@@ -890,6 +891,8 @@ export default function Home() {
   const { data: styles, isLoading: isLoadingStyles } = useGetStyles({
     query: { queryKey: getGetStylesQueryKey() }
   });
+  const defaultStyles = (styles ?? []).filter((style) => !style.origin || style.origin === "preset");
+  const galleryStyles = (styles ?? []).filter((style) => style.origin === "curated" || style.origin === "x");
 
   const { data: history, isLoading: isLoadingHistory } = useGetGenerationHistory({
     query: { queryKey: getGetGenerationHistoryQueryKey() }
@@ -1306,40 +1309,41 @@ export default function Home() {
                       {[1,2,3,4,5,6,7,8,9,10,11,12].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                      {styles?.map((style) => {
-                        const tr = getStyleTranslation(style, language);
-                        const previewUrl = style.previewImageUrl || STYLE_PREVIEW_URLS[style.id];
-                        return (
-                          <button
-                            key={style.id}
-                            data-testid={`style-card-${style.id}`}
-                            aria-pressed={selectedStyleId === style.id}
-                            onClick={() => setSelectedStyleId(style.id)}
-                            title={tr.name}
-                            className={`group relative text-center p-1.5 rounded-xl transition-all duration-200 border-2 ${
-                              selectedStyleId === style.id
-                                ? "border-primary bg-primary/5 shadow-sm"
-                                : "border-transparent bg-muted hover:bg-muted/80"
-                            }`}
-                          >
-                            <div className="aspect-square w-3/4 mx-auto mb-1.5 rounded-lg overflow-hidden bg-muted/60 flex items-center justify-center">
-                              {previewUrl ? (
-                                <img
-                                  src={previewUrl}
-                                  alt=""
-                                  loading="lazy"
-                                  draggable={false}
-                                  className={`w-full h-full ${style.previewImageUrl ? "object-contain" : "object-cover"} transition-transform duration-200 group-hover:scale-[1.04]`}
-                                />
-                              ) : (
-                                <span className="text-2xl" aria-hidden>{style.previewEmoji}</span>
-                              )}
-                            </div>
-                            <div className="font-semibold text-[11px] leading-tight line-clamp-2">{tr.name}</div>
-                          </button>
-                        );
-                      })}
+                    <div className="space-y-5">
+                      <section aria-labelledby="default-styles-heading" data-testid="section-default-styles">
+                        <h3 id="default-styles-heading" className="text-sm font-medium mb-2">
+                          {language === "zh" ? "默认风格" : "Default styles"}
+                        </h3>
+                        <StyleOptions
+                          styles={defaultStyles}
+                          selectedId={selectedStyleId}
+                          onSelect={setSelectedStyleId}
+                          getLabel={(style) => getStyleTranslation(style, language).name}
+                          presetPreviews={STYLE_PREVIEW_URLS}
+                        />
+                      </section>
+                      {galleryStyles.length > 0 && (
+                        <section aria-labelledby="gallery-styles-heading" className="border-t border-border pt-4" data-testid="section-gallery-styles">
+                          <div className="flex items-center justify-between gap-3 mb-1">
+                            <h3 id="gallery-styles-heading" className="text-sm font-medium">
+                              {language === "zh" ? "探索风格图库" : "Explore gallery"}
+                            </h3>
+                            <Link href="/explore" className="text-xs text-primary hover:underline" data-testid="link-full-style-gallery">
+                              {language === "zh" ? "查看完整图库" : "View full gallery"}
+                            </Link>
+                          </div>
+                          <p className="text-xs text-muted-foreground mb-3">
+                            {language === "zh" ? "精选及 X 上发现的旅行地图风格，与默认风格独立展示。" : "Curated and X-discovered map styles, separate from the default collection."}
+                          </p>
+                          <StyleOptions
+                            styles={galleryStyles}
+                            selectedId={selectedStyleId}
+                            onSelect={setSelectedStyleId}
+                            getLabel={(style) => getStyleTranslation(style, language).name}
+                            presetPreviews={STYLE_PREVIEW_URLS}
+                          />
+                        </section>
+                      )}
                     </div>
                   )}
                 </div>

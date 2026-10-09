@@ -25,3 +25,9 @@ Do not silently change the main website's publishing compute type to guarantee b
 **Why:** Always-on computing changes the operating cost and behavior of the existing website. Autoscale catch-up is not the same as a guaranteed idle-time daily job.
 
 **How to apply:** Explain the distinction and obtain the user's publishing choice before enabling always-on computing or moving the daily worker to a separate scheduled environment.
+
+Keep Explore gallery styles in a separate section from the default presets in the itinerary generator.
+
+**Why:** The user explicitly requested that the gallery not be mixed into the default style collection.
+
+**How to apply:** Preserve the existing presets and group curated/X-discovered styles separately, while allowing a single selected style from either group to drive generation.
