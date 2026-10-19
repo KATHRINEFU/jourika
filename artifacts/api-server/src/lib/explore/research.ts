@@ -1,7 +1,7 @@
 import { db, exploreObservationsTable, exploreStylesTable } from "@workspace/db";
 import { desc, eq, gt } from "drizzle-orm";
 import { logger } from "../logger";
-import { discoverCandidates, postText, XAccessError, type Candidate } from "./x-discovery";
+import { discoverCandidates, lookupReviewCandidates, postText, XAccessError, type Candidate } from "./x-discovery";
 import { reviewSourceVisual } from "./visual-review";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
 import { rankStyleEvidence, styleKey, textFingerprint, type Observation } from "./trend-ranking";
@@ -43,11 +43,16 @@ export function selectVisualCandidates(candidates: Candidate[]) {
   return chosen;
 }
 
-export async function collectStyleResearch(day: string) {
-  const candidates = await discoverCandidates(() => reserveResearchCall(day, "search"));
+export async function collectStyleResearch(day: string, options?: {
+  recoveryPostIds?: string[]; onSelected?: (ids: string[]) => Promise<void>;
+}) {
+  const candidates = options?.recoveryPostIds
+    ? await lookupReviewCandidates(options.recoveryPostIds, () => reserveResearchCall(day, "x"))
+    : await discoverCandidates(() => reserveResearchCall(day, "search"));
   const previous = await readObservations();
   const known = new Map(previous.map((o) => [o.postId, o]));
   const selected = selectVisualCandidates(candidates);
+  await options?.onSelected?.(selected.map((candidate) => candidate.post.id));
   const refreshed: Observation[] = [];
   for (const candidate of selected) {
     try {

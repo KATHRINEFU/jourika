@@ -20,12 +20,12 @@ function load(relative, imports, globals = {}) {
 }
 
 function worker({ imageFails = false, noPrompts = false, searchFails = false, qualityFails = false, sameStyle = false } = {}) {
-  const runs = [], styles = [];
+  const runs = [], styles = [], manualRuns = [];
   const table = (name) => Object.assign({ table: name }, Object.fromEntries([
     "day", "status", "startedAt", "discoveryRetries", "imageAttempts", "generated", "postId", "id", "score", "discoveredAt",
   ].map((key) => [key, key])));
-  const runTable = table("runs"), styleTable = table("styles");
-  const rows = (t) => t.table === "runs" ? runs : styles;
+  const runTable = table("runs"), styleTable = table("styles"), manualTable = table("manual");
+  const rows = (t) => t.table === "runs" ? runs : t.table === "manual" ? manualRuns : styles;
   const drizzle = {
     eq: (key, value) => (row) => row[key] === value,
     lt: (key, value) => (row) => row[key] < value,
@@ -41,8 +41,8 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
         onConflictDoNothing: () => ({
           returning: async () => {
             const data = rows(t);
-            if (data.some((r) => t === runTable ? r.day === v.day : r.postId === v.postId)) return [];
-            const row = { status: t === runTable ? "running" : "pending", imageAttempts: 0, discoveryRetries: 0,
+            if (data.some((r) => t !== styleTable ? r.day === v.day : r.postId === v.postId)) return [];
+            const row = { status: t !== styleTable ? "running" : "pending", imageAttempts: 0, discoveryRetries: 0,
               startedAt: new Date(), discoveredAt: new Date(), ...v };
             data.push(row);
             return [row];
@@ -84,7 +84,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   const ranking = load("trend-ranking.ts", {});
   const refresh = load("refresh.ts", {
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
-    "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable },
+    "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable, exploreManualRunsTable: manualTable },
     "drizzle-orm": drizzle,
     "@workspace/integrations-openai-ai-server/image": { generateImageBuffer: async (_p, _s, _q, options) => {
       imageCalls++; assert.equal(options.maxRetries, 0);
@@ -120,7 +120,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
       ResearchBudgetError: class ResearchBudgetError extends Error {} },
     "./visual-review": { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async () => ({ pass: !qualityFails }) },
   });
-  return { refresh, runs, styles, get imageCalls() { return imageCalls; }, get sourceCalls() { return sourceCalls; } };
+  return { refresh, runs, styles, manualRuns, get imageCalls() { return imageCalls; }, get sourceCalls() { return sourceCalls; } };
 }
 
 test("hard limit: three image attempts; concurrent daily claims do not duplicate paid calls", async () => {
@@ -167,16 +167,73 @@ test("X access failure is explicit; recovery retries are admin-only and bounded"
 
 test("prompt adaptation rejects invented original prompts", async () => {
   const sources = [{ id: "123", text: "Here is a published prompt with enough words for an actual illustration technique." }];
-  const make = (originalPrompt) => load("adapt-prompt.ts", {
+  const make = (originalPrompt, metadata = {}) => load("adapt-prompt.ts", {
     "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
       create: async () => ({ choices: [{ message: { content: JSON.stringify({
         usable: true, sourceId: "123", originalPrompt, title: "Paper", description: "Layered paper map",
         adaptedPrompt: "Adapted illustrated travel itinerary map styling with readable labels and every stop included. ".repeat(2),
+        ...metadata,
       }) } }] }),
     } } } },
   });
   assert.equal(await make("A fabricated prompt that is definitely not present in the source post.").adaptPrompt(sources), null);
   assert.ok(await make(sources[0].text).adaptPrompt(sources));
+  const normalized = await make(sources[0].text, { title: "T".repeat(100), description: "D".repeat(500) }).adaptPrompt(sources);
+  assert.equal(normalized.title.length, 80);
+  assert.equal(normalized.description.length, 300);
+  assert.equal(normalized.originalPrompt, sources[0].text, "Verbatim provenance must never be truncated");
+});
+
+test("release snapshot imports are additive and cannot lower budgets or overwrite production content", async () => {
+  const z = apiRequire("zod/v4").z;
+  const tables = Object.fromEntries(["styles", "runs", "observations", "manual"].map((name) => [name,
+    Object.assign({ name }, Object.fromEntries(["id", "day", "postId", "imageAttempts", "recoveryAttempts",
+      "discoveryRetries", "xRequests", "searchRequests", "analysisRequests"].map(k => [k, k])))]));
+  const stored = { styles: [{ id: "old", postId: "p", title: "Production title" }], observations: [],
+    runs: [{ day: "2026-10-19", imageAttempts: 3, xRequests: 10, searchRequests: 2, analysisRequests: 25, discoveryRetries: 1 }],
+    manual: [{ day: "2026-10-19", imageAttempts: 1, recoveryAttempts: 1 }] };
+  const tx = { insert: table => ({ values: row => {
+    const data = stored[table.name];
+    const key = table.name === "styles" ? "id" : table.name === "observations" ? "postId" : "day";
+    let result;
+    const insert = () => {
+      if (result) return result;
+      if (data.some(r => r[key] === row[key] || (table.name === "styles" && r.postId === row.postId))) return result = [];
+      data.push({ ...row });
+      return result = [{ id: row.id }];
+    };
+    return {
+      onConflictDoNothing: () => ({ returning: async () => insert(), then: resolve => Promise.resolve(insert()).then(resolve) }),
+      onConflictDoUpdate: async ({ set }) => {
+        const existing = data.find(r => r[key] === row[key]);
+        if (!existing) return insert();
+        Object.keys(set).forEach(k => { existing[k] = Math.max(existing[k] ?? 0, row[k] ?? 0); });
+      },
+    };
+  } }) };
+  const schema = z.any();
+  const api = load("seed-snapshot.ts", {
+    "@workspace/db": { db: { transaction: fn => fn(tx) },
+      exploreStylesTable: tables.styles, exploreRunsTable: tables.runs,
+      exploreObservationsTable: tables.observations, exploreManualRunsTable: tables.manual,
+      exploreStyleSnapshotSchema: schema, exploreRunSnapshotSchema: schema,
+      exploreObservationSnapshotSchema: schema, exploreManualRunSnapshotSchema: schema },
+    "drizzle-orm": { sql: () => null },
+  });
+  const seed = { version: 1, generatedAt: null,
+    styles: [{ id: "old", postId: "p", title: "Stale title" }, { id: "new", postId: "q", title: "Imported style" }],
+    observations: [{ postId: "q", evidence: {} }],
+    runs: [{ day: "2026-10-19", imageAttempts: 0, xRequests: 2, searchRequests: 1, analysisRequests: 5, discoveryRetries: 0 }],
+    manualRuns: [{ day: "2026-10-19", imageAttempts: 0, recoveryAttempts: 0 }] };
+  assert.equal((await api.restoreExploreSnapshot(seed)).insertedStyles, 1);
+  assert.equal((await api.restoreExploreSnapshot(seed)).insertedStyles, 0);
+  assert.equal(stored.styles[0].title, "Production title");
+  assert.equal(stored.styles.length, 2);
+  assert.equal(stored.observations.length, 1);
+  assert.equal(stored.runs[0].imageAttempts, 3);
+  assert.equal(stored.runs[0].analysisRequests, 25);
+  assert.equal(stored.manual[0].imageAttempts, 1);
+  assert.equal(stored.manual[0].recoveryAttempts, 1);
 });
 
 test("gallery styles resolve only published IDs and use their server-owned map prompts", async () => {
@@ -253,6 +310,20 @@ test("quality rejection is unpublished, uses the attempt budget, and does not re
   assert.equal(w.runs[0].imageAttempts, 1);
   assert.equal(w.styles.filter((s) => s.status === "ready").length, 0);
   assert.equal(await w.refresh.refreshExplore(true, true), "already-attempted");
+});
+
+test("authorized manual test has its own one-attempt ledger and never resets the daily budget", async () => {
+  const w = worker({ imageFails: true });
+  w.runs.push({ day: new Date().toISOString().slice(0, 10), status: "partial",
+    imageAttempts: 3, generated: 3 });
+  const result = await w.refresh.runOneTimeExploreTest();
+  assert.equal(w.imageCalls, 1);
+  assert.equal(result.imageAttempts, 1);
+  assert.equal(w.runs[0].imageAttempts, 3);
+  assert.equal(w.runs[0].generated, 3);
+  assert.equal(w.runs[0].status, "partial");
+  await assert.rejects(w.refresh.runOneTimeExploreTest(), /already claimed/);
+  assert.equal(w.imageCalls, 1, "Restarting the manual test cannot repeat a paid call");
 });
 
 const clock = new Date("2026-10-20T12:00:00Z");
@@ -381,6 +452,12 @@ test("all map quality gates must pass; untrusted image hosts are never fetched",
     await assert.rejects(visual.reviewSourceVisual({ imageUrl: url, post: { text: "" } }), /Only X-hosted/);
   }
   assert.equal(fetchCalls, 0);
+  const normalized = visual.parseSourceReview({ usable: true, originalArtwork: true,
+    title: "T".repeat(100), description: "D".repeat(500), technique: "watercolor",
+    composition: "scene", palette: "pastel" });
+  assert.equal(normalized.title.length, 80);
+  assert.equal(normalized.description.length, 300);
+  assert.throws(() => visual.parseSourceReview({ ...normalized, technique: "invented" }));
 });
 
 test("research caps are atomic across concurrent claims and spent slots remain spent", async () => {

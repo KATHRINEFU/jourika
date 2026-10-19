@@ -19,8 +19,8 @@ const adaptationSchema = z.object({
   usable: z.boolean(),
   sourceId: z.string(),
   originalPrompt: z.string().max(16000),
-  title: z.string().min(1).max(80),
-  description: z.string().min(1).max(300),
+  title: z.string().min(1).transform((value) => value.slice(0, 80)),
+  description: z.string().min(1).transform((value) => value.slice(0, 300)),
   adaptedPrompt: z.string().max(12000),
 });
 
@@ -44,6 +44,7 @@ Find an actual image-generation prompt explicitly published by the author. Ignor
 When observedVisualStyle is supplied, the published prompt must match that visually observed technique.
 Reject contradictory or unrelated prompts; never invent missing instructions to force a match.
 Return only JSON: usable (boolean), sourceId (string), originalPrompt (verbatim contiguous quote from the source post), title (short English style name), description (English description), adaptedPrompt (a reusable English image-generation style instruction).
+Keep title under 80 characters and description under 300 characters.
 For unusable posts return usable:false, sourceId:"", originalPrompt:"", title:"Unavailable", description:"No published prompt", adaptedPrompt:"".
 Never invent an original prompt. Only mark usable:true for a published prompt with meaningful visual styling.
 Adapt the visual treatment (materials, composition, lighting, palette, illustration technique) into an illustrated TRAVEL ITINERARY MAP, replacing unrelated subjects and compositions.

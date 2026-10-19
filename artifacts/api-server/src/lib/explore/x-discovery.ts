@@ -62,6 +62,31 @@ export function engagementScore(post: XPost): number {
     2 * (metrics?.quote_count || 0) + 2 * (metrics?.bookmark_count || 0);
 }
 
+function imageCandidates(result: XResponse): Candidate[] {
+  const users = new Map(result.includes?.users?.map((u) => [u.id, u]) || []);
+  const media = new Map(result.includes?.media?.map((m) => [m.media_key, m]) || []);
+  return (result.data ?? []).flatMap((post) => {
+    const user = users.get(post.author_id || "");
+    const photo = post.attachments?.media_keys?.map((key) => media.get(key))
+      .find((m) => m?.type === "photo" && m.url);
+    return !user || !photo?.url || postText(post).length < 40 ? [] : [{
+      post, author: user.username, score: engagementScore(post),
+      followers: user.public_metrics?.followers_count ?? 0, imageUrl: photo.url,
+    }];
+  });
+}
+
+export async function lookupReviewCandidates(ids: string[], beforeRequest: () => Promise<void>) {
+  if (!ids.length || ids.length > 4 || ids.some((id) => !/^\d{1,30}$/.test(id))) {
+    throw new Error("Format recovery accepts at most four previously reviewed post IDs.");
+  }
+  const params = new URLSearchParams({
+    ids: ids.join(","), "tweet.fields": "author_id,conversation_id,created_at,public_metrics,note_tweet,attachments",
+    expansions: "author_id,attachments.media_keys", "user.fields": "username,public_metrics", "media.fields": "url,type",
+  });
+  return imageCandidates(await xRequest(`/2/tweets?${params}`, beforeRequest));
+}
+
 export async function discoverCandidates(beforeRequest?: () => Promise<void>): Promise<Candidate[]> {
   const candidates = new Map<string, Candidate>();
   for (const [index, query] of DISCOVERY_QUERIES.entries()) {
@@ -83,15 +108,8 @@ export async function discoverCandidates(beforeRequest?: () => Promise<void>): P
     if (result.errors?.length && !result.data?.length) {
       throw new Error("X search returned errors without usable results.");
     }
-    const users = new Map(result.includes?.users?.map((u) => [u.id, u]) || []);
-    const media = new Map(result.includes?.media?.map((m) => [m.media_key, m]) || []);
-    for (const post of (result.data ?? []).slice(0, 50)) {
-      const user = users.get(post.author_id || "");
-      const photo = post.attachments?.media_keys?.map((key) => media.get(key))
-        .find((m) => m?.type === "photo" && m.url);
-      if (!user || !photo?.url || postText(post).length < 40) continue;
-      candidates.set(post.id, { post, author: user.username, score: engagementScore(post),
-        followers: user.public_metrics?.followers_count ?? 0, imageUrl: photo.url });
+    for (const candidate of imageCandidates({ ...result, data: (result.data ?? []).slice(0, 50) })) {
+      candidates.set(candidate.post.id, candidate);
     }
   }
   return [...candidates.values()];

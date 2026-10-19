@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, exploreRunsTable, exploreStylesTable } from "@workspace/db";
+import { db, exploreRunsTable, exploreStylesTable, exploreManualRunsTable } from "@workspace/db";
 import { and, desc, eq, gt, lt, sql, or } from "drizzle-orm";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { batchProcess } from "@workspace/integrations-openai-ai-server/batch";
@@ -25,20 +25,31 @@ export function nextRefreshDate(now = new Date()) {
   return next;
 }
 
-async function processRun(day: string) {
+async function processRun(day: string, manual = false, recoveryPostIds?: string[]) {
+  const imageLimit = manual ? 1 : DAILY_LIMIT;
+  type RunUpdate = Partial<Pick<typeof exploreRunsTable.$inferInsert,
+    "status" | "message" | "generated" | "imageAttempts" | "finishedAt">>;
+  const updateRun = (values: RunUpdate) => manual
+    ? db.update(exploreManualRunsTable).set(values).where(eq(exploreManualRunsTable.day, day))
+    : db.update(exploreRunsTable).set(values).where(eq(exploreRunsTable.day, day));
   let generated = 0;
   let attempts = 0;
   let failed = 0;
   let stopped = false;
   try {
     if (!process.env.OPENAI_API_KEY) throw new Error("Explore requires the existing direct GPT Image 2 connection.");
-    const research = await collectStyleResearch(day);
+    const research = await collectStyleResearch(day, manual ? {
+      recoveryPostIds,
+      onSelected: recoveryPostIds ? undefined : async (ids) => {
+        await db.update(exploreManualRunsTable).set({ sourcePostIds: ids }).where(eq(exploreManualRunsTable.day, day));
+      },
+    } : undefined);
     const attemptedKeys = new Set<string>();
     const catalogue = research.published.map((s) => `${s.title}: ${s.description}`);
     // Serial execution keeps paid generation bounded. The batch helper has no
     // retries here: one failed image still consumes a daily image attempt.
     await batchProcess(research.eligible, async ({ candidate, observation, evidence }) => {
-      if (stopped || attempts >= DAILY_LIMIT) return;
+      if (stopped || attempts >= imageLimit) return;
       if (attemptedKeys.has(evidence.styleKey)) return;
       try {
         const sources = await promptSources(candidate, () => reserveResearchCall(day, "x"));
@@ -68,15 +79,16 @@ async function processRun(day: string) {
         }).onConflictDoNothing().returning({ id: exploreStylesTable.id });
         if (!inserted) return;
         attemptedKeys.add(evidence.styleKey);
-        attempts++;
-        await db.update(exploreRunsTable).set({ imageAttempts: attempts }).where(eq(exploreRunsTable.day, day));
         try {
+          // Reserve the QA slot before spending on an image.
+          await reserveResearchCall(day, "analysis");
+          attempts++;
+          await updateRun({ imageAttempts: attempts });
           const image = await generateImageBuffer(
             `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${adapted.adaptedPrompt}\n\nFINAL CHECK: Draw a complete itinerary map, not the unrelated source subject. Geography and legibility override decoration.`,
             "1536x1024", "medium", { maxRetries: 0, timeout: 300000 },
           );
           if (!image.length) throw new Error("Image generation returned no image.");
-          await reserveResearchCall(day, "analysis");
           const quality = await reviewGeneratedMap(image,
             JSON.stringify({ adaptedPrompt: adapted.adaptedPrompt, observedVisualStyle: observation.visual }), catalogue);
           if (!passesMapQuality(quality)) {
@@ -92,7 +104,7 @@ async function processRun(day: string) {
           }).where(eq(exploreStylesTable.id, id));
           catalogue.push(`${adapted.title}: ${adapted.description}`);
           generated++;
-          await db.update(exploreRunsTable).set({ generated }).where(eq(exploreRunsTable.day, day));
+          await updateRun({ generated });
         } catch (error) {
           await db.update(exploreStylesTable).set({ status: "failed" }).where(eq(exploreStylesTable.id, id));
           throw error;
@@ -108,7 +120,7 @@ async function processRun(day: string) {
         }
       }
     }, { concurrency: 1, retries: 0 });
-    await db.update(exploreRunsTable).set({
+    await updateRun({
       status: failed ? "partial" : "success",
       message: failed
         ? `Published ${generated} samples. Some candidates could not be processed; no failed images are shown.`
@@ -117,16 +129,44 @@ async function processRun(day: string) {
           : "Research saved. No new style passed both the published-prompt and map-quality gates. Existing samples are kept.",
       generated,
       finishedAt: new Date(),
-    }).where(eq(exploreRunsTable.day, day));
+    });
   } catch (error) {
     logger.error({ err: error }, "Explore daily refresh failed");
-    await db.update(exploreRunsTable).set({
+    await updateRun({
       status: generated ? "partial" : "error",
       message: error instanceof ResearchBudgetError ? error.message : publicFailure(error),
       generated,
       finishedAt: new Date(),
-    }).where(eq(exploreRunsTable.day, day));
+    });
   }
+}
+
+// Not exposed to public routes or the scheduler. Only the explicit CLI invokes
+// this, after operator authorization. Daily search/analysis limits still apply.
+export async function runOneTimeExploreTest(recoveryPostIds?: string[]) {
+  const day = utcDay();
+  await db.insert(exploreRunsTable).values({ day, status: "success",
+    message: "Daily budget ledger initialized by an authorized manual test." }).onConflictDoNothing();
+  const [daily] = await db.select().from(exploreRunsTable).where(eq(exploreRunsTable.day, day));
+  if (daily?.status === "running") throw new Error("A daily discovery run is active; do not run concurrently.");
+  if (recoveryPostIds) {
+    const [existing] = await db.select().from(exploreManualRunsTable).where(eq(exploreManualRunsTable.day, day));
+    if (!existing || !recoveryPostIds.length || recoveryPostIds.length > 4 ||
+      recoveryPostIds.some((id) => !existing.sourcePostIds.includes(id)) || existing.status === "running") {
+      throw new Error("Recovery must use at most four sources from this completed test.");
+    }
+    const [claim] = await db.update(exploreManualRunsTable).set({
+      status: "running", recoveryAttempts: sql`${exploreManualRunsTable.recoveryAttempts} + 1`,
+    }).where(and(eq(exploreManualRunsTable.day, day), eq(exploreManualRunsTable.status, existing.status),
+      eq(exploreManualRunsTable.imageAttempts, 0), lt(exploreManualRunsTable.recoveryAttempts, 1))).returning();
+    if (!claim) throw new Error("Recovery was already used, or an image was already attempted; no further calls allowed.");
+  } else {
+    const [claim] = await db.insert(exploreManualRunsTable).values({ day }).onConflictDoNothing().returning();
+    if (!claim) throw new Error("The authorized one-image test was already claimed today; it will not be repeated.");
+  }
+  await processRun(day, true, recoveryPostIds);
+  const [result] = await db.select().from(exploreManualRunsTable).where(eq(exploreManualRunsTable.day, day));
+  return result;
 }
 
 export async function refreshExplore(wait = false, retryDiscovery = false): Promise<"started" | "running" | "already-attempted"> {

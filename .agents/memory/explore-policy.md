@@ -8,11 +8,11 @@ X-discovered Explore styles must be adapted from prompts actually published by c
 
 **How to apply:** Skip inaccessible or prompt-less X posts rather than inventing sources. Keep original post engagement separate from the author's prompt-reply link. Curated cards must have explicit provenance and no invented X sources or metrics.
 
-An explicitly requested one-time starter-gallery generation batch is separate from autonomous daily X discovery. Reopening the gallery, restarting, or publishing must reuse existing samples, not regenerate them.
+An explicitly requested one-time starter-gallery generation batch or manual discovery test is separate from autonomous daily X discovery. Reopening the gallery, restarting, or publishing must reuse saved results, not regenerate them.
 
-**Why:** The user requested one image per curated style, while the daily discovery budget protects ongoing automated spending. Those are different scopes, not permission for an unbounded recurring curated batch.
+**Why:** The user requested one image per curated style and explicitly wants paid development-test results saved for production reuse. The daily discovery budget protects ongoing automated spending. These are separate scopes, not permission for an unbounded recurring batch.
 
-**How to apply:** Require an explicit bounded setup action for new curated sample generation; normal startup may restore metadata for existing stored objects but must not make paid image calls.
+**How to apply:** Require explicit bounded authorization for extra manual image attempts. Preserve evidence, object-storage references, and spent-call ledgers when transferring results. Import Explore data additively without overwriting existing production records or lowering counters. Schema synchronization belongs to Publish, not custom production DDL.
 
 Autonomous sample generation must cap paid attempts, including failures, and use a durable cross-instance claim. Recovery from a provider-access failure may retry discovery only before any paid image attempts.
 

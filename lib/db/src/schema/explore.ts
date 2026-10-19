@@ -1,5 +1,5 @@
 import { pgTable, text, integer, timestamp, date, jsonb } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
 export const exploreStylesTable = pgTable("explore_styles", {
@@ -50,3 +50,30 @@ export const exploreObservationsTable = pgTable("explore_observations", {
 });
 export const insertExploreObservationSchema = createInsertSchema(exploreObservationsTable);
 export type InsertExploreObservation = z.infer<typeof insertExploreObservationSchema>;
+
+// Explicit, operator-authorized test runs have a separate durable ledger.
+// A unique UTC day prevents repeating the one-extra-image test after a restart.
+export const exploreManualRunsTable = pgTable("explore_manual_runs", {
+  day: date("day", { mode: "string" }).primaryKey(),
+  status: text("status").notNull().default("running"),
+  message: text("message"),
+  generated: integer("generated").notNull().default(0),
+  imageAttempts: integer("image_attempts").notNull().default(0),
+  recoveryAttempts: integer("recovery_attempts").notNull().default(0),
+  sourcePostIds: jsonb("source_post_ids").$type<string[]>().notNull().default([]),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+});
+
+export const exploreStyleSnapshotSchema = createSelectSchema(exploreStylesTable, {
+  discoveredAt: z.coerce.date(),
+});
+export const exploreRunSnapshotSchema = createSelectSchema(exploreRunsTable, {
+  startedAt: z.coerce.date(), finishedAt: z.coerce.date().nullable(),
+});
+export const exploreObservationSnapshotSchema = createSelectSchema(exploreObservationsTable, {
+  observedAt: z.coerce.date(),
+});
+export const exploreManualRunSnapshotSchema = createSelectSchema(exploreManualRunsTable, {
+  startedAt: z.coerce.date(), finishedAt: z.coerce.date().nullable(),
+});
