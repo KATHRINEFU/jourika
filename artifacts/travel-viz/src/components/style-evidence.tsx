@@ -50,8 +50,7 @@ export function StyleWatch({ discoveries }: { discoveries: ExploreEvidence[] }) 
       <p className="text-xs uppercase tracking-widest text-primary">Research notebook</p>
       <h2 id="style-watch-title" className="mt-2 text-2xl">Style watch</h2>
       <p className="mt-2 mb-5 max-w-3xl text-sm text-muted-foreground">
-        Visually reviewed styles observed in our search sample. A popular post is not automatically a trend.
-        Observations can appear here without a reusable prompt or a published map sample.
+        Observed on X · not yet published map styles.
       </p>
       {discoveries.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

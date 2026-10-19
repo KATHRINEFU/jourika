@@ -2,11 +2,11 @@
 name: Explore discovery policy
 description: Prompt provenance and automatic-generation safeguards for Explore.
 ---
-X-discovered Explore styles must be adapted from prompts actually published by creators, not prompts guessed from images. A separately labeled Jourika-authored starter collection is allowed.
+Explore must show X-sourced discoveries only. Authored starter styles may remain stored and available elsewhere, but must not appear as cards on the Explore page.
 
-**Why:** X attribution promises a transparent original-to-travel-map adaptation. The user also requested a usable gallery of familiar visual looks; authored starter prompts must not be misrepresented as retrieved or currently trending X prompts.
+**Why:** The user explicitly removed non-X cards from Explore. X attribution promises a transparent original-to-travel-map adaptation, not a mixed starter catalogue.
 
-**How to apply:** Skip inaccessible or prompt-less X posts rather than inventing sources. Keep original post engagement separate from the author's prompt-reply link. Curated cards must have explicit provenance and no invented X sources or metrics.
+**How to apply:** Filter Explore by explicit X provenance, without deleting authored styles or changing the default picker. Skip inaccessible or prompt-less X posts rather than inventing sources. Keep original post engagement separate from the author's prompt-reply link.
 
 An explicitly requested one-time starter-gallery generation batch or manual discovery test is separate from autonomous daily X discovery. Reopening the gallery, restarting, or publishing must reuse saved results, not regenerate them.
 
@@ -37,3 +37,9 @@ Treat style popularity, published-prompt availability, and map suitability as se
 **Why:** The user approved evidence-led discovery rather than a leaderboard of high-engagement posts. A viral single post does not establish multi-creator adoption; missing collection history must not be replaced by inferred growth.
 
 **How to apply:** Label uncertainty honestly, keep prompt-less observations separate from reusable styles, and describe generated-map review as AI-assisted screening rather than human approval or verified cartographic accuracy.
+
+Source-style fidelity is a product requirement, not satisfied merely by a valid source link and a readable map.
+
+**Why:** The user flagged the earlier three X-based samples as visually unrelated to the source prompts. Subject-specific, video-only, and reference-photo-dependent prompts cannot be mechanically turned into generic maps and called faithful adaptations.
+
+**How to apply:** Preserve defining materials and composition, reject unsuitable sources, and do not invent itinerary days or stops. Compare against the actual source visual treatment before claiming fidelity. Keep older unverified samples explicitly experimental.

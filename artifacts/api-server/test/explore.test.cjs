@@ -511,3 +511,39 @@ test("research UI shows honest cold-start, observation-only and AI-quality discl
   assert.match(checked, /verified verbatim/);
   assert.match(checked, /not human approval or verified map accuracy/);
 });
+
+test("Explore shows X-only samples without the large explainer and preserves source/prompt controls", () => {
+  const travelRequire = createRequire(path.resolve(__dirname, "../../travel-viz/package.json"));
+  const React = travelRequire("react");
+  const { renderToStaticMarkup } = travelRequire("react-dom/server");
+  const source = { id: "x-sample", origin: "x", title: "X sample", description: "Source treatment",
+    author: "creator", sourceUrl: "https://x.com/creator/status/123",
+    promptSourceUrl: "https://x.com/creator/status/124", originalPrompt: "Verbatim source prompt",
+    adaptedPrompt: "Experimental map prompt", sampleItinerary: "Sample itinerary",
+    imageUrl: "/api/explore/styles/x-sample/image", likes: 10, reposts: 2, score: 20 };
+  const data = { styles: [source, { ...source, id: "curated", origin: "curated", title: "Authored starter" },
+    { ...source, id: "unknown", origin: undefined, title: "Unknown provenance" }],
+    status: "success", rankingDescription: "Long methodology that must not appear" };
+  const page = load("../../../../travel-viz/src/pages/explore.tsx", {
+    react: React, "react/jsx-runtime": travelRequire("react/jsx-runtime"),
+    wouter: { Link: ({ children, ...props }) => React.createElement("a", props, children) },
+    "@workspace/api-client-react": { useGetExploreStyles: () => ({ data, refetch() {} }),
+      getGetExploreStylesQueryKey: () => ["/api/explore"] },
+    "lucide-react": travelRequire("lucide-react"),
+    "@/components/ui/button": { Button: ({ children, ...props }) => React.createElement("button", props, children) },
+    "@/components/ui/skeleton": { Skeleton: () => null },
+    "@/hooks/use-toast": { useToast: () => ({ toast() {} }) },
+    "@/components/style-evidence": { EvidenceBadge: () => null, StyleEvidence: () => null, StyleWatch: () => null },
+  });
+  let markup = renderToStaticMarkup(React.createElement(page.default));
+  assert.match(markup, /data-testid="card-style-x-sample"/);
+  assert.doesNotMatch(markup, /Authored starter|Unknown provenance|text-explore-explainer|text-ranking|details-research-method/);
+  assert.match(markup, /Experimental adaptation/);
+  assert.match(markup, /Verbatim source prompt/);
+  assert.match(markup, /https:\/\/x.com\/creator\/status\/123/);
+  assert.match(markup, /button-copy-prompt-x-sample/);
+  data.styles = data.styles.filter(s => s.origin !== "x");
+  markup = renderToStaticMarkup(React.createElement(page.default));
+  assert.match(markup, /No X samples published yet/);
+  assert.doesNotMatch(markup, /data-testid="card-style-/);
+});
