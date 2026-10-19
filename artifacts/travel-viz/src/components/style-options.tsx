@@ -6,11 +6,12 @@ type Props = {
   onSelect: (id: string) => void;
   getLabel: (style: Style) => string;
   presetPreviews: Record<string, string>;
+  fourColumns?: boolean;
 };
 
-export function StyleOptions({ styles, selectedId, onSelect, getLabel, presetPreviews }: Props) {
+export function StyleOptions({ styles, selectedId, onSelect, getLabel, presetPreviews, fourColumns = false }: Props) {
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+    <div className={fourColumns ? "grid grid-cols-4 gap-2" : "grid grid-cols-3 sm:grid-cols-4 gap-2"}>
       {styles.map((style) => {
         const name = getLabel(style);
         const previewUrl = style.previewImageUrl || presetPreviews[style.id];

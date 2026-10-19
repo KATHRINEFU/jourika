@@ -89,6 +89,14 @@ type Translation = {
   dateFormat: string;
 };
 
+// Retire these from the picker without losing labels or support for saved maps.
+const RETIRED_DEFAULT_STYLE_IDS = new Set([
+  "metro-transit",
+  "minimal-navigation",
+  "polaroid-scrapbook",
+  "cinematic-poster",
+]);
+
 const TRANSLATIONS: Record<LanguageCode, Translation> = {
   en: {
     title: "Jourika",
@@ -891,7 +899,9 @@ export default function Home() {
   const { data: styles, isLoading: isLoadingStyles } = useGetStyles({
     query: { queryKey: getGetStylesQueryKey() }
   });
-  const defaultStyles = (styles ?? []).filter((style) => !style.origin || style.origin === "preset");
+  const defaultStyles = (styles ?? []).filter((style) =>
+    (!style.origin || style.origin === "preset") && !RETIRED_DEFAULT_STYLE_IDS.has(style.id)
+  );
   const galleryStyles = (styles ?? []).filter((style) => style.origin === "curated" || style.origin === "x");
 
   const { data: history, isLoading: isLoadingHistory } = useGetGenerationHistory({
@@ -989,16 +999,18 @@ export default function Home() {
   }, [styleParam]);
   useEffect(() => {
     if (!styles || styles.length === 0) return;
+    const selectableStyles = styles.filter((style) => !RETIRED_DEFAULT_STYLE_IDS.has(style.id));
+    if (!selectableStyles.length) return;
     if (styleParam && appliedStyleParamRef.current !== styleParam) {
       appliedStyleParamRef.current = styleParam;
-      if (styles.some((s) => s.id === styleParam)) {
+      if (selectableStyles.some((s) => s.id === styleParam)) {
         setSelectedStyleId(styleParam);
         setStyleParamError(null);
         return;
       }
       setStyleParamError(styleParam);
     }
-    if (!selectedStyleId) setSelectedStyleId(styles[0].id);
+    if (!selectableStyles.some((s) => s.id === selectedStyleId)) setSelectedStyleId(selectableStyles[0].id);
   }, [styles, selectedStyleId, styleParam]);
 
   // Shared-link landing: when someone opens /api/share/:id the server
@@ -1305,8 +1317,8 @@ export default function Home() {
                     </div>
                   )}
                   {isLoadingStyles ? (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                      {[1,2,3,4,5,6,7,8,9,10,11,12].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
+                    <div className="grid grid-cols-4 gap-2">
+                      {[1,2,3,4,5,6,7,8].map(i => <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />)}
                     </div>
                   ) : (
                     <div className="space-y-5">
@@ -1316,6 +1328,7 @@ export default function Home() {
                         </h3>
                         <StyleOptions
                           styles={defaultStyles}
+                          fourColumns
                           selectedId={selectedStyleId}
                           onSelect={setSelectedStyleId}
                           getLabel={(style) => getStyleTranslation(style, language).name}
