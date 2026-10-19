@@ -1,4 +1,4 @@
-import { pgTable, text, integer, timestamp, date } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, date, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -19,6 +19,7 @@ export const exploreStylesTable = pgTable("explore_styles", {
   reposts: integer("reposts").notNull().default(0),
   score: integer("score").notNull().default(0),
   status: text("status").notNull().default("pending"),
+  evidence: jsonb("evidence"),
   discoveredAt: timestamp("discovered_at", { withTimezone: true }).notNull().defaultNow(),
 });
 export const exploreRunsTable = pgTable("explore_runs", {
@@ -28,6 +29,9 @@ export const exploreRunsTable = pgTable("explore_runs", {
   generated: integer("generated").notNull().default(0),
   imageAttempts: integer("image_attempts").notNull().default(0),
   discoveryRetries: integer("discovery_retries").notNull().default(0),
+  xRequests: integer("x_requests").notNull().default(0),
+  searchRequests: integer("search_requests").notNull().default(0),
+  analysisRequests: integer("analysis_requests").notNull().default(0),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 });
@@ -36,3 +40,13 @@ export type InsertExploreStyle = z.infer<typeof insertExploreStyleSchema>;
 export type ExploreStyleRow = typeof exploreStylesTable.$inferSelect;
 export const insertExploreRunSchema = createInsertSchema(exploreRunsTable).omit({ startedAt: true });
 export type InsertExploreRun = z.infer<typeof insertExploreRunSchema>;
+
+// Public-source research, separate from the reusable, published style catalogue.
+export const exploreObservationsTable = pgTable("explore_observations", {
+  postId: text("post_id").primaryKey(),
+  styleKey: text("style_key").notNull(),
+  observedAt: timestamp("observed_at", { withTimezone: true }).notNull().defaultNow(),
+  evidence: jsonb("evidence").notNull(),
+});
+export const insertExploreObservationSchema = createInsertSchema(exploreObservationsTable);
+export type InsertExploreObservation = z.infer<typeof insertExploreObservationSchema>;

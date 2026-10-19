@@ -5,6 +5,8 @@
  * Jourika API — illustrated travel-map generator
  * OpenAPI spec version: 0.1.0
  */
+import type { ExploreEvidence } from "./exploreEvidence";
+import type { ExploreFeedResearchLimits } from "./exploreFeedResearchLimits";
 import type { ExploreFeedStatus } from "./exploreFeedStatus";
 import type { ExploreStyle } from "./exploreStyle";
 
@@ -20,4 +22,6 @@ export interface ExploreFeed {
   message: string | null;
   dailyLimit: number;
   rankingDescription: string;
+  discoveries?: ExploreEvidence[];
+  researchLimits?: ExploreFeedResearchLimits;
 }

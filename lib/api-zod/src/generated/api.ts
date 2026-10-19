@@ -28,6 +28,36 @@ export const GetExploreStylesResponse = zod.object({
       reposts: zod.number(),
       score: zod.number(),
       discoveredAt: zod.coerce.date(),
+      evidence: zod
+        .object({
+          styleKey: zod.string(),
+          title: zod.string(),
+          description: zod.string(),
+          label: zod.enum([
+            "candidate",
+            "emerging",
+            "popular-post",
+            "trending",
+          ]),
+          reason: zod.string(),
+          independentAuthors: zod.number(),
+          postCount: zod.number(),
+          windowStart: zod.coerce.date(),
+          windowEnd: zod.coerce.date(),
+          historyReady: zod.boolean(),
+          growthPercent: zod.number().nullable(),
+          score: zod.number(),
+          promptAvailable: zod.boolean(),
+          qualityChecked: zod.boolean(),
+          sources: zod.array(
+            zod.object({
+              url: zod.string(),
+              author: zod.string(),
+              postedAt: zod.coerce.date(),
+            }),
+          ),
+        })
+        .optional(),
     }),
   ),
   status: zod.enum(["idle", "running", "success", "partial", "error"]),
@@ -37,6 +67,43 @@ export const GetExploreStylesResponse = zod.object({
   message: zod.string().nullable(),
   dailyLimit: zod.number(),
   rankingDescription: zod.string(),
+  discoveries: zod
+    .array(
+      zod.object({
+        styleKey: zod.string(),
+        title: zod.string(),
+        description: zod.string(),
+        label: zod.enum(["candidate", "emerging", "popular-post", "trending"]),
+        reason: zod.string(),
+        independentAuthors: zod.number(),
+        postCount: zod.number(),
+        windowStart: zod.coerce.date(),
+        windowEnd: zod.coerce.date(),
+        historyReady: zod.boolean(),
+        growthPercent: zod.number().nullable(),
+        score: zod.number(),
+        promptAvailable: zod.boolean(),
+        qualityChecked: zod.boolean(),
+        sources: zod.array(
+          zod.object({
+            url: zod.string(),
+            author: zod.string(),
+            postedAt: zod.coerce.date(),
+          }),
+        ),
+      }),
+    )
+    .optional(),
+  researchLimits: zod
+    .object({
+      searchRequests: zod.number(),
+      returnedSearchPosts: zod.number(),
+      visuallyReviewedPosts: zod.number(),
+      totalXRequests: zod.number(),
+      analysisCalls: zod.number(),
+      imageAttempts: zod.number(),
+    })
+    .optional(),
 });
 
 /**

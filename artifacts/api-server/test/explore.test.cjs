@@ -10,15 +10,16 @@ const apiRequire = createRequire(path.resolve(__dirname, "../package.json"));
 function load(relative, imports, globals = {}) {
   const filename = path.resolve(__dirname, "../src/lib/explore", relative);
   const js = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const context = { exports: {}, require: (id) => imports[id] || apiRequire(id),
-    process: { env: { OPENAI_API_KEY: "test-presence-only" } }, Date, setInterval, URLSearchParams, ...globals };
+    process: { env: { OPENAI_API_KEY: "test-presence-only" } }, Date, setInterval, URLSearchParams,
+    URL, Buffer, AbortSignal, ...globals };
   vm.runInNewContext(js, context, { filename });
   return context.exports;
 }
 
-function worker({ imageFails = false, noPrompts = false, searchFails = false } = {}) {
+function worker({ imageFails = false, noPrompts = false, searchFails = false, qualityFails = false, sameStyle = false } = {}) {
   const runs = [], styles = [];
   const table = (name) => Object.assign({ table: name }, Object.fromEntries([
     "day", "status", "startedAt", "discoveryRetries", "imageAttempts", "generated", "postId", "id", "score", "discoveredAt",
@@ -80,6 +81,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false } =
   };
   let imageCalls = 0, sourceCalls = 0;
   const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
+  const ranking = load("trend-ranking.ts", {});
   const refresh = load("refresh.ts", {
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
     "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable },
@@ -101,6 +103,22 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false } =
       return Array.from({ length: 20 }, (_, i) => ({ post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i }));
     }, promptSources: async () => { sourceCalls++; return []; } },
     "./sample-storage": { storeSample: async (id) => `/test/${id}.png` },
+    "./research": {
+      collectStyleResearch: async () => {
+        if (searchFails) throw new x.XAccessError(403, "client-not-enrolled");
+        return { published: [], eligible: Array.from({ length: 8 }, (_, i) => ({
+          candidate: { post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i },
+          observation: { postId: `${i}`, promptAvailable: false },
+          evidence: { styleKey: sameStyle ? "same-style" : `style-${i}`, score: 20 - i },
+        })) };
+      },
+      storeObservation: async () => {},
+      readObservations: async () => [],
+    },
+    "./trend-ranking": ranking,
+    "./research-budget": { RESEARCH_LIMITS: { imageAttempts: 3 }, reserveResearchCall: async () => {},
+      ResearchBudgetError: class ResearchBudgetError extends Error {} },
+    "./visual-review": { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async () => ({ pass: !qualityFails }) },
   });
   return { refresh, runs, styles, get imageCalls() { return imageCalls; }, get sourceCalls() { return sourceCalls; } };
 }
@@ -136,7 +154,7 @@ test("X access failure is explicit; recovery retries are admin-only and bounded"
   const w = worker({ searchFails: true });
   await w.refresh.refreshExplore(true);
   assert.equal(w.runs[0].status, "error");
-  assert.match(w.runs[0].message, /developer App attached to an X Project/);
+  assert.match(w.runs[0].message, /API enrollment\/access/);
   assert.equal(w.imageCalls, 0);
   assert.equal(await w.refresh.refreshExplore(true), "already-attempted");
   for (let i = 0; i < 2; i++) {
@@ -224,4 +242,195 @@ test("itinerary drafts survive style-gallery navigation and clear intentionally"
   drafts.saveItineraryDraft({ itinerary: "", source: "manual" });
   assert.equal(drafts.readItineraryDraft().itinerary, "");
   assert.equal(values.size, 0);
+});
+
+test("quality rejection is unpublished, uses the attempt budget, and does not regenerate the style", async () => {
+  const w = worker({ qualityFails: true, sameStyle: true });
+  await w.refresh.refreshExplore(true);
+  assert.equal(w.imageCalls, 1);
+  assert.equal(w.styles.length, 1);
+  assert.equal(w.styles[0].status, "rejected");
+  assert.equal(w.runs[0].imageAttempts, 1);
+  assert.equal(w.styles.filter((s) => s.status === "ready").length, 0);
+  assert.equal(await w.refresh.refreshExplore(true, true), "already-attempted");
+});
+
+const clock = new Date("2026-10-20T12:00:00Z");
+function observation(i, hoursAgo = 10, overrides = {}) {
+  const iso = (hours) => new Date(clock.getTime() - hours * 3600000).toISOString();
+  return { postId: `${i}`, authorId: `author-${i}`, author: `creator${i}`, postedAt: iso(hoursAgo),
+    firstObservedAt: iso(0), lastObservedAt: iso(0), imageHash: `art-${i}`,
+    textFingerprint: `different-caption-${i}`, engagement: 10, followers: 100,
+    promptAvailable: false,
+    visual: { title: "Layered paper", description: "Paper-cut landscape", technique: "paper-cut", composition: "scene", palette: "pastel" },
+    ...overrides };
+}
+
+test("cold start never claims a trend; spread and viral single posts have different labels", () => {
+  const ranking = load("trend-ranking.ts", {});
+  const spread = ranking.rankStyleEvidence([1, 2, 3].map(i => observation(i)), clock)[0];
+  assert.equal(spread.label, "emerging");
+  assert.equal(spread.historyReady, false);
+  assert.equal(spread.growthPercent, null);
+  assert.equal(spread.promptAvailable, false);
+  assert.equal(ranking.rankStyleEvidence([observation(1, 1, { engagement: 100000 })], clock)[0].label, "popular-post");
+  assert.equal(ranking.rankStyleEvidence([observation(1)], clock)[0].label, "candidate");
+});
+
+test("copied images, repeated captions, same author and duplicate posts do not fabricate style spread", () => {
+  const { rankStyleEvidence } = load("trend-ranking.ts", {});
+  let rows = [observation(1), observation(2, 10, { imageHash: "art-1" }), observation(1)];
+  assert.equal(rankStyleEvidence(rows, clock)[0].independentAuthors, 1);
+  rows = [observation(1, 10, { textFingerprint: "a".repeat(80) }), observation(2, 10, { textFingerprint: "a".repeat(80) })];
+  assert.equal(rankStyleEvidence(rows, clock)[0].postCount, 1);
+  rows = [observation(1), observation(2, 10, { authorId: "author-1" })];
+  assert.equal(rankStyleEvidence(rows, clock)[0].independentAuthors, 1);
+});
+
+test("trending requires measured, style-specific history and a positive nonzero baseline", () => {
+  const { rankStyleEvidence } = load("trend-ranking.ts", {});
+  const history = observation(0, 130, { firstObservedAt: new Date(clock.getTime() - 120 * 3600000).toISOString(),
+    observedDays: ["2026-10-15", "2026-10-17", "2026-10-20"] });
+  const rows = [history, observation(1, 80), observation(2, 10), observation(3, 20), observation(4, 30)];
+  const result = rankStyleEvidence(rows, clock)[0];
+  assert.equal(result.historyReady, true);
+  assert.equal(result.growthPercent, 200);
+  assert.equal(result.label, "trending");
+  const noBaseline = rankStyleEvidence(rows.filter(o => o.postId !== "1"), clock)[0];
+  assert.equal(noBaseline.growthPercent, null);
+  assert.equal(noBaseline.label, "emerging");
+  const newStyle = observation(5, 4, { visual: { ...history.visual, technique: "watercolor" } });
+  const groups = rankStyleEvidence([...rows, newStyle], clock);
+  assert.equal(groups.find(g => g.styleKey.startsWith("watercolor:")).historyReady, false);
+});
+
+test("expired/future works do not count; scores cap large-account influence and distinguish visual variants", () => {
+  const { rankStyleEvidence, styleKey } = load("trend-ranking.ts", {});
+  assert.equal(rankStyleEvidence([observation(1, 200), observation(2, -1)], clock).length, 0);
+  const small = rankStyleEvidence([observation(1, 1, { engagement: 100, followers: 100 })], clock)[0];
+  const large = rankStyleEvidence([observation(1, 1, { engagement: 100, followers: 10000000 })], clock)[0];
+  assert.ok(small.score >= large.score);
+  const v = observation(1).visual;
+  assert.notEqual(styleKey(v), styleKey({ ...v, composition: "isometric" }));
+});
+
+test("source selection mixes recency/engagement, bounds analysis, and caps each account", () => {
+  const { selectVisualCandidates } = load("research.ts", {
+    "@workspace/db": {}, "drizzle-orm": {}, "../logger": {},
+    "./x-discovery": {}, "./visual-review": {},
+    "./research-budget": { RESEARCH_LIMITS: { visuallyReviewedPosts: 16 } }, "./trend-ranking": {},
+  });
+  const candidates = Array.from({ length: 80 }, (_, i) => ({
+    post: { id: `${i}`, author_id: `author-${Math.floor(i / 5)}`, created_at: new Date(clock.getTime() - i * 60000).toISOString() },
+    imageUrl: "https://pbs.twimg.com/media/sample.jpg", score: i, author: `creator${i}`,
+  }));
+  const chosen = selectVisualCandidates(candidates);
+  assert.equal(chosen.length, 16);
+  const counts = new Map();
+  chosen.forEach(c => counts.set(c.post.author_id, (counts.get(c.post.author_id) ?? 0) + 1));
+  assert.ok([...counts.values()].every(n => n <= 2));
+  assert.ok(chosen.some(c => c.post.id === "0"));
+  assert.ok(chosen.some(c => c.post.id === "79"));
+});
+
+test("discovery uses two bounded searches with different ordering and deduplicates overlap", async () => {
+  const requests = [];
+  let claims = 0;
+  const api = load("x-discovery.ts", { "@replit/connectors-sdk": { ReplitConnectors: class {
+    async proxy(_slug, url) {
+      requests.push(url);
+      return { ok: true, json: async () => ({
+        data: [{ id: "post", text: "My original watercolor illustration and published workflow prompt",
+          author_id: "author", created_at: clock.toISOString(), attachments: { media_keys: ["photo"] } }],
+        includes: { users: [{ id: "author", username: "creator", public_metrics: { followers_count: 10 } }],
+          media: [{ media_key: "photo", type: "photo", url: "https://pbs.twimg.com/media/example.jpg" }] },
+      }) };
+    }
+  } } });
+  const candidates = await api.discoverCandidates(async () => { claims++; });
+  assert.equal(claims, 2);
+  assert.equal(requests.length, 2);
+  assert.ok(requests[0].includes("sort_order=recency"));
+  assert.ok(requests[1].includes("sort_order=relevancy"));
+  assert.ok(requests.every(r => r.includes("max_results=50")));
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].followers, 10);
+  const recovery = await api.discoverCandidates(async () => {
+    if (++claims > 3) {
+      const error = new Error("No search slots remain");
+      error.name = "ResearchBudgetError";
+      throw error;
+    }
+  });
+  assert.equal(recovery.length, 1);
+  assert.equal(requests.length, 3, "A denied slot must not issue another external request");
+});
+
+test("all map quality gates must pass; untrusted image hosts are never fetched", async () => {
+  let fetchCalls = 0;
+  const visual = load("visual-review.ts", {
+    "@workspace/integrations-openai-ai-server": {}, "./adapt-prompt": {},
+  }, { fetch: () => { fetchCalls++; throw new Error("Network forbidden in tests"); } });
+  const quality = { safe: true, allStopsPresent: true, labelsReadable: true, dailyRoutesClear: true,
+    geographyPlausible: true, styleMatches: true, distinctFromCatalogue: true, reason: "Pass" };
+  assert.equal(visual.passesMapQuality(quality), true);
+  for (const key of Object.keys(quality).filter(k => k !== "reason")) {
+    assert.equal(visual.passesMapQuality({ ...quality, [key]: false }), false, key);
+  }
+  for (const url of ["http://127.0.0.1/private", "https://pbs.twimg.com.attacker.invalid/photo", "https://user:pass@pbs.twimg.com/photo"]) {
+    await assert.rejects(visual.reviewSourceVisual({ imageUrl: url, post: { text: "" } }), /Only X-hosted/);
+  }
+  assert.equal(fetchCalls, 0);
+});
+
+test("research caps are atomic across concurrent claims and spent slots remain spent", async () => {
+  const row = { day: "2026-10-20", xRequests: 0, searchRequests: 0, analysisRequests: 0 };
+  const table = { day: "day", xRequests: "xRequests", searchRequests: "searchRequests", analysisRequests: "analysisRequests" };
+  const api = load("research-budget.ts", {
+    "@workspace/db": { exploreRunsTable: table, db: { update: () => ({ set: changes => ({
+      where: predicate => ({ returning: async () => {
+        if (!predicate(row)) return [];
+        Object.entries(changes).forEach(([key, value]) => { row[key] = typeof value === "function" ? value(row) : value; });
+        return [{ day: row.day }];
+      } }),
+    }) }) } },
+    "drizzle-orm": {
+      eq: (key, value) => r => r[key] === value,
+      lt: (key, value) => r => r[key] < value,
+      and: (...predicates) => r => predicates.every(p => p(r)),
+      sql: (_parts, key) => r => r[key] + 1,
+    },
+  });
+  await Promise.allSettled(Array.from({ length: 10 }, () => api.reserveResearchCall(row.day, "search")));
+  assert.equal(row.searchRequests, 2);
+  await Promise.allSettled(Array.from({ length: 30 }, () => api.reserveResearchCall(row.day, "x")));
+  assert.equal(row.xRequests, 12);
+  await Promise.allSettled(Array.from({ length: 50 }, () => api.reserveResearchCall(row.day, "analysis")));
+  assert.equal(row.analysisRequests, 28);
+  await assert.rejects(api.reserveResearchCall(row.day, "search"), api.ResearchBudgetError);
+  await assert.rejects(api.reserveResearchCall("other-day", "analysis"), api.ResearchBudgetError);
+});
+
+test("research UI shows honest cold-start, observation-only and AI-quality disclosures with sources", () => {
+  const travelRequire = createRequire(path.resolve(__dirname, "../../travel-viz/package.json"));
+  const React = travelRequire("react");
+  const { renderToStaticMarkup } = travelRequire("react-dom/server");
+  const ui = load("../../../../travel-viz/src/components/style-evidence.tsx", {
+    "react/jsx-runtime": travelRequire("react/jsx-runtime"),
+    "lucide-react": travelRequire("lucide-react"),
+  });
+  const empty = renderToStaticMarkup(React.createElement(ui.StyleWatch, { discoveries: [] }));
+  assert.match(empty, /No recent evidence collected/);
+  const { rankStyleEvidence } = load("trend-ranking.ts", {});
+  const evidence = rankStyleEvidence([observation(1), observation(2)], clock)[0];
+  const markup = renderToStaticMarkup(React.createElement(ui.StyleWatch, { discoveries: [evidence] }));
+  assert.match(markup, /Emerging in sample/);
+  assert.doesNotMatch(markup, />Trending in sample</);
+  assert.match(markup, /Observation only/);
+  assert.match(markup, /https:\/\/x.com\/creator1\/status\/1/);
+  const checked = renderToStaticMarkup(React.createElement(ui.StyleEvidence, {
+    evidence: { ...evidence, promptAvailable: true, qualityChecked: true },
+  }));
+  assert.match(checked, /verified verbatim/);
+  assert.match(checked, /not human approval or verified map accuracy/);
 });

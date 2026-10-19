@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Compass, Copy, Check, ExternalLink, Heart, Repea
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { EvidenceBadge, StyleEvidence, StyleWatch } from "@/components/style-evidence";
 
 const TITLE = "Explore travel map styles | Jourika";
 const DESC = "Discover daily illustrated travel-map styles shared by creators on X, adapted into readable itinerary maps.";
@@ -52,6 +53,11 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div>
           <p className="text-xs uppercase tracking-widest text-primary font-medium" data-testid={`badge-origin-${s.id}`}>{curated ? "Jourika curated prompt" : "Discovered on X"}</p>
+          {!curated && (
+            <div className="mt-2">
+              {s.evidence ? <EvidenceBadge evidence={s.evidence} /> : <span className="text-xs text-muted-foreground">Earlier discovery · not trend-ranked or visually QA-reviewed</span>}
+            </div>
+          )}
           <h2 className="text-xl mt-1" data-testid={`text-title-${s.id}`}><Link href={useHref} className="hover:text-primary" data-testid={`link-title-${s.id}`}>{s.title}</Link></h2>
           <p className="text-sm text-muted-foreground mt-2">{s.description}</p>
         </div>
@@ -67,6 +73,7 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
           <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.reposts} reposts`}><Repeat2 className="w-3.5 h-3.5" />{s.reposts.toLocaleString()}</span>
         </div>
         )}
+        {!curated && s.evidence && <StyleEvidence evidence={s.evidence} />}
         {!curated && <details className="rounded-lg bg-accent/60 p-3 text-sm">
           <summary className="cursor-pointer font-medium">Original prompt from X</summary>
           <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-original-${s.id}`}>{s.originalPrompt}</p>
@@ -83,7 +90,7 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
           <summary className="cursor-pointer font-medium">Example itinerary</summary>
           <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-itinerary-${s.id}`}>{s.sampleItinerary}</p>
         </details>
-        <p className="text-xs text-muted-foreground mt-auto">{curated ? `Added ${fmt(s.discoveredAt) ?? "recently"} · Jourika starter collection` : `Found ${fmt(s.discoveredAt) ?? "recently"} · score ${s.score}`}</p>
+        <p className="text-xs text-muted-foreground mt-auto">{curated ? `Added ${fmt(s.discoveredAt) ?? "recently"} · Jourika starter collection` : `Found ${fmt(s.discoveredAt) ?? "recently"} · ${s.evidence ? `style score ${s.score}/100` : `legacy post-interaction score ${s.score}`}`}</p>
       </div>
     </article>
   );
@@ -138,7 +145,7 @@ export default function Explore() {
             Illustrated map styles, rewritten so the route, stops and labels stay readable.
           </p>
           <div className="mt-4 grid sm:grid-cols-2 gap-3 max-w-3xl text-sm" data-testid="text-explore-explainer">
-            <p className="rounded-lg bg-accent/60 p-3"><span className="font-medium">Live X discovery.</span> When a refresh succeeds, we look for popular map-style prompts shared by creators on X and adapt them. Those cards link to the original posts.</p>
+            <p className="rounded-lg bg-accent/60 p-3"><span className="font-medium">Evidence-led X discovery.</span> We visually review sampled works, group similar techniques, and separate popular posts from styles spreading across creators. Only verified published prompts and samples that pass AI-assisted map checks enter the new collection.</p>
             <p className="rounded-lg bg-accent/60 p-3"><span className="font-medium">Curated starter collection.</span> Prompts written by Jourika so there is always something to try. They are not X trends and have no X source.</p>
           </div>
           {data && (
@@ -147,9 +154,21 @@ export default function Explore() {
           <div className="mt-5 flex flex-wrap gap-2 text-xs" data-testid="status-freshness">
             {running && <span className="px-3 py-1 rounded-full bg-secondary text-secondary-foreground" role="status">Finding today's styles...</span>}
             {success && <span className="px-3 py-1 rounded-full bg-accent">Last updated {success}</span>}
-            {next && <span className="px-3 py-1 rounded-full bg-accent">Next refresh {next}</span>}
-            {data && <span className="px-3 py-1 rounded-full bg-accent">Up to {data.dailyLimit} per day</span>}
+            {next && <span className="px-3 py-1 rounded-full bg-accent">Next eligible refresh window {next}</span>}
+            {data && <span className="px-3 py-1 rounded-full bg-accent">Up to {data.dailyLimit} image attempts per day</span>}
           </div>
+          {data?.researchLimits && (
+            <details className="mt-4 max-w-3xl text-sm text-muted-foreground" data-testid="details-research-method">
+              <summary className="cursor-pointer font-medium">How selection and spending are limited</summary>
+              <div className="mt-2 space-y-2">
+                <p>Up to {data.researchLimits.searchRequests} discovery searches / {data.researchLimits.returnedSearchPosts} returned posts,
+                  {" "}{data.researchLimits.visuallyReviewedPosts} source-image reviews, {data.researchLimits.totalXRequests} total X requests,
+                  {" "}{data.researchLimits.analysisCalls} model analysis calls and {data.researchLimits.imageAttempts} image attempts per UTC day. Failures count; opening this page makes no discovery or generation calls.</p>
+                <p>Trending requires at least 3 distinct sampled creators in 72 hours, at least 96 hours of style-specific collection history on 3 days, and positive creator growth over comparable 48-hour windows. A zero baseline is not called growth. Otherwise styles remain candidates, emerging styles or popular single posts.</p>
+                <p>Related keywords are searched across techniques, tools and languages. Accounts contribute at most two source-image reviews per run. Exact image hashes, copied captions and already published style groups are deduplicated. Quality rejection never triggers an automatic regeneration.</p>
+              </div>
+            </details>
+          )}
         </section>
 
         {problem && !isLoading && (
@@ -186,6 +205,7 @@ export default function Explore() {
             <Link href="/" className="inline-block mt-5 text-primary font-medium hover:underline">Make your own map</Link>
           </div>
         ) : null}
+        {!isLoading && !isError && <StyleWatch discoveries={data?.discoveries ?? []} />}
       </main>
     </div>
   );

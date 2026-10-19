@@ -5,12 +5,16 @@ import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/im
 import { batchProcess } from "@workspace/integrations-openai-ai-server/batch";
 import { logger } from "../logger";
 import { adaptPrompt, SAMPLE_ITINERARY, SAMPLE_LAYOUT } from "./adapt-prompt";
-import { discoverCandidates, promptSources, publicFailure, XAccessError } from "./x-discovery";
+import { promptSources, publicFailure, XAccessError } from "./x-discovery";
 import { storeSample } from "./sample-storage";
+import { collectStyleResearch, readObservations, storeObservation } from "./research";
+import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
+import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
+import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
-  "Ranked among up to 100 matching X posts from the last 7 days: likes + 3× reposts + 2× quotes + 2× bookmarks. Not an X-wide trends ranking.";
+  "Sampled style discovery, not an X-wide trends chart. Up to 100 posts searched and 16 visually reviewed. Scores: creator spread 40%, measured growth 30%, adjusted engagement 20%, freshness 10%. Trend labels require collection history; published prompts and AI-assisted map checks are separate gates.";
 
 export function utcDay(now = new Date()) {
   return now.toISOString().slice(0, 10);
@@ -28,18 +32,21 @@ async function processRun(day: string) {
   let stopped = false;
   try {
     if (!process.env.OPENAI_API_KEY) throw new Error("Explore requires the existing direct GPT Image 2 connection.");
-    const candidates = await discoverCandidates();
-    const known = new Set((await db.select({ postId: exploreStylesTable.postId }).from(exploreStylesTable))
-      .map((s) => s.postId));
-    const unseen = candidates.filter((c) => !known.has(c.post.id)).slice(0, 8);
+    const research = await collectStyleResearch(day);
+    const attemptedKeys = new Set<string>();
+    const catalogue = research.published.map((s) => `${s.title}: ${s.description}`);
     // Serial execution keeps paid generation bounded. The batch helper has no
     // retries here: one failed image still consumes a daily image attempt.
-    await batchProcess(unseen, async (candidate) => {
+    await batchProcess(research.eligible, async ({ candidate, observation, evidence }) => {
       if (stopped || attempts >= DAILY_LIMIT) return;
+      if (attemptedKeys.has(evidence.styleKey)) return;
       try {
-        const sources = await promptSources(candidate);
-        const adapted = await adaptPrompt(sources);
+        const sources = await promptSources(candidate, () => reserveResearchCall(day, "x"));
+        await reserveResearchCall(day, "analysis");
+        const adapted = await adaptPrompt(sources, observation.visual);
         if (!adapted) return;
+        observation.promptAvailable = true;
+        await storeObservation(observation);
         const id = randomUUID();
         const [inserted] = await db.insert(exploreStylesTable).values({
           id,
@@ -56,9 +63,11 @@ async function processRun(day: string) {
           sampleItinerary: SAMPLE_ITINERARY,
           likes: candidate.post.public_metrics?.like_count || 0,
           reposts: candidate.post.public_metrics?.retweet_count || 0,
-          score: candidate.score,
+          score: evidence.score,
+          evidence: { ...evidence, promptAvailable: true },
         }).onConflictDoNothing().returning({ id: exploreStylesTable.id });
         if (!inserted) return;
+        attemptedKeys.add(evidence.styleKey);
         attempts++;
         await db.update(exploreRunsTable).set({ imageAttempts: attempts }).where(eq(exploreRunsTable.day, day));
         try {
@@ -67,8 +76,21 @@ async function processRun(day: string) {
             "1536x1024", "medium", { maxRetries: 0, timeout: 300000 },
           );
           if (!image.length) throw new Error("Image generation returned no image.");
+          await reserveResearchCall(day, "analysis");
+          const quality = await reviewGeneratedMap(image,
+            JSON.stringify({ adaptedPrompt: adapted.adaptedPrompt, observedVisualStyle: observation.visual }), catalogue);
+          if (!passesMapQuality(quality)) {
+            await db.update(exploreStylesTable).set({
+              status: "rejected", evidence: { ...evidence, promptAvailable: true, qualityChecked: false, quality },
+            }).where(eq(exploreStylesTable.id, id));
+            failed++;
+            return;
+          }
           const objectPath = await storeSample(id, image);
-          await db.update(exploreStylesTable).set({ objectPath, status: "ready" }).where(eq(exploreStylesTable.id, id));
+          await db.update(exploreStylesTable).set({
+            objectPath, status: "ready", evidence: { ...evidence, promptAvailable: true, qualityChecked: true, quality },
+          }).where(eq(exploreStylesTable.id, id));
+          catalogue.push(`${adapted.title}: ${adapted.description}`);
           generated++;
           await db.update(exploreRunsTable).set({ generated }).where(eq(exploreRunsTable.day, day));
         } catch (error) {
@@ -80,7 +102,7 @@ async function processRun(day: string) {
         logger.warn({ err: error, postId: candidate.post.id }, "Explore candidate failed");
         // Stop external calls after an access/rate-limit failure instead of
         // repeatedly hitting the same broken provider for later candidates.
-        if (error instanceof XAccessError) {
+        if (error instanceof XAccessError || error instanceof ResearchBudgetError) {
           stopped = true;
           throw error;
         }
@@ -92,7 +114,7 @@ async function processRun(day: string) {
         ? `Published ${generated} samples. Some candidates could not be processed; no failed images are shown.`
         : generated
           ? `Published ${generated} new travel-map samples.`
-          : "No new usable published prompts found in today's searched posts. Existing samples are kept.",
+          : "Research saved. No new style passed both the published-prompt and map-quality gates. Existing samples are kept.",
       generated,
       finishedAt: new Date(),
     }).where(eq(exploreRunsTable.day, day));
@@ -100,7 +122,7 @@ async function processRun(day: string) {
     logger.error({ err: error }, "Explore daily refresh failed");
     await db.update(exploreRunsTable).set({
       status: generated ? "partial" : "error",
-      message: publicFailure(error),
+      message: error instanceof ResearchBudgetError ? error.message : publicFailure(error),
       generated,
       finishedAt: new Date(),
     }).where(eq(exploreRunsTable.day, day));
@@ -151,6 +173,7 @@ export async function getExploreFeed() {
   return {
     styles: styles.map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
       ...style,
+      evidence: style.evidence ? style.evidence as TrendEvidence : undefined,
       imageUrl: `/api/explore/styles/${style.id}/image`,
       discoveredAt: discoveredAt.toISOString(),
     })),
@@ -161,6 +184,8 @@ export async function getExploreFeed() {
     message: interrupted ? "The last refresh was interrupted. Existing samples are kept; the next daily run will try again." : latest?.message || null,
     dailyLimit: DAILY_LIMIT,
     rankingDescription: RANKING_DESCRIPTION,
+    discoveries: rankStyleEvidence(await readObservations()),
+    researchLimits: RESEARCH_LIMITS,
   };
 }
 

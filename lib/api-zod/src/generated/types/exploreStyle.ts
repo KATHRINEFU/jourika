@@ -5,6 +5,7 @@
  * Jourika API — illustrated travel-map generator
  * OpenAPI spec version: 0.1.0
  */
+import type { ExploreEvidence } from "./exploreEvidence";
 import type { ExploreStyleOrigin } from "./exploreStyleOrigin";
 
 export interface ExploreStyle {
@@ -23,4 +24,5 @@ export interface ExploreStyle {
   reposts: number;
   score: number;
   discoveredAt: Date;
+  evidence?: ExploreEvidence;
 }

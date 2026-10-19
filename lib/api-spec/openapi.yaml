@@ -385,6 +385,38 @@ components:
         discoveredAt:
           type: string
           format: date-time
+        evidence:
+          $ref: "#/components/schemas/ExploreEvidence"
+    ExploreSource:
+      type: object
+      required: [url, author, postedAt]
+      properties:
+        url: { type: string }
+        author: { type: string }
+        postedAt: { type: string, format: date-time }
+    ExploreEvidence:
+      type: object
+      required: [styleKey, title, description, label, reason, independentAuthors, postCount, windowStart, windowEnd, historyReady, growthPercent, score, promptAvailable, sources, qualityChecked]
+      properties:
+        styleKey: { type: string }
+        title: { type: string }
+        description: { type: string }
+        label:
+          type: string
+          enum: [candidate, emerging, popular-post, trending]
+        reason: { type: string }
+        independentAuthors: { type: integer }
+        postCount: { type: integer }
+        windowStart: { type: string, format: date-time }
+        windowEnd: { type: string, format: date-time }
+        historyReady: { type: boolean }
+        growthPercent: { type: [number, "null"] }
+        score: { type: integer }
+        promptAvailable: { type: boolean }
+        qualityChecked: { type: boolean }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/ExploreSource" }
     ExploreFeed:
       type: object
       required: [styles, status, lastAttemptAt, lastSuccessAt, nextRefreshAt, message, dailyLimit, rankingDescription]
@@ -411,6 +443,19 @@ components:
           type: integer
         rankingDescription:
           type: string
+        discoveries:
+          type: array
+          items: { $ref: "#/components/schemas/ExploreEvidence" }
+        researchLimits:
+          type: object
+          required: [searchRequests, returnedSearchPosts, visuallyReviewedPosts, totalXRequests, analysisCalls, imageAttempts]
+          properties:
+            searchRequests: { type: integer }
+            returnedSearchPosts: { type: integer }
+            visuallyReviewedPosts: { type: integer }
+            totalXRequests: { type: integer }
+            analysisCalls: { type: integer }
+            imageAttempts: { type: integer }
     ExploreRefreshResult:
       type: object
       required: [message]

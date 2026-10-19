@@ -13,6 +13,41 @@ export const ExploreStyleOrigin = {
   curated: "curated",
 } as const;
 
+export type ExploreEvidenceLabel =
+  (typeof ExploreEvidenceLabel)[keyof typeof ExploreEvidenceLabel];
+
+export const ExploreEvidenceLabel = {
+  candidate: "candidate",
+  emerging: "emerging",
+  "popular-post": "popular-post",
+  trending: "trending",
+} as const;
+
+export interface ExploreSource {
+  url: string;
+  author: string;
+  postedAt: string;
+}
+
+export interface ExploreEvidence {
+  styleKey: string;
+  title: string;
+  description: string;
+  label: ExploreEvidenceLabel;
+  reason: string;
+  independentAuthors: number;
+  postCount: number;
+  windowStart: string;
+  windowEnd: string;
+  historyReady: boolean;
+  /** @nullable */
+  growthPercent: number | null;
+  score: number;
+  promptAvailable: boolean;
+  qualityChecked: boolean;
+  sources: ExploreSource[];
+}
+
 export interface ExploreStyle {
   id: string;
   title: string;
@@ -29,6 +64,7 @@ export interface ExploreStyle {
   reposts: number;
   score: number;
   discoveredAt: string;
+  evidence?: ExploreEvidence;
 }
 
 export type ExploreFeedStatus =
@@ -42,6 +78,15 @@ export const ExploreFeedStatus = {
   error: "error",
 } as const;
 
+export type ExploreFeedResearchLimits = {
+  searchRequests: number;
+  returnedSearchPosts: number;
+  visuallyReviewedPosts: number;
+  totalXRequests: number;
+  analysisCalls: number;
+  imageAttempts: number;
+};
+
 export interface ExploreFeed {
   styles: ExploreStyle[];
   status: ExploreFeedStatus;
@@ -54,6 +99,8 @@ export interface ExploreFeed {
   message: string | null;
   dailyLimit: number;
   rankingDescription: string;
+  discoveries?: ExploreEvidence[];
+  researchLimits?: ExploreFeedResearchLimits;
 }
 
 export interface ExploreRefreshResult {

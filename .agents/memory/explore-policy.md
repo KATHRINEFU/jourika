@@ -31,3 +31,9 @@ Keep Explore gallery styles in a separate section from the default presets in th
 **Why:** The user explicitly requested that the gallery not be mixed into the default style collection.
 
 **How to apply:** Preserve the existing presets and group curated/X-discovered styles separately, while allowing a single selected style from either group to drive generation.
+
+Treat style popularity, published-prompt availability, and map suitability as separate evidence gates. Do not retroactively call older discoveries or curated samples trends.
+
+**Why:** The user approved evidence-led discovery rather than a leaderboard of high-engagement posts. A viral single post does not establish multi-creator adoption; missing collection history must not be replaced by inferred growth.
+
+**How to apply:** Label uncertainty honestly, keep prompt-less observations separate from reusable styles, and describe generated-map review as AI-assisted screening rather than human approval or verified cartographic accuracy.

@@ -6,23 +6,33 @@ export interface XPost {
   author_id?: string;
   conversation_id?: string;
   created_at?: string;
+  attachments?: { media_keys?: string[] };
   note_tweet?: { text?: string };
   public_metrics?: { like_count?: number; retweet_count?: number; quote_count?: number; bookmark_count?: number };
 }
 interface XResponse {
   data?: XPost[];
-  includes?: { users?: { id: string; username: string }[] };
+  includes?: {
+    users?: { id: string; username: string; public_metrics?: { followers_count?: number } }[];
+    media?: { media_key: string; type: string; url?: string }[];
+  };
   errors?: unknown[];
 }
 export interface Candidate {
   post: XPost;
   author: string;
   score: number;
+  followers?: number;
+  imageUrl?: string;
 }
 
 // At most 100 search results plus 10 author replies for each of 8 candidates.
 // This is a sampled recent-search ranking, not an X-wide trends leaderboard.
 export const SEARCH_QUERY = '("gpt-image-2" OR "gpt image 2" OR "gptimage2") (prompt OR style) -is:retweet';
+export const DISCOVERY_QUERIES = [
+  '(watercolor OR pixelart OR "paper cut" OR diorama OR woodblock OR collage OR "水彩" OR "像素") (prompt OR style OR workflow OR illustration OR "提示词") has:images -is:retweet',
+  '("gpt-image-2" OR "gpt image 2" OR Midjourney OR "Stable Diffusion" OR Flux OR "AI art") (prompt OR style OR workflow OR "提示词") has:images -is:retweet',
+];
 
 export class XAccessError extends Error {
   constructor(public readonly status: number, public readonly reason?: string) {
@@ -31,7 +41,8 @@ export class XAccessError extends Error {
   }
 }
 
-export async function xRequest(path: string): Promise<XResponse> {
+export async function xRequest(path: string, beforeRequest?: () => Promise<void>): Promise<XResponse> {
+  await beforeRequest?.();
   const connectors = new ReplitConnectors();
   const response = await connectors.proxy("x", path, { method: "GET" });
   if (!response.ok) {
@@ -51,27 +62,42 @@ export function engagementScore(post: XPost): number {
     2 * (metrics?.quote_count || 0) + 2 * (metrics?.bookmark_count || 0);
 }
 
-export async function discoverCandidates(): Promise<Candidate[]> {
-  const params = new URLSearchParams({
-    query: SEARCH_QUERY,
-    max_results: "100",
-    sort_order: "relevancy",
-    "tweet.fields": "author_id,conversation_id,created_at,public_metrics,note_tweet",
-    expansions: "author_id",
-    "user.fields": "username",
-  });
-  const result = await xRequest(`/2/tweets/search/recent?${params}`);
-  if (result.errors?.length && !result.data?.length) {
-    throw new Error("X search returned errors without usable results.");
+export async function discoverCandidates(beforeRequest?: () => Promise<void>): Promise<Candidate[]> {
+  const candidates = new Map<string, Candidate>();
+  for (const [index, query] of DISCOVERY_QUERIES.entries()) {
+    const params = new URLSearchParams({
+      query, max_results: "50", sort_order: index === 0 ? "recency" : "relevancy",
+      "tweet.fields": "author_id,conversation_id,created_at,public_metrics,note_tweet,attachments",
+      expansions: "author_id,attachments.media_keys",
+      "user.fields": "username,public_metrics", "media.fields": "url,type",
+    });
+    let result: XResponse;
+    try {
+      result = await xRequest(`/2/tweets/search/recent?${params}`, beforeRequest);
+    } catch (error) {
+      // A recovery run may have just one search slot remaining. Its usable
+      // sample can still be reviewed; never swallow actual provider failures.
+      if (index > 0 && candidates.size > 0 && (error as Error)?.name === "ResearchBudgetError") break;
+      throw error;
+    }
+    if (result.errors?.length && !result.data?.length) {
+      throw new Error("X search returned errors without usable results.");
+    }
+    const users = new Map(result.includes?.users?.map((u) => [u.id, u]) || []);
+    const media = new Map(result.includes?.media?.map((m) => [m.media_key, m]) || []);
+    for (const post of (result.data ?? []).slice(0, 50)) {
+      const user = users.get(post.author_id || "");
+      const photo = post.attachments?.media_keys?.map((key) => media.get(key))
+        .find((m) => m?.type === "photo" && m.url);
+      if (!user || !photo?.url || postText(post).length < 40) continue;
+      candidates.set(post.id, { post, author: user.username, score: engagementScore(post),
+        followers: user.public_metrics?.followers_count ?? 0, imageUrl: photo.url });
+    }
   }
-  const users = new Map(result.includes?.users?.map((u) => [u.id, u.username]) || []);
-  return (result.data || [])
-    .map((post) => ({ post, author: users.get(post.author_id || "") || "", score: engagementScore(post) }))
-    .filter((item) => item.author && postText(item.post).length >= 40)
-    .sort((a, b) => b.score - a.score || a.post.id.localeCompare(b.post.id));
+  return [...candidates.values()];
 }
 
-export async function promptSources(candidate: Candidate): Promise<{ id: string; text: string }[]> {
+export async function promptSources(candidate: Candidate, beforeRequest?: () => Promise<void>): Promise<{ id: string; text: string }[]> {
   const sources = [{ id: candidate.post.id, text: postText(candidate.post) }];
   // Prompts are often posted as an author's reply. Never pull other users'
   // guesses into the creator's prompt or fetch arbitrary links supplied by X.
@@ -80,7 +106,7 @@ export async function promptSources(candidate: Candidate): Promise<{ id: string;
     max_results: "10",
     "tweet.fields": "author_id,note_tweet",
   });
-  const result = await xRequest(`/2/tweets/search/recent?${params}`);
+  const result = await xRequest(`/2/tweets/search/recent?${params}`, beforeRequest);
   for (const post of result.data || []) {
     if (post.author_id === candidate.post.author_id && post.id !== candidate.post.id) {
       sources.push({ id: post.id, text: postText(post) });
@@ -92,7 +118,7 @@ export async function promptSources(candidate: Candidate): Promise<{ id: string;
 export function publicFailure(error: unknown): string {
   if (error instanceof XAccessError) {
     if (error.reason === "client-not-enrolled")
-      return "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.";
+      return "X denied the App's API enrollment/access. Check the App's connected Project, API access and saved connection; token regeneration alone may not fix it.";
     if (error.status === 401 || error.status === 403)
       return "X API access was denied. Update the connected X token or its search permissions.";
     if (error.status === 402)
