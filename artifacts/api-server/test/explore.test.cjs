@@ -171,7 +171,9 @@ test("prompt adaptation rejects invented original prompts", async () => {
     "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
       create: async () => ({ choices: [{ message: { content: JSON.stringify({
         usable: true, sourceId: "123", originalPrompt, title: "Paper", description: "Layered paper map",
-        adaptedPrompt: "Adapted illustrated travel itinerary map styling with readable labels and every stop included. ".repeat(2),
+         sourceMedium: "static-image", requiresReferenceImage: false,
+         preservedFeatures: ["Layered paper", "Soft lighting"], adaptationNotes: "Transfer the treatment, not the subject.",
+         adaptedPrompt: "Layered paper. Soft lighting. " + "Adapted illustrated travel itinerary map styling with readable labels and every stop included. ".repeat(2),
         ...metadata,
       }) } }] }),
     } } } },
@@ -182,6 +184,10 @@ test("prompt adaptation rejects invented original prompts", async () => {
   assert.equal(normalized.title.length, 80);
   assert.equal(normalized.description.length, 300);
   assert.equal(normalized.originalPrompt, sources[0].text, "Verbatim provenance must never be truncated");
+  assert.equal(await make(sources[0].text, { sourceMedium: "video" }).adaptPrompt(sources), null);
+  assert.equal(await make(sources[0].text, { requiresReferenceImage: true }).adaptPrompt(sources), null);
+  assert.equal(await make(sources[0].text, { preservedFeatures: [] }).adaptPrompt(sources), null);
+  assert.equal(await make(sources[0].text, { preservedFeatures: ["Lost central torn-paper composition", "Soft lighting"] }).adaptPrompt(sources), null);
 });
 
 test("release snapshot imports are additive and cannot lower budgets or overwrite production content", async () => {

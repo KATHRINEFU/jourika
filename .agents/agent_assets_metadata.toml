@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "Uf7qs0ViCmyk_MhnK4Zno"
@@ -90,3 +89,17 @@ id = "TKVeCDLubS1tFA7eO8nWG"
 uri = "file://attached_assets/jourika-wordmark-primary.png"
 type = "image"
 title = "jourika rust wordmark"
+
+[[outputs]]
+id = "LCHf827V-LWMyS4EQjG9M"
+uri = "file://attached_assets/torn-paper-map-prompt-gpt.txt"
+type = "text"
+title = "GPT 生成的撕纸地图 Prompt"
+description = "完整英文适配 prompt、保留的风格特征、改动说明和 X 原文对照。仅文字草稿，未出图。"
+logical_id = "810d6255-16ad-4384-9ab3-095ea054f89b"
+content_hash = "sha256:45307d875f719e1655ff42510411f6f32dad2145deacffa31aaab11b80e70b83"
+size = 5350
+mtime_ms = 1792519487258
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:2ebf5738-58e8-483b-96f4-d7a4a91e5dc2/810d6255-16ad-4384-9ab3-095ea054f89b/8625161b-0e7a-4e2e-befc-00dd2a40a6dc"
+storage_version_token = "1792519488879050"
+content_type = "text/plain"

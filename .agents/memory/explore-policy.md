@@ -43,3 +43,9 @@ Source-style fidelity is a product requirement, not satisfied merely by a valid 
 **Why:** The user flagged the earlier three X-based samples as visually unrelated to the source prompts. Subject-specific, video-only, and reference-photo-dependent prompts cannot be mechanically turned into generic maps and called faithful adaptations.
 
 **How to apply:** Preserve defining materials and composition, reject unsuitable sources, and do not invent itinerary days or stops. Compare against the actual source visual treatment before claiming fidelity. Keep older unverified samples explicitly experimental.
+
+Keep text-only prompt revisions separate from published sample/prompt pairs until a replacement image is approved.
+
+**Why:** A newly improved prompt did not generate the existing thumbnail. Replacing only the displayed prompt would falsely imply that the old sample demonstrates the revision.
+
+**How to apply:** Save and share revisions as drafts with their changes and limitations. Keep source-subject quotations in provenance, not executable map instructions, where they can conflict with the adapted subject.
