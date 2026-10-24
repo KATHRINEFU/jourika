@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-19T20:00:44.820Z",
+  "generatedAt": "2026-10-24T17:16:14.306Z",
   "styles": [
     {
       "id": "explore-curated-watercolor",
@@ -221,9 +221,229 @@
       "status": "ready",
       "evidence": null,
       "discoveredAt": "2026-10-19T18:56:17.963Z"
+    },
+    {
+      "id": "abfee770-17ad-4416-85b6-a2e5796e5a1e",
+      "postId": "2113418858920829383",
+      "origin": "x",
+      "title": "Photoreal + Watercolor Diptych Itinerary Map",
+      "description": "Vertical 9:16 deckled-paper diptych: top panel is a photorealistic flat-lay scene, bottom panel is a loose watercolor + pen-and-ink reinterpretation. Pastel bleeds, golden/pink pigment blooms, soft daylight and tactile texture preserved for a travel itinerary map.",
+      "author": "Minahil42298354",
+      "sourceUrl": "https://x.com/Minahil42298354/status/2113418858920829383",
+      "promptSourceUrl": "https://x.com/Minahil42298354/status/2113418858920829383",
+      "originalPrompt": "Prompt:     A vertical 9:16 dual-panel split composition framed on a deckled-edge textured watercolor paper card. The top panel features a high-resolution, photorealistic still-life photograph set on a rustic wooden table illuminated by soft daylight from a window; the tabletop is arranged with elegant elements like a fresh blooming rose with delicate scattered petals on a golden embroidered cloth, or a warm cozy tea setup featuring a steaming porcelain cup, a silver laptop, leather notebook, vintage keys, and a ceramic vase with dried eucalyptus in the background. The bottom panel is an expressive loose watercolor wash and fine line pen-and-ink illustration mirroring the exact same scene from above, rendered with soft pastel color bleeds, golden and pink pigment blooms, artistic paint splatters, and organic water stains on cold-press paper texture. Soft natural light, shallow depth of field, fine tactile details, and a serene, cozy aesthetic.",
+      "adaptedPrompt": "Generate a vertical 9:16 dual-panel travel itinerary map composed as a deckled-edge textured watercolor paper diptych. The map content (all routes, stops, and day numbers provided at generation time) must be wholly contained within the two panels; only title, legend and attribution may appear outside. Preserved visual directions (include exactly):\n\nVertical 9:16 dual-panel split composition on deckled-edge textured watercolor paper; place the complete itinerary content inside the two panels, with only title/legend/attribution outside.\n\nTop panel: photorealistic flat-lay of the printed itinerary map on a rustic wooden table, soft daylight from window, shallow depth of field, subtle tactile props confined to edges.\n\nBottom panel: loose watercolor wash plus fine pen-and-ink illustration mirroring the top panel map, with pastel color bleeds, golden and pink pigment blooms, artistic paint splatters and organic water stains on cold-press texture.\n\nEnsure all routes, labeled stops and day numbers fit entirely within the panels; north-up true geography, distinct day colors for routes, legible sans-serif labels above 10% panel height.\n\nKeep panels visually linked (same framing and map scale), but allow slight expansion of the watercolor panel only if needed to preserve legibility; do not move any stop toward the visual center for dramatic effect.\n\nDesign rules: render the top panel as a convincing photoreal printed map flat-lay on a wooden tabletop lit by soft window light; confine any props (cup, notebook, keys) to margins so they never cover stops or labels. Render the bottom panel as a painterly reinterpretation of the exact same map geometry using loose watercolor washes and fine pen-and-ink over the painted layer. Use a pastel-dominant palette with tasteful golden/pink pigment blooms and subtle paint splatters on a cold-press paper texture. Assign one distinct color per itinerary day for routes and matching numbered stop symbols; include a clear legend and north arrow outside panels if necessary. Prioritize readability: label font size must scale to panel so text remains crisp at production size. Remove any watermarks or signatures. Output should be destination-agnostic and accept arbitrary itinerary data for stops, route order and day counts.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/abfee770-17ad-4416-85b6-a2e5796e5a1e.png",
+      "likes": 12,
+      "reposts": 0,
+      "score": 24,
+      "status": "ready",
+      "evidence": {
+        "label": "candidate",
+        "score": 24,
+        "title": "Rose on Golden Cloth — Photo and Watercolor Diptych",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth.",
+        "quality": {
+          "safe": true,
+          "reason": "Two-panel diptych matches requested layout and content: all 3 days and their stops are present and numbered, each day uses a distinct route color, routes connect stops in the required order, north is up and relative positions are correct (Kyoto Station south of Imperial Palace; Kiyomizu-dera and Gion east of station; Arashiyama at far west). Top panel is a photoreal flat-lay with props confined to margins; bottom panel is a watercolor reinterpretation with pastel blooms and pen-and-ink. Labels and legend are legible and title/subtitle are present. Styling includes deckled edges and other reque",
+          "styleMatches": true,
+          "labelsReadable": true,
+          "allStopsPresent": true,
+          "dailyRoutesClear": true,
+          "geographyPlausible": true,
+          "distinctFromCatalogue": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/Minahil42298354/status/2113418858920829383",
+            "author": "Minahil42298354",
+            "postedAt": "2026-10-22T23:54:56.000Z"
+          }
+        ],
+        "styleKey": "collage:journal:pastel",
+        "postCount": 1,
+        "windowEnd": "2026-10-23T02:16:31.943Z",
+        "description": "Vertical dual-panel diptych on deckled watercolor paper: top panel is a photoreal still-life of a single red rose and scattered petals on a gold embroidered cloth on a rustic wooden table; bottom panel is a loose watercolor + pen-and-ink reinterpretation mirroring the scene with pastel bleeds, pigme",
+        "windowStart": "2026-10-20T02:16:31.943Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-23T02:17:20.069Z"
+    },
+    {
+      "id": "e7d6dde7-d501-4755-9cb7-34365319f572",
+      "postId": "2113402546689851438",
+      "origin": "x",
+      "title": "Bold Collage-Style Peak Poster → Travel Itinerary Map",
+      "description": "Transform the poster's bold collage composition into a single-panel, north-up travel itinerary map: engraved woodcut terrain, fabric-textured crimson header with giant condensed title and a thin handwritten script accent, flat vector shapes and vivid high-contrast palette.",
+      "author": "abulu8",
+      "sourceUrl": "https://x.com/abulu8/status/2113402546689851438",
+      "promptSourceUrl": "https://x.com/abulu8/status/2113402546689851438",
+      "originalPrompt": "10 Limitless\n\n A collage-style poster of a lone silhouetted figure standing on the peak of a snow-covered Himalayan mountain rendered in engraved grey-blue and white woodcut texture, set against a bold fabric-textured crimson sky, giant cream condensed letters 'LIMITLESS' behind the figure with the small serif text 'NOTHING IS' above and a thin black handwritten script 'you are' slashed across the letters, flat vector art, exact typography.",
+      "adaptedPrompt": "Create a single-panel portrait travel itinerary map, north-up. The map area must be a stylized central mountain-shaped field occupying the middle two-thirds of the canvas; all routes, stops and map labels must be placed inside this map area (only the map title, legend and attribution may sit outside). Use clear cartographic hierarchy: numbered day badges, distinct route colors, leader lines where needed, and legible sans-serif map labels sized for reading at poster scale. Large fabric-textured crimson header spanning the top third of the artwork. Engraved grey-blue and white woodcut texture for mountains and terrain inside the map area. Giant cream condensed title across the header, with a smaller serif subtitle above and a thin black handwritten script slashed across the letters. Flat vector shapes, high-contrast graphic treatment and vivid palette; clean shapes for routes and icons. Render everything in flat vector style with crisp edges and strong contrast between terrain, water and routes; avoid photographic detail. Ensure daily routes use visually distinct saturated colors and that no decorative textures cover or obscure stops. Provide an outside-the-map legend showing route color keys and day numbers, a small north arrow and scale bar. Do not include any fixed place names or sample stops in the prompt — the artwork must accept arbitrary itinerary data at generation time. Remove watermarks or source text; keep composition and surface treatments faithful but replace the original figure with map-specific emblem/peak marker so geography and stops remain accurate and readable.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": null,
+      "likes": 1,
+      "reposts": 0,
+      "score": 19,
+      "status": "rejected",
+      "evidence": {
+        "label": "candidate",
+        "score": 19,
+        "title": "Limitless Peak Poster",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth.",
+        "quality": {
+          "safe": true,
+          "reason": "All required stops are present and placed with north-up geography (Kyoto Station south of Imperial Palace; Kiyomizu‑dera and Gion east; Nijo Castle west; Arashiyama far west). Labels and legend are legible and the requested crimson header/woodcut mountain treatment and flat-vector routes are evident. However the day routing/numbering is inconsistent: Nishiki Market is shown with a green Day‑3 badge instead of a purple Day‑2 badge, so Day 2’s route start is mis-labeled (route color/numbering for days is not consistently applied). Because of that, daily routes are not clearly matching the requir",
+          "styleMatches": true,
+          "labelsReadable": true,
+          "allStopsPresent": true,
+          "dailyRoutesClear": false,
+          "geographyPlausible": true,
+          "distinctFromCatalogue": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/abulu8/status/2113402546689851438",
+            "author": "abulu8",
+            "postedAt": "2026-10-22T22:50:06.000Z"
+          }
+        ],
+        "styleKey": "vector:poster:vivid",
+        "postCount": 1,
+        "windowEnd": "2026-10-23T02:16:31.943Z",
+        "description": "A bold collage-style poster showing a lone silhouetted figure atop a stylized snow-capped mountain. Large condensed cream type reading 'LIMITLESS' dominates against a textured crimson sky, with smaller serif and handwritten script layered over the letters. Clean flat shapes and high-contrast graphic",
+        "windowStart": "2026-10-20T02:16:31.943Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": false,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-23T02:18:55.410Z"
+    },
+    {
+      "id": "8933c1ce-59f7-4d3f-b031-df61066dba9e",
+      "postId": "2113965387398471880",
+      "origin": "x",
+      "title": "Pastel Watercolor Celestial Scene",
+      "description": "Watercolor-style, pastel-lit night-sky composition with concentric celestial rings, delicate ink outlines and luminous stardust. Adapted into a floating central map panel that houses all itinerary routes, stops and labels.",
+      "author": "yeon__ing",
+      "sourceUrl": "https://x.com/yeon__ing/status/2113965387398471880",
+      "promptSourceUrl": "https://x.com/yeon__ing/status/2113965387398471880",
+      "originalPrompt": "[오늘은 마법소녀 웨딩Ver💐]\n프롬 공유(V5/4.5/픽스)\ngirl, solo, bridal magical girl, side view, dynamic pose, character-focused composition, 1.5::floating in midair::, dramatic foreshortening, three-quarter view,\nwhite and pale blush pink wedding dress, short layered wedding skirt, layered tulle and organza, sweetheart neckline, off-shoulder sheer sleeves, fitted corset, pearl accents, delicate lace, short layered tulle skirt, flowing bridal veil, trailing satin ribbons, crystal tiara, intricate details,\nholding an giant magical bouquet staff, bouquet of ivory roses and pink flowers, crystal blossoms, pearl chains, silver filigree, long flowing ribbons, glowing flower buds, flowing hair and veil, fluttering ribbons, expressive elegant pose,\n1.2::intricate layered celestial magic circles::, ornate astrological runes, glowing constellations, concentric magical rings, floating rosebuds, swirling luminous petals, sparkling stardust, flowing trails of silver and pink magic, deep midnight sky, black and white gold nebula, countless stars, whimsical fairy tale illustration, delicate ink outlines, soft watercolor texture, refined shading, luminous pastel colors, white and champagne gold accents, dramatic moonlight, glowing rim light, clear silhouette, intricate but balanced details",
+      "adaptedPrompt": "Create a single-page illustrated travel itinerary map with a clearly defined central map panel floating within a night-sky theme. Central map panel set inside a deep midnight sky with concentric luminous rings, stardust and subtle nebula texture. Soft watercolor textures, delicate ink outlines, and a luminous pastel palette with white and champagne gold accents. Floating, slightly elevated diagonal composition with flowing ribbon-like decorative trails occupying top-right to bottom-left. Ornate astrological rune motifs and small glowing blossom icons used as decorative yet non-obstructing map markers. Dramatic rim moonlight lighting and clear silhouette contrast so map labels and icons remain highly legible.\n\nPlace all route lines, day numbers and stop icons from the supplied itinerary inside the central panel; only the map title, attribution and a compact legend may sit outside. Maintain true north-up orientation. Render stop icons as small glowing blossom or rune-derived markers that never overlap or are obscured by decorative trails. Assign each day a distinct, high-contrast route color (provide [DAY COLORS] from input); draw routes as smooth watercolor-stroked lines with subtle ink edges. Use legible sans-serif or hand-inked font for place names at 12–18pt equivalent; ensure labels contrast with background using champagne-gold or white halos where needed. Keep decorative elements (ribbons, stardust, rings) visually behind or around stops and routes; do not cover important map symbols. Remove any watermarks or signatures. Output high-resolution (300 DPI) watercolor-style PNG with layered source for final typography tweaks.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": null,
+      "likes": 120,
+      "reposts": 17,
+      "score": 58,
+      "status": "pending",
+      "evidence": {
+        "label": "emerging",
+        "score": 58,
+        "title": "Bridal Magical Girl Floating in Starlit Sky",
+        "reason": "5 distinct sampled creators in 72h. No non-zero comparison baseline.",
+        "sources": [
+          {
+            "url": "https://x.com/yeon__ing/status/2113965387398471880",
+            "author": "yeon__ing",
+            "postedAt": "2026-10-24T12:06:38.000Z"
+          },
+          {
+            "url": "https://x.com/myriadcollects/status/2114031047595979266",
+            "author": "myriadcollects",
+            "postedAt": "2026-10-24T16:27:33.000Z"
+          },
+          {
+            "url": "https://x.com/ponyotoday/status/2114026389771075845",
+            "author": "ponyotoday",
+            "postedAt": "2026-10-24T16:09:02.000Z"
+          },
+          {
+            "url": "https://x.com/watanabe_haruna/status/2113405042837622956",
+            "author": "watanabe_haruna",
+            "postedAt": "2026-10-22T23:00:02.000Z"
+          },
+          {
+            "url": "https://x.com/Air_Clean_Pro/status/2113407048574816406",
+            "author": "Air_Clean_Pro",
+            "postedAt": "2026-10-22T23:08:00.000Z"
+          }
+        ],
+        "styleKey": "watercolor:scene:pastel",
+        "postCount": 5,
+        "windowEnd": "2026-10-24T17:15:31.672Z",
+        "description": "A character-focused whimsical illustration of a bridal magical girl floating midair against a deep midnight sky. She wears a short layered tulle wedding dress, veil and crystal tiara, and holds a large ornate bouquet-staff. Concentric celestial magic rings, swirling petals and sparkling stardust fra",
+        "windowStart": "2026-10-21T17:15:31.672Z",
+        "historyReady": true,
+        "growthPercent": null,
+        "qualityChecked": false,
+        "promptAvailable": true,
+        "independentAuthors": 5
+      },
+      "discoveredAt": "2026-10-24T17:16:05.087Z"
+    },
+    {
+      "id": "explore-prompt-preview-d2a8fd6a3e651eca51cf",
+      "postId": "prompt-preview:2111277074023641432:d2a8fd6a3e651eca51cf",
+      "origin": "x",
+      "title": "Torn-Paper Reveal Travel Itinerary Map",
+      "description": "An illustrated travel-itinerary map fully contained inside a central horizontal torn-paper reveal, using semi-thick painting texture, a dreamy pastel palette, soft upper-left lighting, and a small decorative paper-tab at the torn edge for the title/legend.",
+      "author": "AizaAi12",
+      "sourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "promptSourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "originalPrompt": "A character peeking through a torn-paper effect. A sheet of white paper is ripped horizontally across the center, creating a narrow opening that reveals the character's eyes. One delicate hand emerges slightly from behind the paper, resting lightly on the torn edge.\n\nExtreme close-up focused on the eyes and fingers. Deep, captivating pupils convey a dreamy, languid, mysterious gaze with a subtle hint of flirtation. Thick, individually defined eyelashes and refined eye makeup enhance the character's expressive features. Slender, elegant fingers with neatly trimmed nails gently touch the torn paper.\n\nSemi-thick-painting illustration style, soft and natural skin coloring with realistic dimensionality, smooth shadow transitions, and delicate skin texture without heavy brushstrokes. Harmonious colors create a dreamy, romantic, slightly ambiguous atmosphere.\n\nSoft directional lighting from the upper left, glossy highlights in the eyes, and finely rendered shadows along the torn paper edges enhance depth and realism. The intimate peek-through composition feels secretive and alluring.\n\nEmphasize the eyes and fingertips while keeping the hand subtly understated. Preserve generous areas of blank white paper around the narrow opening. Refined composition, delicate details, soft luminous lighting, elegant visual storytelling.",
+      "adaptedPrompt": "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "quality": "medium",
+        "retries": 0,
+        "completedAt": "2026-10-24T17:16:14.138Z",
+        "authorizedAt": "2026-10-24T17:15:38.581Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "16f65905-d7a9-406f-be7c-035a774e35fa",
+        "qualityChecked": false,
+        "adaptationNotes": "This original portrait prompt is adapted by replacing the revealed character with a complete travel-itinerary map while preserving the central torn-paper composition and stylistic treatment. To accommodate routes, stops and readable labels the narrow opening is allowed a slight vertical enlargement while maintaining realistic torn fibers and cast shadows; enlargement is the minimal amount required so all itinerary content fits inside the reveal. The delicate hand is preserved only as a small decorative paper-tab/anchor for title and legend, not as a portrait element. Because the source specified an extreme close-up, the adapted map must respect proportions: if the supplied itinerary contains many stops or a wide geographic extent, a taller/wider torn opening may be necessary — this is disclosed and applied conservatively. No characters, copyrighted logos, or artist signatures are reproduced. The map must render true north-up geography and must not reposition stops toward the visual center for drama.",
+        "generationPrompt": "MANDATORY GEOGRAPHY: north at top, east at right; never mirror or rotate.\nKyoto Station is south of the Imperial Palace. Kiyomizu-dera and Gion are east of Kyoto Station.\nNijo Castle is west of the Imperial Palace. Arashiyama is far west of central Kyoto, on the left.\nKeep each day's actual stops in their real relative locations; do not invent stops or force days into separate corners.\nRoute segments connect each day's stops in itinerary order. Number each day's stops and use a distinct route color per day.\nUse concise readable place labels, a small day legend, title \"Kyoto, in Three Days\", subtitle \"Made by Jourika\".\nThe geographic rules, correct labels, and complete itinerary take priority over artistic styling.\n\nITINERARY:\nKyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge\n\nART DIRECTION:\nCentral horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures.",
+        "maxImageAttempts": 1,
+        "preservedFeatures": [
+          "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening.",
+          "Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits.",
+          "Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels.",
+          "Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal.",
+          "Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only)."
+        ]
+      },
+      "discoveredAt": "2026-10-24T17:15:38.583Z"
     }
   ],
   "runs": [
+    {
+      "day": "2026-10-23",
+      "status": "partial",
+      "message": "Published 1 samples. Some candidates could not be processed; no failed images are shown.",
+      "generated": 1,
+      "imageAttempts": 2,
+      "discoveryRetries": 0,
+      "xRequests": 10,
+      "searchRequests": 2,
+      "analysisRequests": 25,
+      "startedAt": "2026-10-23T02:15:44.422Z",
+      "finishedAt": "2026-10-23T02:19:36.130Z"
+    },
     {
       "day": "2026-10-09",
       "status": "error",
@@ -327,69 +547,35 @@
       "analysisRequests": 0,
       "startedAt": "2026-10-08T20:04:06.216Z",
       "finishedAt": "2026-10-08T20:04:09.693Z"
+    },
+    {
+      "day": "2026-10-20",
+      "status": "success",
+      "message": "Research saved. No new style passed both the published-prompt and map-quality gates. Existing samples are kept.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 10,
+      "searchRequests": 2,
+      "analysisRequests": 24,
+      "startedAt": "2026-10-20T00:06:21.981Z",
+      "finishedAt": "2026-10-20T00:07:45.324Z"
+    },
+    {
+      "day": "2026-10-24",
+      "status": "running",
+      "message": null,
+      "generated": 0,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 3,
+      "searchRequests": 2,
+      "analysisRequests": 18,
+      "startedAt": "2026-10-24T17:14:26.771Z",
+      "finishedAt": null
     }
   ],
   "observations": [
-    {
-      "postId": "2112270399438286997",
-      "styleKey": "pixel-art:poster:vivid",
-      "observedAt": "2026-10-19T20:00:19.793Z",
-      "evidence": {
-        "author": "andystudios09",
-        "postId": "2112270399438286997",
-        "visual": {
-          "title": "Retro Blue Sprite Pair on Green Field",
-          "usable": true,
-          "palette": "vivid",
-          "technique": "pixel-art",
-          "composition": "poster",
-          "description": "Two retro-style blue character sprites shown side-by-side on a pale green background, rendered with chunky pixels, crisp outlines and bold drop shadows for a 16-bit game aesthetic.",
-          "originalArtwork": true
-        },
-        "authorId": "1983729997975318533",
-        "postedAt": "2026-10-19T19:51:21.000Z",
-        "followers": 381,
-        "imageHash": "4b4311e68b59d49d66fa3771184ddd38b5c992fe733835d15c2d2a2a2da70c36",
-        "engagement": 11,
-        "observedDays": [
-          "2026-10-19"
-        ],
-        "lastObservedAt": "2026-10-19T20:00:19.793Z",
-        "firstObservedAt": "2026-10-19T20:00:19.793Z",
-        "promptAvailable": false,
-        "textFingerprint": "sa2sonicstylesonic3sonicsonicthehedeghogspritespixelartsonicadventure2sa2"
-      }
-    },
-    {
-      "postId": "2111010045442048383",
-      "styleKey": "collage:journal:muted",
-      "observedAt": "2026-10-19T20:00:23.109Z",
-      "evidence": {
-        "author": "AiwithLariab",
-        "postId": "2111010045442048383",
-        "visual": {
-          "title": "evening by the river — travel‑journal diptych",
-          "usable": true,
-          "palette": "muted",
-          "technique": "collage",
-          "composition": "journal",
-          "description": "Vertical two‑panel travel‑journal page: a cinematic photographic top half of a riverside city at sunset, paired with a minimalist, faded watercolor-and-ink illustration of the same scene below. The lower panel uses simplified architectural silhouettes, loose outlines, and large areas of cream paper ",
-          "originalArtwork": true
-        },
-        "authorId": "1901909878467358720",
-        "postedAt": "2026-10-16T08:23:10.000Z",
-        "followers": 4852,
-        "imageHash": "5e988d247f9a62e622025609f56ab2a249a11fde89559150b9011f936521d89d",
-        "engagement": 393,
-        "observedDays": [
-          "2026-10-19"
-        ],
-        "lastObservedAt": "2026-10-19T20:00:23.109Z",
-        "firstObservedAt": "2026-10-19T20:00:23.109Z",
-        "promptAvailable": false,
-        "textFingerprint": "gptimage2onchatgptprompttransformtheuploadedphotographintoaminimalistvintagetraveljournalcollagematchtheprovidedtwopanelreferencestyleascloselyaspossiblecanvasvertical34compositionwithtwohorizontalsectionsofapproximatelyequalheighttophalforiginalphotopreservetheuploadedphotographanditsoriginalcompositionlocationarchitectureobjectscolorsandperspectivekeeptheimagephotographicnaturalslightlysoftfocusedandcinematicdonotturnthetophalfintoanillustrationbottomhalfsimpleflatillustrationcreateadeliberate"
-      }
-    },
     {
       "postId": "2112257719159902707",
       "styleKey": "watercolor:poster:vivid",
@@ -418,6 +604,1149 @@
         "firstObservedAt": "2026-10-19T20:00:27.460Z",
         "promptAvailable": false,
         "textFingerprint": "wheremusicmeetsharvestinvibrantwatercolorpromptthesetwoverticallyorientedimagesbothfeatureafascinatingdualitypresentingadetailedrealisticstilllifeintheupperhalfandaloosermoreexpressivewatercolorillustrationofthesamesubjectinthelowerhalfthefirstimagedisplaysacollectionofmusicalinstrumentsincludinganacousticguitaramatteblackviolinapanfluteandaflutegatheredinfrontofanagedtexturedplasterwallandonarusticwoodenflooralongsidetheinstrumentsareasmallamplifierandavibrantbouquetoftulipspeoniesandotherflowe"
+      }
+    },
+    {
+      "postId": "2112333575786017069",
+      "styleKey": "pixel-art:poster:vivid",
+      "observedAt": "2026-10-20T00:06:27.843Z",
+      "evidence": {
+        "author": "ArcaneDashGame",
+        "postId": "2112333575786017069",
+        "visual": {
+          "title": "Pixel-Adventure Promotional Banner",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "pixel-art",
+          "composition": "poster",
+          "description": "A promotional poster-style layout showing a framed pixel-art side-scrolling scene with a sunset backdrop, silhouetted trees, and two pixel characters. The scene is set against a geometric gradient panel with blocky logo and informational text.",
+          "originalArtwork": true
+        },
+        "authorId": "2089591840807038976",
+        "postedAt": "2026-10-20T00:02:24.000Z",
+        "followers": 197,
+        "imageHash": "7f127750646d6632c840430b9cfb182b9476493e5577174b90bf7d2dd714fa75",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:06:27.843Z",
+        "firstObservedAt": "2026-10-20T00:06:27.843Z",
+        "promptAvailable": false,
+        "textFingerprint": "30yearsofdreamingandarcanedashisinsteamnextfestplaythefreedemonow9levelsofretrodosstylepixelplatformingtellmewhatyouthinksteamnextfestindiedevpixelart"
+      }
+    },
+    {
+      "postId": "2110958483474419754",
+      "styleKey": "paper-cut:poster:pastel",
+      "observedAt": "2026-10-20T00:06:31.307Z",
+      "evidence": {
+        "author": "Sairah_0",
+        "postId": "2110958483474419754",
+        "visual": {
+          "title": "Two Readers — Split Portrait",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "paper-cut",
+          "composition": "poster",
+          "description": "Vertical editorial poster split into equal halves: top half is a natural photograph of two seated readers against a brick wall; bottom half is a minimalist cut-paper collage reinterpretation of the same subjects using simplified silhouettes, geometric panels, and subtle paper grain. Generous near-wh",
+          "originalArtwork": true
+        },
+        "authorId": "1799004515871649792",
+        "postedAt": "2026-10-16T04:58:16.000Z",
+        "followers": 8117,
+        "imageHash": "8bf5f4b6a2dabc7aaafd6ad8faf3258ded0d97c346fe7b6cb47472d5b649b21a",
+        "engagement": 469,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:06:31.307Z",
+        "firstObservedAt": "2026-10-20T00:06:31.307Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptcreateonepremiumeditorialposterforeachuploadedphotooutputtingeachseparatelywithoutcombiningimagesorreusingotherphotosdesignsformatstrictvertical34compositiondividedintotwoequalhorizontalhalvestheupper50preservestheoriginalphotographssubjectidentityposecolorstexturesandnaturallightingwithonlysubtleeditorialcolorgradingneverdistortthesubjectlowerhalftransformthemainsubjectintoaminimalistcutpapercollageusingsimplifiedsilhouettesgeometricshapeslayeredpaperandsubtlegrainremove"
+      }
+    },
+    {
+      "postId": "2112331267035574348",
+      "styleKey": "watercolor:journal:vivid",
+      "observedAt": "2026-10-20T00:06:34.569Z",
+      "evidence": {
+        "author": "TaoPunkMaxi",
+        "postId": "2112331267035574348",
+        "visual": {
+          "title": "Pink Character Study with Money and Yellow Cap",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "watercolor",
+          "composition": "journal",
+          "description": "A top-down watercolor sketchbook study of a stylized pink-faced character wearing a yellow cap and sunglasses, spewing green dollar bills. The page includes color swatches, brush tests, and a small toy likeness; visible brushstrokes and paper texture emphasize traditional watercolor rendering.",
+          "originalArtwork": true
+        },
+        "authorId": "2046372953642647552",
+        "postedAt": "2026-10-19T23:53:13.000Z",
+        "followers": 243,
+        "imageHash": "27329b0f961622604707bc3667131524ed19c07ee08db670d764d245dc21a0fd",
+        "engagement": 12,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:06:34.569Z",
+        "firstObservedAt": "2026-10-20T00:06:34.569Z",
+        "promptAvailable": false,
+        "textFingerprint": "jpegfrenswatercolorstyle"
+      }
+    },
+    {
+      "postId": "2112270399438286997",
+      "styleKey": "pixel-art:poster:vivid",
+      "observedAt": "2026-10-20T00:07:17.584Z",
+      "evidence": {
+        "author": "andystudios09",
+        "postId": "2112270399438286997",
+        "visual": {
+          "title": "Retro Blue Sprite Pair on Green Field",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "pixel-art",
+          "composition": "poster",
+          "description": "Two retro-style blue character sprites shown side-by-side on a pale green background, rendered with chunky pixels, crisp outlines and bold drop shadows for a 16-bit game aesthetic.",
+          "originalArtwork": true
+        },
+        "authorId": "1983729997975318533",
+        "postedAt": "2026-10-19T19:51:21.000Z",
+        "followers": 382,
+        "imageHash": "4b4311e68b59d49d66fa3771184ddd38b5c992fe733835d15c2d2a2a2da70c36",
+        "engagement": 185,
+        "observedDays": [
+          "2026-10-19",
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:07:17.584Z",
+        "firstObservedAt": "2026-10-19T20:00:19.793Z",
+        "promptAvailable": false,
+        "textFingerprint": "sa2sonicstylesonic3sonicsonicthehedeghogspritespixelartsonicadventure2sa2"
+      }
+    },
+    {
+      "postId": "2112323471355326958",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-20T00:06:47.601Z",
+      "evidence": {
+        "author": "nana_to_e",
+        "postId": "2112323471355326958",
+        "visual": {
+          "title": "Yawning Cat in Watercolor",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A loose, hand-painted watercolor of a reclining cat mid-yawn, rendered with soft washes and visible paper texture against a green background. Subtle striping and a pale collar define the feline form in a relaxed pose.",
+          "originalArtwork": true
+        },
+        "authorId": "2109075533170626560",
+        "postedAt": "2026-10-19T23:22:15.000Z",
+        "followers": 5,
+        "imageHash": "2918cb1d4adf0432d4ced80a6b4b20edb7229e73231dc226ddf786a709c69238",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:06:47.601Z",
+        "firstObservedAt": "2026-10-20T00:06:47.575Z",
+        "promptAvailable": false,
+        "textFingerprint": "猫catillustrationwatercolor透明水彩イラスト"
+      }
+    },
+    {
+      "postId": "2110288504521629720",
+      "styleKey": "watercolor:journal:muted",
+      "observedAt": "2026-10-20T00:06:51.981Z",
+      "evidence": {
+        "author": "Taaruk_",
+        "postId": "2110288504521629720",
+        "visual": {
+          "title": "Sunset Rice-Field Watercolor Scrapbook",
+          "usable": true,
+          "palette": "muted",
+          "technique": "watercolor",
+          "composition": "journal",
+          "description": "A hand-painted watercolor travel-journal spread on textured cream paper: two children walking along a narrow path beside golden rice fields at sunset, their reflections in calm water. Soft brushstrokes, warm natural tones, torn-paper edges, subtle shadows and sticker-style embellishments (straw hat,",
+          "originalArtwork": true
+        },
+        "authorId": "1839307754009403392",
+        "postedAt": "2026-10-14T08:36:01.000Z",
+        "followers": 13611,
+        "imageHash": "83cad17d930faac90012603ed4ccf981cb6634e4049162286332bb5931b43518",
+        "engagement": 271,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:06:51.981Z",
+        "firstObservedAt": "2026-10-20T00:06:51.981Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptcreateabeautifultravelphotographyandwatercolorscrapbookcollageinspiredbyapeacefulcountrysideadventurethefirstscenefeaturesacrystalclearturquoiselakesurroundedbylushgreenpineforestsawhitehorsewithabrownsaddlewalkingbesideayoungwomaninaflowingmintgreendressandastrawhatcarryingyellowwildflowersthesecondscenecapturestwochildrenwalkingalonganarrowpaththroughgoldenricefieldsatsunsetoneholdingabutterflynetwiththeirreflectionsmirroredinthecalmwaterandaglowingorangeskytransformbot"
+      }
+    },
+    {
+      "postId": "2112321143059493127",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-20T00:06:55.131Z",
+      "evidence": {
+        "author": "RockGrokAI",
+        "postId": "2112321143059493127",
+        "visual": {
+          "title": "Village Bakery on a Sunlit Lane",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "Soft watercolor illustration of a cobblestone village lane lined with stone cottages and flower-filled window boxes. A bakery with baskets of bread sits left foreground; an elderly couple chat nearby while a church steeple rises in the misty background.",
+          "originalArtwork": true
+        },
+        "authorId": "1866993212709277698",
+        "postedAt": "2026-10-19T23:13:00.000Z",
+        "followers": 5450,
+        "imageHash": "b978d1e56c3ee7fd004d0637482f09d08854cbe2064de333641c953acc481273",
+        "engagement": 6,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:06:55.131Z",
+        "firstObservedAt": "2026-10-20T00:06:55.131Z",
+        "promptAvailable": false,
+        "textFingerprint": "softwatercolorpromptinalt"
+      }
+    },
+    {
+      "postId": "2112317875709001962",
+      "styleKey": "watercolor:poster:pastel",
+      "observedAt": "2026-10-20T00:07:01.216Z",
+      "evidence": {
+        "author": "watanabe_haruna",
+        "postId": "2112317875709001962",
+        "visual": {
+          "title": "Portrait with Cat and Decorative Frame",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "Delicate pencil linework with transparent watercolor washes forming a framed portrait: a smiling person with short teal hair and beret beside a blue cat head, set inside an ornate oval frame with three hanging triangular charms decorated with crystals and symbols.",
+          "originalArtwork": true
+        },
+        "authorId": "129745571",
+        "postedAt": "2026-10-19T23:00:01.000Z",
+        "followers": 5821,
+        "imageHash": "ebbde65728ddfb48959b36f665349dec13f1c918abe0b5630cf4be260e004789",
+        "engagement": 16,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:07:01.216Z",
+        "firstObservedAt": "2026-10-20T00:07:01.216Z",
+        "promptAvailable": false,
+        "textFingerprint": "collerシャープペンシル透明水彩photoshopillustrationイラスト"
+      }
+    },
+    {
+      "postId": "2112295694656491781",
+      "styleKey": "watercolor:scene:muted",
+      "observedAt": "2026-10-20T00:07:21.999Z",
+      "evidence": {
+        "author": "confesoraM9r3l",
+        "postId": "2112295694656491781",
+        "visual": {
+          "title": "Contemplation on a Florentine Terrace",
+          "usable": true,
+          "palette": "muted",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "Warm classic watercolor scene of a seated woman in period dress on a stone balcony, framed by roses and architectural columns, gazing toward a sunlit cityscape with distant domes and cypresses. Delicate brushwork, soft edges and ornate frame.",
+          "originalArtwork": true
+        },
+        "authorId": "2065777047947943936",
+        "postedAt": "2026-10-19T21:31:52.000Z",
+        "followers": 6,
+        "imageHash": "8c7f009ad1c67ca7a1d77e934f845e690ec49913df1e1421c865da3acb7b412c",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:07:21.999Z",
+        "firstObservedAt": "2026-10-20T00:07:21.999Z",
+        "promptAvailable": false,
+        "textFingerprint": "artisticstyleclassicwatercolorrenaissanceinspirationwarmlightdelicatedetailsandframewithai"
+      }
+    },
+    {
+      "postId": "2112293223414841350",
+      "styleKey": "oil-painting:poster:vivid",
+      "observedAt": "2026-10-20T00:07:26.395Z",
+      "evidence": {
+        "author": "KarenJoyLyster",
+        "postId": "2112293223414841350",
+        "visual": {
+          "title": "Frontier Guardian",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "oil-painting",
+          "composition": "poster",
+          "description": "A highly detailed, hyper-real portrait of a rugged frontier figure set against a dramatic, energetic backdrop of horses and tribal motifs. The treatment blends realistic facial rendering with painterly, dreamlike flourishes and dynamic motion around the central figure.",
+          "originalArtwork": true
+        },
+        "authorId": "62152220",
+        "postedAt": "2026-10-19T21:22:03.000Z",
+        "followers": 4331,
+        "imageHash": "4b73dea438b1ae9cabf08e082f43c15d070b214227c512cacce5bbf10fb71877",
+        "engagement": 1,
+        "observedDays": [
+          "2026-10-20"
+        ],
+        "lastObservedAt": "2026-10-20T00:07:26.395Z",
+        "firstObservedAt": "2026-10-20T00:07:26.395Z",
+        "promptAvailable": false,
+        "textFingerprint": "honestlyrexthatisoneofmymostfavmoviessoihadtocreateitandlookatwhatigotheresthepromptastunningwatercolorpaintingwhichrepresentsthemoviedanceswithwolvesvividcolorsnothingtodowithyoubut"
+      }
+    },
+    {
+      "postId": "2111010045442048383",
+      "styleKey": "collage:journal:muted",
+      "observedAt": "2026-10-23T02:15:48.695Z",
+      "evidence": {
+        "author": "AiwithLariab",
+        "postId": "2111010045442048383",
+        "visual": {
+          "title": "evening by the river — travel‑journal diptych",
+          "usable": true,
+          "palette": "muted",
+          "technique": "collage",
+          "composition": "journal",
+          "description": "Vertical two‑panel travel‑journal page: a cinematic photographic top half of a riverside city at sunset, paired with a minimalist, faded watercolor-and-ink illustration of the same scene below. The lower panel uses simplified architectural silhouettes, loose outlines, and large areas of cream paper ",
+          "originalArtwork": true
+        },
+        "authorId": "1901909878467358720",
+        "postedAt": "2026-10-16T08:23:10.000Z",
+        "followers": 4850,
+        "imageHash": "5e988d247f9a62e622025609f56ab2a249a11fde89559150b9011f936521d89d",
+        "engagement": 401,
+        "observedDays": [
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:15:48.695Z",
+        "firstObservedAt": "2026-10-19T20:00:23.109Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptprompttransformtheuploadedphotographintoaminimalistvintagetraveljournalcollagematchtheprovidedtwopanelreferencestyleascloselyaspossiblecanvasvertical34compositionwithtwohorizontalsectionsofapproximatelyequalheighttophalforiginalphotopreservetheuploadedphotographanditsoriginalcompositionlocationarchitectureobjectscolorsandperspectivekeeptheimagephotographicnaturalslightlysoftfocusedandcinematicdonotturnthetophalfintoanillustrationbottomhalfsimpleflatillustrationcreateadeliberate"
+      }
+    },
+    {
+      "postId": "2113441510771343387",
+      "styleKey": "collage:poster:muted",
+      "observedAt": "2026-10-23T02:15:50.916Z",
+      "evidence": {
+        "author": "NovaIvorylosn",
+        "postId": "2113441510771343387",
+        "visual": {
+          "title": "Glitched Cat-Hood Portrait",
+          "usable": true,
+          "palette": "muted",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A stylized portrait of a cat-hooded figure rendered as a textured collage with glitch effects, ink drips, and layered type fragments. High-contrast edges, chromatic aberration, and distressed background create a creepy-cute mood.",
+          "originalArtwork": true
+        },
+        "authorId": "2092418570894430208",
+        "postedAt": "2026-10-23T01:24:56.000Z",
+        "followers": 1,
+        "imageHash": "dd9c3a11ef8ae25128eb3a035d131ca524843c2ba7a6f630ec410bb0ce029251",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:15:50.916Z",
+        "firstObservedAt": "2026-10-23T02:15:50.916Z",
+        "promptAvailable": false,
+        "textFingerprint": "iconsidernyentobeoneofthecreepiestcharactersitriedtomixcutewithsomethingterrifyingididitinthesamecollagestyleitblewupmygalleryranfrennyen"
+      }
+    },
+    {
+      "postId": "2113429326544900314",
+      "styleKey": "pixel-art:poster:muted",
+      "observedAt": "2026-10-23T02:15:57.995Z",
+      "evidence": {
+        "author": "greenisginger",
+        "postId": "2113429326544900314",
+        "visual": {
+          "title": "Septembit 2026 — Minimal Pixel Landscapes",
+          "usable": true,
+          "palette": "muted",
+          "technique": "pixel-art",
+          "composition": "poster",
+          "description": "A tiled poster of six tiny, minimalist pixel landscapes (sunset, night, magic, dream, evil, future) rendered in a restricted four-color palette on a deep maroon background. Each scene is framed in a small square and labeled beneath, emphasizing silhouette and sparse highlight pixels.",
+          "originalArtwork": true
+        },
+        "authorId": "1481542542546333698",
+        "postedAt": "2026-10-23T00:36:31.000Z",
+        "followers": 11268,
+        "imageHash": "39a6ef2a83be8252baa9835b331863f43c9bcaa17cc05b29c40a065096502976",
+        "engagement": 10,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:15:57.995Z",
+        "firstObservedAt": "2026-10-23T02:15:57.995Z",
+        "promptAvailable": false,
+        "textFingerprint": "itswaaaytoolatebutwevefinallycompletedtheseptembit2026keepingthemdrawninminimalstyleishardbutwediditpixelartchallengepixelartasepriteseptembit"
+      }
+    },
+    {
+      "postId": "2111325304493162560",
+      "styleKey": "vector:scene:pastel",
+      "observedAt": "2026-10-23T02:16:02.338Z",
+      "evidence": {
+        "author": "Sairah_0",
+        "postId": "2111325304493162560",
+        "visual": {
+          "title": "Mother and Child at Fountain (Cartoon Study)",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "vector",
+          "composition": "scene",
+          "description": "A clean, hand-drawn 2D cartoon interpretation of a woman holding a young girl's hand as they walk along a low stone fountain edge. The scene preserves the original camera angle and poses, showing the row of fountains, trees, lamps, and background buildings in simplified, recognizable shapes with sof",
+          "originalArtwork": true
+        },
+        "authorId": "1799004515871649792",
+        "postedAt": "2026-10-17T05:15:53.000Z",
+        "followers": 8150,
+        "imageHash": "75dd7afd4c44c20ada73f4ee16d604eeb0f6d49a211ad8ac87ee134f109a0887",
+        "engagement": 277,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:02.338Z",
+        "firstObservedAt": "2026-10-23T02:16:02.338Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptconverttheentireuploadedphotographintoacleancolorfulhanddrawn2dcartoonillustrationpreservetheoriginalcompositioncameraangleposesfacialexpressionsrecognizableidentitieshairstylesclothingaccessoriesandallimportantbackgroundelementsillustrationstylecleanblackoutlineswithslightlyvariedhanddrawnlineweightflatpastelcolorswithminimalcelshadingsimplifiedcharacterswithcuteproportionsexpressivefacesandnaturalposessmoothslightlyimperfectlinesforanauthenticillustratedfeelsimplifyreal"
+      }
+    },
+    {
+      "postId": "2113405042837622956",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-23T02:16:17.730Z",
+      "evidence": {
+        "author": "watanabe_haruna",
+        "postId": "2113405042837622956",
+        "visual": {
+          "title": "Floral Halo in Water",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A delicate watercolor and pencil illustration of a girl's submerged head surrounded by flowing hair, floating flowers and butterflies. Soft washes and fine linework blend into a dreamlike, ethereal composition.",
+          "originalArtwork": true
+        },
+        "authorId": "129745571",
+        "postedAt": "2026-10-22T23:00:02.000Z",
+        "followers": 5819,
+        "imageHash": "3141e2e3618783a97e47e212e85a0583d01a4a14827992b028d6d77596a1b2f2",
+        "engagement": 31,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:17.730Z",
+        "firstObservedAt": "2026-10-23T02:16:17.730Z",
+        "promptAvailable": false,
+        "textFingerprint": "理由シャープペンシル透明水彩photoshopillustrationイラスト"
+      }
+    },
+    {
+      "postId": "2113418999811686807",
+      "styleKey": "vector:poster:muted",
+      "observedAt": "2026-10-23T02:16:04.211Z",
+      "evidence": {
+        "author": "tongze13159",
+        "postId": "2113418999811686807",
+        "visual": {
+          "title": "Informational Vector-style Poster with Pink Accents",
+          "usable": true,
+          "palette": "muted",
+          "technique": "vector",
+          "composition": "poster",
+          "description": "A clean, poster-format infographic composed of boxed text sections and labels on a dark navy background, using rounded rectangles and sans-serif typography with pink highlights and small caption lines.",
+          "originalArtwork": true
+        },
+        "authorId": "1982076047215759360",
+        "postedAt": "2026-10-22T23:55:29.000Z",
+        "followers": 27,
+        "imageHash": "15d5bf8d30cdddbb325661f06858ffcc4c49410adbb15d76afb91f8d03d3116f",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:04.211Z",
+        "firstObservedAt": "2026-10-23T02:16:04.211Z",
+        "promptAvailable": false,
+        "textFingerprint": "ai出的logo一放大就糊改个字还要整张重画这次不是昨天那种修位图ideogram推出首个矢量模型文生可编辑svg也能把图转成矢量先说清效果是官方说法下面3条提示词是本账号写的未实测价格以ideogram页面为准未核实一官方原话ideogram官方帖todaywereintroducingideogramsfirstvectormodelgeneratecleaneditablesvgswithsmoothgradientsandsharptypographyfromatextpromptorturnanyimageintoadetailedscalablevectorliveinideogramandtheapi也就是干净可编辑的svg渐变顺字清楚文字能出图也能转成可放大的矢量入口在ideogram网页和api二和昨天45的区别推断45修的是位图改错字修手还是像素图这次出的是矢量进figmaillustrator能改路径放大不糊三3条提示词本账号写未实测①logo一个扁平矢量logo咖啡豆图标英文名brew两色白底简洁适合做店铺招牌②贴纸一张卡通小猫贴纸粗描边纯色填充透明底适合打印③"
+      }
+    },
+    {
+      "postId": "2111740070046879798",
+      "styleKey": "watercolor:journal:pastel",
+      "observedAt": "2026-10-23T02:16:07.059Z",
+      "evidence": {
+        "author": "Taaruk_",
+        "postId": "2111740070046879798",
+        "visual": {
+          "title": "Pop-Up Coastal Sketchbook",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "journal",
+          "description": "A delicate pop-up scene of a winding seaside road and blue ocean rising from an open vintage sketchbook. Layered cream pages, curved paper edges and realistic paper texture hold watercolor washes, fine ink outlines and miniature architectural details in soft sunlight.",
+          "originalArtwork": true
+        },
+        "authorId": "1839307754009403392",
+        "postedAt": "2026-10-18T08:44:01.000Z",
+        "followers": 13623,
+        "imageHash": "6c0799b2ba7eebf75bb7de635027640fba2a5b0bc0395a0a1648a265ed6d866f",
+        "engagement": 216,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:07.059Z",
+        "firstObservedAt": "2026-10-23T02:16:07.059Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptcreateastunningphotorealistictowatercolortransformationofapeacefulseasideroadusingthereferenceimageforcompositionshowawindingcoastalroadleadingtowardabrilliantblueoceanwithtraditionalseasidebuildingslushgreentreesstreetlightsroadmarkingsdistantmountainssmallboatsandaclearsummerskytransformthelandscapeintoabeautifulthreedimensionalpopupsceneemergingfromanopenvintagesketchbookwithcurvedpaperedgeslayeredcreamcoloredpagesrealisticpapertexturesdelicatewatercolorpaintingfineink"
+      }
+    },
+    {
+      "postId": "2113415552974864881",
+      "styleKey": "watercolor:scene:muted",
+      "observedAt": "2026-10-23T02:16:13.208Z",
+      "evidence": {
+        "author": "boardsofcinema",
+        "postId": "2113415552974864881",
+        "visual": {
+          "title": "Doglike Figure at a Bar with Thought Bubble",
+          "usable": true,
+          "palette": "muted",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "Handmade watercolor and ink illustration of a droopy doglike character leaning on a bar counter, holding a mug, with a thought bubble reading \"I hope I have my day soon...\" Blue wash background and simple inked outlines.",
+          "originalArtwork": true
+        },
+        "authorId": "1537846592304254979",
+        "postedAt": "2026-10-22T23:41:47.000Z",
+        "followers": 107,
+        "imageHash": "ec9156180666b9b24342e465139d76465fe615db9d50d336696425f03881e61c",
+        "engagement": 5,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:13.208Z",
+        "firstObservedAt": "2026-10-23T02:16:13.208Z",
+        "promptAvailable": false,
+        "textFingerprint": "justboughtthisamazingwatercolorillustrationfromtheextraordinarilytalentedartistwhoyoumayknowfromthewebcomicdoghausinowhaveitframedonmydormbedroomwall"
+      }
+    },
+    {
+      "postId": "2113407048574816406",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-23T02:16:15.608Z",
+      "evidence": {
+        "author": "Air_Clean_Pro",
+        "postId": "2113407048574816406",
+        "visual": {
+          "title": "Moonlit Companions in Watercolor",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A soft watercolor scene of two rabbit-like figures sitting beside a patterned cloth, gazing at a glowing full moon over distant hills. Gentle wash gradients and delicate foliage anchors the foreground.",
+          "originalArtwork": true
+        },
+        "authorId": "1973560719850479616",
+        "postedAt": "2026-10-22T23:08:00.000Z",
+        "followers": 182,
+        "imageHash": "c95bb6b0ef5edd55542d402396d9cea61045c935fbad248840bb6e6768c1aa09",
+        "engagement": 11,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:15.608Z",
+        "firstObservedAt": "2026-10-23T02:16:15.608Z",
+        "promptAvailable": false,
+        "textFingerprint": "季節の暮らし今日は十三夜並んで月を見上げるふたつの後ろ姿イラストレーターの友人が素敵な秋の一枚を描いてくれました今夜は少しだけ手を止めて空を見上げてみませんかillustrationあやこ十三夜お月見水彩イラストanswerplaceエアプロ10月23日兵庫"
+      }
+    },
+    {
+      "postId": "2113299343918977056",
+      "styleKey": "collage:poster:vivid",
+      "observedAt": "2026-10-23T02:16:19.837Z",
+      "evidence": {
+        "author": "IpswichTown",
+        "postId": "2113299343918977056",
+        "visual": {
+          "title": "Geometric Collage Football Poster",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A fragmentary, retro-inspired matchday poster of a footballer assembled from geometric cut-outs and collage panels, combining cropped body parts, kit details, a soccer ball, and bold typographic elements in a dynamic poster layout.",
+          "originalArtwork": true
+        },
+        "authorId": "356175998",
+        "postedAt": "2026-10-22T16:00:01.000Z",
+        "followers": 298936,
+        "imageHash": "cc434076d01973e162cc42a255daddde1c1fa952b979f57cc8347e4e0d6e8f21",
+        "engagement": 141,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:19.837Z",
+        "firstObservedAt": "2026-10-23T02:16:19.837Z",
+        "promptAvailable": false,
+        "textFingerprint": "thismatchdaypostercelebratesournumber10julioencisodesignedbyartistfriesvansevenantitsinspiredbythepostersoffootballershestuckonhisbedroomwallasachildreimaginedinhisownstyleusinggeometricshapescoloursandcollageelementsprintandposterversionsofthedesignareavailablefrom"
+      }
+    },
+    {
+      "postId": "2113396588043489680",
+      "styleKey": "woodblock:poster:monochrome",
+      "observedAt": "2026-10-23T02:16:28.801Z",
+      "evidence": {
+        "author": "Z6Studios",
+        "postId": "2113396588043489680",
+        "visual": {
+          "title": "Edo Night Vampire Over Bridge",
+          "usable": true,
+          "palette": "monochrome",
+          "technique": "woodblock",
+          "composition": "poster",
+          "description": "Woodblock-style poster of a giant vampire yurei looming over an old Edo nightscape. A full moon and stylized crashing waves frame a blood-teared, fanged face; a lone samurai on a bridge holds a glowing lantern beneath her. Textured grain and bold linework.",
+          "originalArtwork": true
+        },
+        "authorId": "378432930",
+        "postedAt": "2026-10-22T22:26:26.000Z",
+        "followers": 1376,
+        "imageHash": "ced665c3f5b37e08d461117bc2ebb28adc3f7cebbe1286492ece32f834bb956e",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:28.801Z",
+        "firstObservedAt": "2026-10-23T02:16:28.801Z",
+        "promptAvailable": false,
+        "textFingerprint": "丸き心夜之akamizuedovampire江戸の夜に現れた巨大な吸血鬼幽霊満月北斎の波提灯を持つ侍giantvampireyureiloomingoveroldedobloodtearsunderfullmoonz6146woodblockstyletransferoriginal江戸幽霊浮世絵"
+      }
+    },
+    {
+      "postId": "2111121103003554090",
+      "styleKey": "collage:poster:vivid",
+      "observedAt": "2026-10-23T02:16:31.932Z",
+      "evidence": {
+        "author": "Wareenaa",
+        "postId": "2111121103003554090",
+        "visual": {
+          "title": "Neon Doppelgänger Poster",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "Photorealistic full-body portrait of a purple-bob model leaning and pointing at a glowing neon-green anime line-art double. Black studio backdrop with glossy reflective floor, neon hearts, sparkles, crown, and handwritten-style lettering reading “Same Mind, Different Version.”",
+          "originalArtwork": true
+        },
+        "authorId": "1354117673844617217",
+        "postedAt": "2026-10-16T15:44:28.000Z",
+        "followers": 14500,
+        "imageHash": "e73310e6248be1e4e2fa80ecef0a82378834ec238b4388b8d49bed1fcc9e5967",
+        "engagement": 100,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:31.932Z",
+        "firstObservedAt": "2026-10-23T02:16:31.932Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptcreateaphotorealisticfullbodyimageofwareenpreservingherpurplebobhaircutfrecklesfacialfeaturesandidentityshewearsalilacribbedcroptopoversizedoffwhitecargopantspastelchunkysneakersgoldbraceletsandapinkwristwatchsheleanssidewayspointingtowardaglowingneongreenanimelineartversionofherselfstandingwithcrossedarmsblackstudiobackgroundglossyreflectivefloorneongreenheartssparklescrownandsameminddifferentversionletteringdramaticstudiolightingvividneonglowy2kcyberpopaestheticrealisti"
+      }
+    },
+    {
+      "postId": "2113418858920829383",
+      "styleKey": "collage:journal:pastel",
+      "observedAt": "2026-10-23T02:16:10.242Z",
+      "evidence": {
+        "author": "Minahil42298354",
+        "postId": "2113418858920829383",
+        "visual": {
+          "title": "Rose on Golden Cloth — Photo and Watercolor Diptych",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "collage",
+          "composition": "journal",
+          "description": "Vertical dual-panel diptych on deckled watercolor paper: top panel is a photoreal still-life of a single red rose and scattered petals on a gold embroidered cloth on a rustic wooden table; bottom panel is a loose watercolor + pen-and-ink reinterpretation mirroring the scene with pastel bleeds, pigme",
+          "originalArtwork": true
+        },
+        "authorId": "1829810612706168832",
+        "postedAt": "2026-10-22T23:54:56.000Z",
+        "followers": 13009,
+        "imageHash": "dc8fd14f3eff5d04616e3a0c7c0c9f535bf6ac426ad02d229b290b0bf01da80f",
+        "engagement": 16,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:10.242Z",
+        "firstObservedAt": "2026-10-23T02:16:10.242Z",
+        "promptAvailable": true,
+        "textFingerprint": "whererealmomentsbecometimelessartpromptavertical916dualpanelsplitcompositionframedonadecklededgetexturedwatercolorpapercardthetoppanelfeaturesahighresolutionphotorealisticstilllifephotographsetonarusticwoodentableilluminatedbysoftdaylightfromawindowthetabletopisarrangedwithelegantelementslikeafreshbloomingrosewithdelicatescatteredpetalsonagoldenembroideredclothorawarmcozyteasetupfeaturingasteamingporcelaincupasilverlaptopleathernotebookvintagekeysandaceramicvasewithdriedeucalyptusinthebackground"
+      }
+    },
+    {
+      "postId": "2114026389771075845",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-24T17:15:13.083Z",
+      "evidence": {
+        "author": "ponyotoday",
+        "postId": "2114026389771075845",
+        "visual": {
+          "title": "Sunny Roadside Stroll",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A watercolor illustration of two young people standing by a roadside with rolling green hills and wind turbines behind them. Soft, loose brushwork captures their casual clothing and warm expressions under a blue sky with pink-tinted clouds.",
+          "originalArtwork": true
+        },
+        "authorId": "942416797675819008",
+        "postedAt": "2026-10-24T16:09:02.000Z",
+        "followers": 221,
+        "imageHash": "768107b4728b02483d9d38ff3a274dc486e3bd36acd50c0269ef1ba950ed164e",
+        "engagement": 9,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:13.083Z",
+        "firstObservedAt": "2026-10-24T17:15:13.083Z",
+        "promptAvailable": false,
+        "textFingerprint": "mrfanboyfanartillustrationprocreatemrfanboyseriesauausaveartwatercolor"
+      }
+    },
+    {
+      "postId": "2112806592705921191",
+      "styleKey": "vector:poster:muted",
+      "observedAt": "2026-10-24T17:15:19.171Z",
+      "evidence": {
+        "author": "kfhshl",
+        "postId": "2112806592705921191",
+        "visual": {
+          "title": "Dark promotional poster with circular logo and repeating text pattern",
+          "usable": true,
+          "palette": "muted",
+          "technique": "vector",
+          "composition": "poster",
+          "description": "A clean promotional poster layout: dark textured background with a repeating small-text pattern, a large circular interlocking logo at top-right, bold serif title centered left, and small call-to-action lines underneath. High-contrast minimalist typographic hierarchy and simple iconography.",
+          "originalArtwork": true
+        },
+        "authorId": "1865432024988925952",
+        "postedAt": "2026-10-21T07:22:00.000Z",
+        "followers": 13555,
+        "imageHash": "40aa42e9885aad5b06f5ba981b40233a5f02e821dbd2eb78653e06dcce42dcab",
+        "engagement": 78,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:19.171Z",
+        "firstObservedAt": "2026-10-24T17:15:19.171Z",
+        "promptAvailable": false,
+        "textFingerprint": "想做出gptimage2那种顶级效果图提示词却死活憋不出来这事儿有没有现成解法最近还真有人把路铺好了一个号称收录576个真实案例的提示词库被扒了出来人像写真海报设计uimockup赛博朋克甚至宋朝古风全都有看着不像粗制滥造的拼凑货不会写也不用学了直接对着抄就行github"
+      }
+    },
+    {
+      "postId": "2113402546689851438",
+      "styleKey": "vector:poster:vivid",
+      "observedAt": "2026-10-23T02:16:22.870Z",
+      "evidence": {
+        "author": "abulu8",
+        "postId": "2113402546689851438",
+        "visual": {
+          "title": "Limitless Peak Poster",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "vector",
+          "composition": "poster",
+          "description": "A bold collage-style poster showing a lone silhouetted figure atop a stylized snow-capped mountain. Large condensed cream type reading 'LIMITLESS' dominates against a textured crimson sky, with smaller serif and handwritten script layered over the letters. Clean flat shapes and high-contrast graphic",
+          "originalArtwork": true
+        },
+        "authorId": "232971041",
+        "postedAt": "2026-10-22T22:50:06.000Z",
+        "followers": 5386,
+        "imageHash": "7d0f19630c126d18f93b0d8c8c22f7f45f18746988383a8a3593f3b8016e1114",
+        "engagement": 1,
+        "observedDays": [
+          "2026-10-23"
+        ],
+        "lastObservedAt": "2026-10-23T02:16:22.870Z",
+        "firstObservedAt": "2026-10-23T02:16:22.870Z",
+        "promptAvailable": true,
+        "textFingerprint": "10limitlessacollagestyleposterofalonesilhouettedfigurestandingonthepeakofasnowcoveredhimalayanmountainrenderedinengravedgreyblueandwhitewoodcuttexturesetagainstaboldfabrictexturedcrimsonskygiantcreamcondensedletterslimitlessbehindthefigurewiththesmallseriftextnothingisaboveandathinblackhandwrittenscriptyouareslashedacrossthelettersflatvectorartexacttypography"
+      }
+    },
+    {
+      "postId": "2114040827609751588",
+      "styleKey": "woodblock:poster:muted",
+      "observedAt": "2026-10-24T17:14:31.906Z",
+      "evidence": {
+        "author": "GiveMePromptsHQ",
+        "postId": "2114040827609751588",
+        "visual": {
+          "title": "Eight-Panel Weather Route",
+          "usable": true,
+          "palette": "muted",
+          "technique": "woodblock",
+          "composition": "poster",
+          "description": "A poster composed of eight vertical woodblock-style panels showing a lone delivery rider traversing bridges, shorelines and pavilions through varied weather — rain, fireworks, gusts, moonlight and snow — using flattened perspective and rhythmic rain strokes.",
+          "originalArtwork": true
+        },
+        "authorId": "2108943625744953344",
+        "postedAt": "2026-10-24T17:06:24.000Z",
+        "followers": 0,
+        "imageHash": "3e675f00de58673d1ad492685bc33b98e58442c2f4f59976502fbda0ea1eb6f5",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:31.906Z",
+        "firstObservedAt": "2026-10-24T17:14:31.906Z",
+        "promptAvailable": false,
+        "textFingerprint": "eightweathersonerouteibuiltastylefrom5hiroshigewoodblockprints18331858publicdomainthensentonedeliveryriderthroughallofhisstormstrythestylerecraftstyleschallenge"
+      }
+    },
+    {
+      "postId": "2112872358453326287",
+      "styleKey": "vector:poster:pastel",
+      "observedAt": "2026-10-24T17:14:42.076Z",
+      "evidence": {
+        "author": "Taaruk_",
+        "postId": "2112872358453326287",
+        "visual": {
+          "title": "A Quieter Day — Split Café Study",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "vector",
+          "composition": "poster",
+          "description": "Vertical split editorial piece showing a photographed café interior above and a minimalist geometric reinterpretation below. The lower half uses translucent rounded shapes, delicate grid lines, soft paper texture, and gentle sunlight to abstract the tables, chairs, plants, lamp, and wall art into a ",
+          "originalArtwork": true
+        },
+        "authorId": "1839307754009403392",
+        "postedAt": "2026-10-21T11:43:20.000Z",
+        "followers": 13630,
+        "imageHash": "48542d06d3a0d766cab47ed27c1efe28ebc7ff5b828e7004b0faa86061d9d346",
+        "engagement": 222,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:42.076Z",
+        "firstObservedAt": "2026-10-24T17:14:42.076Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptprompttransformthereferencephotographintoasophisticatedminimalisteditorialartposterwhilepreservingtheoriginalcaféinteriorwoodentableschairsplantslightingandcompositioncreatearefinedarchitecturalillustrationwithtranslucentgeometricoverlayssoftpastelgradientswarmcreamandbeigetonesmutedsagegreenpaleblueandgoldenyellowusedelicategridlinessubtlepapertextureelegantnegativespaceandsoftsunlightforanartisticcontemporarydesignmagazineaestheticarrangetheresultasaverticalsplitcompositionwi"
+      }
+    },
+    {
+      "postId": "2114036723986690314",
+      "styleKey": "3d-miniature:scene:earthy",
+      "observedAt": "2026-10-24T17:14:45.203Z",
+      "evidence": {
+        "author": "tokport_io",
+        "postId": "2114036723986690314",
+        "visual": {
+          "title": "Pumpkin Bookshop Miniature",
+          "usable": true,
+          "palette": "earthy",
+          "technique": "3d-miniature",
+          "composition": "scene",
+          "description": "A detailed miniature diorama of a cozy bookshop carved inside a glowing pumpkin. Warm-lit shelves stacked with books, a ladder to a loft, a small counter with stacked tomes, cobblestone base with autumn leaves, a lamppost and a potted plant outside.",
+          "originalArtwork": true
+        },
+        "authorId": "1584612930691031040",
+        "postedAt": "2026-10-24T16:50:06.000Z",
+        "followers": 0,
+        "imageHash": "64217b2102a9019764c7190a373caf88e72249a3101010d33600129eadc8a920",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:45.203Z",
+        "firstObservedAt": "2026-10-24T17:14:45.203Z",
+        "promptAvailable": false,
+        "textFingerprint": "halloweenbutmakeitcozyatinybookshoptuckedinsideaglowingpumpkinaigeneratedwithgptimage2hdontokportcopythepromptandbuildyourownminiatureworld"
+      }
+    },
+    {
+      "postId": "2114025662797222286",
+      "styleKey": "watercolor:poster:earthy",
+      "observedAt": "2026-10-24T17:15:23.000Z",
+      "evidence": {
+        "author": "AMooreCreations",
+        "postId": "2114025662797222286",
+        "visual": {
+          "title": "Meadow Monarchs Tote Pattern",
+          "usable": true,
+          "palette": "earthy",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "A repeat surface pattern of watercolor monarch butterflies and meadow wildflowers on a warm cream background. Loose painterly brushstrokes and delicate line accents create a hand-painted, nature-inspired textile motif.",
+          "originalArtwork": true
+        },
+        "authorId": "2077507361519071233",
+        "postedAt": "2026-10-24T16:06:09.000Z",
+        "followers": 0,
+        "imageHash": "89ef175d232848853453e762ed3951e37e4ed4ce284df36d870c9af926fd2b20",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:23.000Z",
+        "firstObservedAt": "2026-10-24T17:15:23.000Z",
+        "promptAvailable": false,
+        "textFingerprint": "sunlitafternoonsinatotewatercolormonarchsonwarmcreamandwildflowersroomyboxedcornersreinforcedhandlesquickdryfabricperfectforapaperbackandpicnicfashionstyletapthelinkinbio"
+      }
+    },
+    {
+      "postId": "2112413004935610807",
+      "styleKey": "woodblock:scene:muted",
+      "observedAt": "2026-10-24T17:14:48.330Z",
+      "evidence": {
+        "author": "Sairah_0",
+        "postId": "2112413004935610807",
+        "visual": {
+          "title": "Riverside Skyline: Two on the Pier",
+          "usable": true,
+          "palette": "muted",
+          "technique": "woodblock",
+          "composition": "scene",
+          "description": "Photographic riverside scene reinterpreted as a flat naïve folk-art woodblock print: skyline in a single horizontal band, water flattened into map-like waves, two faceless seated figures on cylindrical piers, and one saturated accent color used sparingly. Textures are dense, handmade marks.",
+          "originalArtwork": true
+        },
+        "authorId": "1799004515871649792",
+        "postedAt": "2026-10-20T05:18:01.000Z",
+        "followers": 8167,
+        "imageHash": "317d81e3fbefff29b8927ccf2336f1c1226daa1442ea2ccb426f1ea4f455847e",
+        "engagement": 201,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:48.330Z",
+        "firstObservedAt": "2026-10-24T17:14:48.330Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptcreateoneverticallystackedbeforeandaftercomparisonusingthesuppliedimageastheonlysourcelayoutexactlytwoequalheightpanelsoriginalimageontoptransformedimageonbottombothpanelshavethesourceimagesaspectratioandidenticalwidththecompletecanvasistwicethesourceimagesheightjointhepanelsdirectlyatacleanhorizontalseamnothickdividerextrapaneldecorativeframelabelsoraddedtexttoppaneloriginalplacethesuppliedimageunchangedintheupperhalfpreserveitsfullcompositionoriginalcolorslightingdetail"
+      }
+    },
+    {
+      "postId": "2114031668164235675",
+      "styleKey": "watercolor:poster:muted",
+      "observedAt": "2026-10-24T17:14:52.908Z",
+      "evidence": {
+        "author": "vankhucstudio",
+        "postId": "2114031668164235675",
+        "visual": {
+          "title": "Lanterns on a Rainy River at Night",
+          "usable": true,
+          "palette": "muted",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "A soft hand-painted watercolor treatment depicting warm lanterns glowing against a deep blue rainy night. Four interconnected vertical scenes show riverside houses, close-up lantern details, and small boats, with gentle texture and a calm, cozy mood.",
+          "originalArtwork": true
+        },
+        "authorId": "2110757923098103809",
+        "postedAt": "2026-10-24T16:30:01.000Z",
+        "followers": 2,
+        "imageHash": "321854cb0e24a17d592755ad21ecd36c049518ce276312349ffa1602385e4cf1",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:52.908Z",
+        "firstObservedAt": "2026-10-24T17:14:52.908Z",
+        "promptAvailable": false,
+        "textFingerprint": "thestylelinewordforwordinfrontofall3scenessofthandpaintedvietnamesestorybookillustrationwarmlanternglowagainstdeepbluerainynightgentlewatercolortexturecozyandcalmthepicturefillstheentireverticalframeedgetoedge"
+      }
+    },
+    {
+      "postId": "2113984944598880282",
+      "styleKey": "pixel-art:poster:pastel",
+      "observedAt": "2026-10-24T17:14:55.917Z",
+      "evidence": {
+        "author": "cornoide",
+        "postId": "2113984944598880282",
+        "visual": {
+          "title": "Three Front-Facing Pixel Characters on Warm Backdrop",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "pixel-art",
+          "composition": "poster",
+          "description": "A small pixel-art vignette showing three stylized, chibi proportions characters standing in a row on a soft oval ground. Clean 8–16px square pixels, limited shading, and simple facial expressions convey a playful, retro game-sprite look against a pale, warm background.",
+          "originalArtwork": true
+        },
+        "authorId": "1837602318298103808",
+        "postedAt": "2026-10-24T13:24:21.000Z",
+        "followers": 131,
+        "imageHash": "3eb0c4d249d65b47508707acbc9c3373cae4be9abaf424f6772d4f412e8e2d73",
+        "engagement": 125,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:55.917Z",
+        "firstObservedAt": "2026-10-24T17:14:55.917Z",
+        "promptAvailable": false,
+        "textFingerprint": "hildaandherfriendsinthemamplstylehildafanarthildatheseriespixelart"
+      }
+    },
+    {
+      "postId": "2114031047595979266",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-24T17:15:00.074Z",
+      "evidence": {
+        "author": "myriadcollects",
+        "postId": "2114031047595979266",
+        "visual": {
+          "title": "Martial-arts Creature on a Watercolor Trading Card",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A soft, watercolor-style trading card illustration of a small, anthropomorphic creature meditating or training in a mountainous, floating-rock landscape. Gentle brush textures, layered washes, and light atmospheric depth emphasize tranquility and motion.",
+          "originalArtwork": true
+        },
+        "authorId": "1941699120613425155",
+        "postedAt": "2026-10-24T16:27:33.000Z",
+        "followers": 3,
+        "imageHash": "240050ac57c8eb07f326fcbb9d749cbbb3c9270a81527444ff62455cc44eda12",
+        "engagement": 0,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:00.074Z",
+        "firstObservedAt": "2026-10-24T17:15:00.074Z",
+        "promptAvailable": false,
+        "textFingerprint": "meinfooコジョフーmeinfoooneofmyfavoriteunovapokemonimabigfanofthesoftwatercoloresqueartstylereallysellsthetranquilmartialartstrainingsceneポケットモンスターポケモンポケモンカードゲームポケモンカードポケカpokemonpokemoncardstcg"
+      }
+    },
+    {
+      "postId": "2114030156562288800",
+      "styleKey": "watercolor:scene:muted",
+      "observedAt": "2026-10-24T17:15:02.520Z",
+      "evidence": {
+        "author": "2QthCB",
+        "postId": "2114030156562288800",
+        "visual": {
+          "title": "Leaning Willow Over Water",
+          "usable": true,
+          "palette": "muted",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A loose watercolor study of a leaning willow tree arching over a calm strip of water. Delicate, dripping foliage and a textured trunk are rendered with wet washes and layered brushstrokes, leaving a soft, atmospheric background.",
+          "originalArtwork": true
+        },
+        "authorId": "766928968566005761",
+        "postedAt": "2026-10-24T16:24:00.000Z",
+        "followers": 29,
+        "imageHash": "d003b162d3a2cf0673f6f4f543a3df9a069234391ddf251f8e37873c030d0e11",
+        "engagement": 1,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:02.520Z",
+        "firstObservedAt": "2026-10-24T17:15:02.520Z",
+        "promptAvailable": false,
+        "textFingerprint": "treeartartjournalillustrationartworkwatercolorwatercolorart"
+      }
+    },
+    {
+      "postId": "2113497768115544249",
+      "styleKey": "3d-miniature:poster:vivid",
+      "observedAt": "2026-10-24T17:15:07.417Z",
+      "evidence": {
+        "author": "meng_dagg695",
+        "postId": "2113497768115544249",
+        "visual": {
+          "title": "Orange-Haired Beaded 3D Caricature Portrait",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "3d-miniature",
+          "composition": "poster",
+          "description": "A highly stylized 3D caricature portrait with thousands of bead-like microtextures and fine engraved lines across the face and neck. Wild, oversized spiky orange hair made of individual curved strands, large round black glasses, expressive eyes, and an elongated neck. Set against a sophisticated gra",
+          "originalArtwork": true
+        },
+        "authorId": "1756171525361905664",
+        "postedAt": "2026-10-23T05:08:29.000Z",
+        "followers": 7012,
+        "imageHash": "e5a2de674694f17620a4ef5d0dbaa970a5b39d7540e2e2c4a75eaf39a130091e",
+        "engagement": 82,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:07.417Z",
+        "firstObservedAt": "2026-10-24T17:15:07.417Z",
+        "promptAvailable": false,
+        "textFingerprint": "aiturnedthesepersonalitiesinto3dcartoonmasterpiecesguesswhotheyaremadewithgptimage2onprompttransformthereferencephotointoahighlydetailedprofessional3dcaricatureportraitpreservethepersonsrecognizablefacialfeatureswhilegivingthemacreativeslightlyexaggeratedcartoonappearancecreateintricatetexturesusingthousandsoftinybeadsfineengravedlinesandflowing3dfilamentsacrossthefaceneckhairandclothinggivethecharacterwildoversizedspikyorangehairmadefromindividualcurvedstrandsinspiredbyexpressivemoderncartoonsc"
+      }
+    },
+    {
+      "postId": "2114023469599899711",
+      "styleKey": "pixel-art:scene:vivid",
+      "observedAt": "2026-10-24T17:15:31.668Z",
+      "evidence": {
+        "author": "dikymedia",
+        "postId": "2114023469599899711",
+        "visual": {
+          "title": "Reaching Figure Beside a Tree",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "pixel-art",
+          "composition": "scene",
+          "description": "Low-resolution pixel-art scene of a tall, shadowy humanoid with pale hair reaching upward next to a simple brown tree with sparse green foliage on a light background.",
+          "originalArtwork": true
+        },
+        "authorId": "2041110128393351168",
+        "postedAt": "2026-10-24T15:57:26.000Z",
+        "followers": 22,
+        "imageHash": "699e5d9a60af724255d3d6e147c3f5fafe1bb6d7baa2862477b02731ff5e807b",
+        "engagement": 12,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:15:31.668Z",
+        "firstObservedAt": "2026-10-24T17:15:31.668Z",
+        "promptAvailable": false,
+        "textFingerprint": "whattheartworkillustrationpixelartweirdcore"
+      }
+    },
+    {
+      "postId": "2113965387398471880",
+      "styleKey": "watercolor:scene:pastel",
+      "observedAt": "2026-10-24T17:14:34.635Z",
+      "evidence": {
+        "author": "yeon__ing",
+        "postId": "2113965387398471880",
+        "visual": {
+          "title": "Bridal Magical Girl Floating in Starlit Sky",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "scene",
+          "description": "A character-focused whimsical illustration of a bridal magical girl floating midair against a deep midnight sky. She wears a short layered tulle wedding dress, veil and crystal tiara, and holds a large ornate bouquet-staff. Concentric celestial magic rings, swirling petals and sparkling stardust fra",
+          "originalArtwork": true
+        },
+        "authorId": "2091230425180172288",
+        "postedAt": "2026-10-24T12:06:38.000Z",
+        "followers": 1373,
+        "imageHash": "14f4505220450f1e19b5e68def1c3fa046c807b19e7f1767d7a72d4188d928d6",
+        "engagement": 395,
+        "observedDays": [
+          "2026-10-24"
+        ],
+        "lastObservedAt": "2026-10-24T17:14:34.635Z",
+        "firstObservedAt": "2026-10-24T17:14:34.635Z",
+        "promptAvailable": true,
+        "textFingerprint": "오늘은마법소녀웨딩ver프롬공유v545픽스girlsolobridalmagicalgirlsideviewdynamicposecharacterfocusedcomposition15floatinginmidairdramaticforeshorteningthreequarterviewwhiteandpaleblushpinkweddingdressshortlayeredweddingskirtlayeredtulleandorganzasweetheartnecklineoffshouldersheersleevesfittedcorsetpearlaccentsdelicatelaceshortlayeredtulleskirtflowingbridalveiltrailingsatinribbonscrystaltiaraintricatedetailsholdingangiantmagicalbouquetstaffbouquetofivoryrosesandpinkflowerscrystalblossomspearlchainssilverfiligreelo"
       }
     }
   ],
