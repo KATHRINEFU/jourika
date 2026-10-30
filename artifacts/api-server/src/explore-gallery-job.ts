@@ -139,7 +139,7 @@ Required itinerary: ${SAMPLE_ITINERARY}. Required geography: ${SAMPLE_LAYOUT}.` 
   return result;
 }
 
-async function generate() {
+async function generate(alternateOnly = false) {
   const all: Draft[] = [];
   for (const postId of selectedIds) {
     try {
@@ -148,8 +148,10 @@ async function generate() {
       if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     }
   }
-  const drafts = all.slice(0, 8);
-  if (drafts.length !== 8 || !drafts[0].reuseId) throw new Error("Exactly eight source-backed drafts including the approved sample are required");
+  const drafts = alternateOnly ? all.filter((draft) => draft.postId === "2116238248213135633") : all.slice(0, 8);
+  if (alternateOnly ? drafts.length !== 1 : drafts.length !== 8 || !drafts[0].reuseId) {
+    throw new Error("Required source-backed gallery drafts are missing");
+  }
   const attemptKey = "gallery-pairs-october";
   const render = async (draft: Draft, index: number) => {
     const id = `explore-pair-${draft.postId}`;
@@ -231,7 +233,7 @@ async function generate() {
   };
   // Two independent, durably claimed samples at a time; never retry an image.
   for (let offset = 0; offset < drafts.length; offset += 2) {
-    await Promise.all(drafts.slice(offset, offset + 2).map((draft, i) => render(draft, offset + i)));
+    await Promise.all(drafts.slice(offset, offset + 2).map((draft, i) => render(draft, alternateOnly ? 4 : offset + i)));
   }
   await checkpoint();
 }
@@ -239,8 +241,9 @@ async function generate() {
 try {
   await mkdir(workDir, { recursive: true });
   if (process.argv.includes("--prepare")) await prepare();
+  else if (process.argv.includes("--generate-authorized-alternate-once")) await generate(true);
   else if (process.argv.includes("--generate-seven-max")) await generate();
-  else throw new Error("Explicit --prepare or --generate-seven-max required");
+  else throw new Error("Explicit preparation or bounded generation command required");
 } catch (err) {
   logger.error({ err }, "One-time gallery job stopped");
   process.exitCode = 1;
