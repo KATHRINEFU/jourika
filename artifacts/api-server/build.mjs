@@ -20,6 +20,7 @@ async function buildAll() {
       path.resolve(artifactDir, "src/explore-job.ts"),
       path.resolve(artifactDir, "src/explore-curated-job.ts"),
       path.resolve(artifactDir, "src/explore-test-job.ts"),
+      path.resolve(artifactDir, "src/explore-gallery-job.ts"),
     ],
     platform: "node",
     bundle: true,

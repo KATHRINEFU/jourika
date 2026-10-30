@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Compass, Copy, Check, ExternalLink, Heart, Repea
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { EvidenceBadge, StyleEvidence, StyleWatch } from "@/components/style-evidence";
+import { EvidenceBadge, StyleEvidence } from "@/components/style-evidence";
 
 const TITLE = "Explore travel map styles | Jourika";
 const DESC = "Discover daily illustrated travel-map styles shared by creators on X, adapted into readable itinerary maps.";
@@ -37,6 +37,35 @@ function CopyBtn({ text, id }: { text: string; id: string }) {
   );
 }
 
+function Pane({ label, src, alt, href, external, id, fallbackHref }: { label: string; src?: string; alt: string; href: string; external?: boolean; id: string; fallbackHref: string }) {
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const img = src && !failed ? (
+    <img key={attempt} src={attempt ? `${src}${src.includes("?") ? "&" : "?"}r=${attempt}` : src} alt={alt} loading="lazy" onError={() => setFailed(true)}
+      className="w-full h-full object-contain" data-testid={`img-${id}`} />
+  ) : null;
+  const cls = "flex items-center justify-center aspect-[4/5] p-2 bg-[hsl(36_30%_92%)]";
+  return (
+    <figure className="flex flex-col bg-card">
+      <figcaption className="px-2 py-1.5 text-[10px] uppercase tracking-widest font-medium text-secondary" data-testid={`label-${id}`}>{label}</figcaption>
+      {img ? (
+        external
+          ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label}: open source post`} data-testid={`link-${id}`}>{img}</a>
+          : <Link href={href} className={cls} aria-label={`${label}: use this style`} data-testid={`link-${id}`}>{img}</Link>
+      ) : (
+        <div className={`${cls} flex-col gap-2 text-center text-xs text-muted-foreground`} role="alert" data-testid={`error-${id}`}>
+          <AlertTriangle className="w-5 h-5 text-primary" />
+          <span>{src ? "Image failed to load" : "Image unavailable"}</span>
+          <div className="flex gap-3">
+            {src && <button type="button" className="text-primary underline" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }} data-testid={`button-retry-${id}`}>Retry</button>}
+            <a href={fallbackHref} target="_blank" rel="noopener noreferrer" className="text-primary underline" data-testid={`link-fallback-${id}`}>View on X</a>
+          </div>
+        </div>
+      )}
+    </figure>
+  );
+}
+
 function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
   const useHref = `/?style=${encodeURIComponent(s.id)}`;
   return (
@@ -45,13 +74,13 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
       style={{ animationDelay: `${i * 120}ms` }}
       data-testid={`card-style-${s.id}`}
     >
-      <Link href={useHref} className="block bg-[hsl(36_30%_92%)]" data-testid={`link-sample-${s.id}`} aria-label={`Use the style ${s.title}`}>
-        <img src={s.imageUrl} alt={`Sample travel map in the style: ${s.title}`} loading="lazy"
-          className="w-full h-auto object-contain" data-testid={`img-sample-${s.id}`} />
-      </Link>
+      <div className="grid grid-cols-2 gap-px bg-border">
+        <Pane label="Original on X" src={s.originalImageUrl} alt={`Original artwork posted by ${s.author} on X`} href={s.sourceUrl} external id={`original-${s.id}`} fallbackHref={s.sourceUrl} />
+        <Pane label="Adapted itinerary" src={s.imageUrl} alt={`Generated itinerary map in the style: ${s.title}`} href={useHref} id={`sample-${s.id}`} fallbackHref={s.sourceUrl} />
+      </div>
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div>
-          <p className="text-xs uppercase tracking-widest text-primary font-medium" data-testid={`badge-origin-${s.id}`}>X prompt · Generated map sample</p>
+          <p className="text-xs uppercase tracking-widest text-primary font-medium" data-testid={`badge-origin-${s.id}`}>X original · Generated adaptation</p>
           <div className="mt-2">
             {s.evidence ? <EvidenceBadge evidence={s.evidence} /> : <span className="text-xs text-muted-foreground">Experimental adaptation · style not verified</span>}
           </div>
@@ -81,6 +110,12 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
           <div className="mt-3"><CopyBtn text={s.adaptedPrompt} id={s.id} /></div>
           </div>
         </details>
+        {s.adaptationNotes && (
+          <details className="rounded-lg bg-accent/60 p-3 text-sm" data-testid={`details-notes-${s.id}`}>
+            <summary className="cursor-pointer font-medium">Adaptation notes</summary>
+            <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-notes-${s.id}`}>{s.adaptationNotes}</p>
+          </details>
+        )}
         <details className="rounded-lg bg-accent/60 p-3 text-sm">
           <summary className="cursor-pointer font-medium">Example itinerary</summary>
           <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-itinerary-${s.id}`}>{s.sampleItinerary}</p>
@@ -115,10 +150,10 @@ export default function Explore() {
     },
   });
 
-  const styles = (data?.styles ?? []).filter((style) => style.origin === "x");
+  const styles = (data?.styles ?? []).filter((style) => style.origin === "x").slice(0, 8);
   const running = data?.status === "running";
-  const problem = isError || data?.status === "error" || data?.status === "partial";
-  const success = fmt(data?.lastSuccessAt);
+  // Daily research status is separate from this saved, eight-pair collection.
+  const problem = isError || (styles.length === 0 && (data?.status === "error" || data?.status === "partial"));
   const next = fmt(data?.nextRefreshAt);
 
   return (
@@ -138,7 +173,7 @@ export default function Explore() {
           <h1 className="text-4xl md:text-6xl mt-3 leading-[1.05] max-w-3xl">Fresh styles for your <em className="text-primary">next journey.</em></h1>
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground" data-testid="status-freshness">
             {running && <span role="status">Finding X styles...</span>}
-            {success && <span>Updated {success}</span>}
+            {styles.length > 0 && <span>{styles.length} original-to-map comparisons</span>}
           </div>
         </section>
 
@@ -172,7 +207,6 @@ export default function Explore() {
             <Link href="/" className="inline-block mt-5 text-primary font-medium hover:underline">Make your own map</Link>
           </div>
         ) : null}
-        {!isLoading && !isError && <StyleWatch discoveries={data?.discoveries ?? []} />}
       </main>
     </div>
   );

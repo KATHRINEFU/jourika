@@ -20,6 +20,9 @@ export interface ExploreStyle {
   adaptedPrompt: string;
   sampleItinerary: string;
   imageUrl: string;
+  /** Persisted original artwork from the attributed X post */
+  originalImageUrl?: string;
+  adaptationNotes?: string;
   likes: number;
   reposts: number;
   score: number;

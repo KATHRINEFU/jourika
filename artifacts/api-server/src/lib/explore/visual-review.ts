@@ -11,13 +11,13 @@ const visualSchema = z.object({
   title: z.string().min(1).transform((value) => value.slice(0, 80)),
   description: z.string().min(1).transform((value) => value.slice(0, 300)),
   technique: z.enum(["pixel-art", "watercolor", "paper-cut", "woodblock", "ink-sketch",
-    "oil-painting", "3d-miniature", "clay", "collage", "vector", "embroidery", "stained-glass", "other"]),
+    "oil-painting", "3d-miniature", "clay", "collage", "vector", "embroidery", "stained-glass", "crochet", "risograph", "other"]),
   composition: z.enum(["top-down", "isometric", "poster", "journal", "scene"]),
   palette: z.enum(["pastel", "earthy", "neon", "monochrome", "muted", "vivid"]),
 });
 export const parseSourceReview = (input: unknown) => visualSchema.parse(input);
 
-async function readPublicPhoto(url: string) {
+export async function readPublicPhoto(url: string) {
   const parsed = new URL(url);
   if (parsed.protocol !== "https:" || parsed.hostname !== "pbs.twimg.com" ||
     parsed.username || parsed.password || (parsed.port && parsed.port !== "443")) {
@@ -57,7 +57,7 @@ and photos without a transferable illustration treatment. originalArtwork means 
 NOT a verified authorship claim: if obviously a repost/montage set false.
 Base style on the IMAGE, not the caption's claims. Never use artist names, characters, brands or model names as the style.
 Use technique: pixel-art, watercolor, paper-cut, woodblock, ink-sketch, oil-painting, 3d-miniature, clay,
-collage, vector, embroidery, stained-glass, other. Set usable false for other.
+collage, vector, embroidery, stained-glass, crochet, risograph, other. Set usable false for other.
 Use composition: top-down, isometric, poster, journal, scene.
 Use palette: pastel, earthy, neon, monochrome, muted, vivid.
 Title/description in concise English describing only the transferable visual treatment.

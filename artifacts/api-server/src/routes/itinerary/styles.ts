@@ -5,6 +5,7 @@ export type Style = {
   promptSuffix: string;
   previewEmoji: string;
   previewImageUrl?: string;
+  originalImageUrl?: string;
   origin?: "preset" | "curated" | "x";
   translations: Record<string, StyleTranslation>;
 };

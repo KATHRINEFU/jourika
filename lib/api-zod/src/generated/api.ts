@@ -24,6 +24,11 @@ export const GetExploreStylesResponse = zod.object({
       adaptedPrompt: zod.string(),
       sampleItinerary: zod.string(),
       imageUrl: zod.string(),
+      originalImageUrl: zod
+        .string()
+        .optional()
+        .describe("Persisted original artwork from the attributed X post"),
+      adaptationNotes: zod.string().optional(),
       likes: zod.number(),
       reposts: zod.number(),
       score: zod.number(),
@@ -144,6 +149,10 @@ export const GetStylesResponseItem = zod.object({
     .string()
     .optional()
     .describe("Sample itinerary image for a published Explore style"),
+  originalImageUrl: zod
+    .string()
+    .optional()
+    .describe("Original X artwork paired with this itinerary sample"),
   origin: zod.enum(["preset", "curated", "x"]).optional(),
   translations: zod
     .record(

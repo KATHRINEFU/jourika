@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-30T06:36:19.915Z",
+  "generatedAt": "2026-10-30T19:01:36.120Z",
   "styles": [
     {
       "id": "explore-curated-watercolor",
@@ -320,10 +320,22 @@
       "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
       "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
       "likes": 134,
-      "reposts": 16,
+      "reposts": 15,
       "score": 304,
       "status": "ready",
-      "evidence": null,
+      "evidence": {
+        "review": {
+          "note": "Previously approved torn-paper sample, reused without regeneration.",
+          "humanApproved": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "adaptationNotes": "This original portrait prompt is adapted by replacing the revealed character with a complete travel-itinerary map while preserving the central torn-paper composition and stylistic treatment. To accommodate routes, stops and readable labels the narrow opening is allowed a slight vertical enlargement while maintaining realistic torn fibers and cast shadows; enlargement is the minimal amount required so all itinerary content fits inside the reveal. The delicate hand is preserved only as a small decorative paper-tab/anchor for title and legend, not as a portrait element. Because the source specified an extreme close-up, the adapted map must respect proportions: if the supplied itinerary contains many stops or a wide geographic extent, a taller/wider torn opening may be necessary — this is disclosed and applied conservatively. No characters, copyrighted logos, or artist signatures are reproduced. The map must render true north-up geography and must not reposition stops toward the visual center for drama.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HUzDTb3b0AAX9f3.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2111277074023641432-b8984c778770.jpg"
+        }
+      },
       "discoveredAt": "2026-10-19T18:56:17.963Z"
     },
     {
@@ -498,57 +510,84 @@
       "id": "d695868d-0f63-4e6b-bf6f-70a63b94332e",
       "postId": "2114036723986690314",
       "origin": "x",
-      "title": "Pumpkin-Shell Layered Paper Miniature Map",
-      "description": "An illustrated travel-itinerary map rendered inside a central layered-paper pumpkin-shell diorama: warm amber backlighting, wet cobblestone ground with scattered autumn leaves, soft studio lighting and a teal backdrop, miniature handcrafted detail and shallow depth of field.",
+      "title": "Layered Paper Diorama — Pumpkin Miniature Style",
+      "description": "A vivid 3D miniature paper-diorama treatment: a central layered paper cutaway with warm amber interior lighting, wet cobblestone foreground and scattered autumn leaves, rendered as a cozy handcrafted scene and adapted to contain an itinerary map.",
       "author": "tokport_io",
       "sourceUrl": "https://x.com/tokport_io/status/2114036723986690314",
       "promptSourceUrl": "https://x.com/tokport_io/status/2114036780551077894",
-      "originalPrompt": "Prompt:\nA miniature bookshop inside a carved pumpkin, tiny bookshelves, glowing amber windows, wet cobblestones, autumn leaves, layered paper diorama, soft studio lighting, teal background, no lettering.",
-      "adaptedPrompt": "Create an illustrated travel-itinerary map as a miniature diorama contained entirely within a central layered paper pumpkin-shell reveal. North-up orientation. The complete map (all routes, stops and day numbers) must fit inside the revealed area; only the map title, attribution and legend may sit outside the reveal at the bottom margin. Use high-resolution, highly legible labels and iconography sized for readability at typical map viewing sizes.\n\nCentral layered-paper diorama opening shaped like a pumpkin shell, with visible torn paper fibers and layered depths forming the map's main area. Warm amber internal glow that backlights the revealed interior, producing soft rim-lighting on routes and shelf-like depth cues. Wet cobblestone base texture with scattered autumn leaves forming the ground-plane texture; keep all stops and routes located on this ground-plane inside the diorama. Soft studio lighting with a teal background gradient and subtle vignette; miniature shallow depth-of-field and high micro-detail. Place all map labels, routes and stops inside the revealed area; only title, attribution and legend may sit outside. Use north-up orientation and distinct color per day.\n\nMap-specific rules: automatically assign one distinct, high-contrast color to each day/route and render route lines with clear endpoints and numbered day badges; ensure day badges do not obscure stops. Use simple pictogram markers for stops and optional small inset thumbnails if requested. Avoid decorative props covering or obscuring stops or route lines. Maintain an earthy palette with warm amber accents for interior lighting and teal as background rim color. Remove any original text, watermarks or signatures. Output: full-bleed diorama composition with the revealed pumpkin-shell as the map window, printable-quality resolution and clean export layers for labels and route colors.",
+      "originalPrompt": "A miniature bookshop inside a carved pumpkin, tiny bookshelves, glowing amber windows, wet cobblestones, autumn leaves, layered paper diorama, soft studio lighting, teal background, no lettering.",
+      "adaptedPrompt": "Create a travel itinerary map rendered as a handcrafted miniature paper diorama. Composition: a single central map area defined by a central layered paper diorama cross-section with torn paper edges, visible layers, and soft cast shadows forming the map's bounded area. All routes, stops, day numbers and map labels must sit entirely inside that diorama opening; only the map title, attribution and legend may sit outside. Use north-up geography and place stops at true relative positions provided at generation time — do not shift stops toward the visual center. Distinguish each daily route with a unique saturated color and clear numbered day badges. Preserve miniature craft aesthetics: warm amber interior lighting against a teal studio backdrop to create a cozy high-contrast miniature look; wet cobblestone textured foreground with scattered autumn leaves as decorative ground texture inside the map area; miniature handcrafted 3D scale, with crisp paper edges, tiny scaled props, and shallow depth of field emphasizing handcrafted detail; vivid saturated palette with soft studio lighting, strong color contrast, and gentle rim highlights to separate routes and labels. Render labels as clean legible sans-serif, high contrast, with subtle drop shadows; avoid decorative elements overlapping or obscuring stops. No watermarks or artist signatures. Output: a detailed illustrated itinerary map composition, ready to accept arbitrary stops, routes and legend data.",
       "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
-      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/d695868d-0f63-4e6b-bf6f-70a63b94332e.png",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2114036723986690314.png",
       "likes": 0,
       "reposts": 0,
       "score": 18,
       "status": "ready",
       "evidence": {
-        "label": "candidate",
-        "score": 18,
-        "title": "Pumpkin Bookshop Miniature",
-        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth.",
-        "quality": {
+        "review": {
           "safe": true,
-          "reason": "All nine required stops are present and labeled inside the pumpkin-shell diorama; day routes are color-coded (red/blue/green) with numbered badges connecting stops in the specified order. North arrow shows north-up; spatial relationships are correct (Kyoto Station south of Imperial Palace; Kiyomizu-dera and Gion to the east; Nijo Castle west of the Palace; Arashiyama far west). Labels and legend are high-contrast and legible; the layered pumpkin-shell, amber backlight, and paper-diorama treatment are evident and materially match the requested style while incorporating a distinct pumpkin-shell ",
-          "styleMatches": true,
-          "labelsReadable": true,
-          "allStopsPresent": true,
-          "dailyRoutesClear": true,
-          "geographyPlausible": true,
-          "distinctFromCatalogue": true
+          "reason": "The adapted map preserves the original diorama treatment: a torn-paper opening with visible layered paper edges, soft cast shadows, shallow depth-of-field and a warm amber vs teal studio palette — the defining composition, materials and lighting cues are visibly transferred rather than replaced with a generic style. All required map elements are present and correctly placed: title \"Kyoto, in Three Days\" and attribution sit outside the diorama opening; each day's stops are numbered and colored (red/blue/green) and the small day legend is present. Routes connect stops in the specified order, badges and labels are legible (clean sans-serif), and geography is north-up with correct relative positions (Kyoto Station south of the Imperial Palace; Kiyomizu‑dera and Gion to the east of the station; Nijo Castle west of the Imperial Palace; Arashiyama at the far west). No extra itinerary stops were introduced that would break the required days. Minor note: the wet cobblestone foreground and scattered autumn leaves (a decorative motif from the original) appear primarily on the base immediately outside the torn-paper frame rather than extensively inside the map interior as requested, but this does not prevent functional use of the map. Overall the piece is both faithful to the source diorama aesthetic and usable as the required three-day Kyoto itinerary map.",
+          "mapUsable": true,
+          "styleMatches": true
         },
-        "sources": [
-          {
-            "url": "https://x.com/tokport_io/status/2114036723986690314",
-            "author": "tokport_io",
-            "postedAt": "2026-10-24T16:50:06.000Z"
-          }
-        ],
-        "styleKey": "3d-miniature:scene:earthy",
-        "postCount": 1,
-        "windowEnd": "2026-10-24T17:15:31.672Z",
-        "description": "A detailed miniature diorama of a cozy bookshop carved inside a glowing pumpkin. Warm-lit shelves stacked with books, a ladder to a loft, a small counter with stacked tomes, cobblestone base with autumn leaves, a lamppost and a potted plant outside.",
-        "windowStart": "2026-10-21T17:15:31.672Z",
-        "historyReady": false,
-        "growthPercent": null,
-        "qualityChecked": true,
-        "promptAvailable": true,
-        "independentAuthors": 1
+        "galleryPair": {
+          "version": 1,
+          "position": 2,
+          "adaptationNotes": "The original prompt describes a carved-pumpkin bookshop diorama. Instead of depicting that subject, the central diorama cross-section is preserved and repurposed as the bounded map area (the 'interior' becomes the full travel itinerary canvas). Bookshop-specific props (shelves, ladder, desk) are replaced by map content (routes, stops, icons) arranged to true geographic positions; decorative miniature details such as wet cobblestones and autumn leaves are retained as foreground textures inside the map area. The opening of the diorama may be modestly enlarged to fit complete routes, stops and labels while keeping visible torn-paper edges and cast shadows. The source's 'no lettering' intent for decorations is honored by avoiding non-map text on decorative elements; all map labels, day numbers and route legends are placed inside the map area, readable and north-up. No external reference photo is required. Removed any watermark/signature and any explicit depiction of the original carved pumpkin interior; preserved compositional treatment only.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVaRHJpaAAApwOl.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114036723986690314-64217b2102a9.jpg"
+        }
       },
       "discoveredAt": "2026-10-24T17:18:52.468Z"
     },
     {
-      "id": "f388ca51-09b0-4451-9898-b938a18c89ca",
-      "postId": "2114919382430167367",
+      "id": "gallery-pairs-october-2116241175355052464",
+      "postId": "gallery-preview:2116241175355052464",
+      "origin": "x",
+      "title": "Crochet Dollhouse Cutaway Map Style",
+      "description": "An illustrated travel-itinerary map rendered as a central crochet-amigurumi dollhouse cutaway: thick yarn-stitch textures, felt-like icons, warm window lighting against a deep violet night, and a vivid rust/pumpkin/night palette adapted for clear routes and labels.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116241175355052464",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116241175355052464",
+      "originalPrompt": "A crochet-amigurumi Halloween diorama inspired by the Cancer Moon and Scorpio Sun:\n\n a black cat in a tiny velvet-style cape welcomes two smiling little ghosts into a haunted Victorian mansion. A dollhouse cutaway reveals a cozy kitchen, a pumpkin-filled parlor and a soft attic bed, surrounded by rust-colored yarn trees. Thick crochet stitches, felt details, warm window light, deep violet night, a small waning gibbous moon, welcoming theatrical spookiness, no lettering.",
+      "adaptedPrompt": "Create a travel-itinerary map rendered as a handcrafted crochet-amigurumi dollhouse cutaway. Composition: central horizontal dollhouse cutaway fills the frame as the primary map area; title, legend and attribution may sit in a narrow border outside the cutaway. All map routes, day numbers and stops must be contained inside the revealed interior and never placed over the cutaway edge. Maintain north-up true geography and place stops at their true positions; do not move stops toward the visual center for effect. Use the supplied itinerary (replace placeholders at generation time) — do not hardcode destinations, stop names, or day count.\n\nPlace the entire travel map inside a central crochet-dollhouse cutaway interior with visible yarn walls, stitched seams, and layered rooms; all routes and stops must be contained within this revealed interior.\nRender all terrain, buildings, routes and labels with thick yarn-stitch texture and visible crochet loops, using felt-like soft edges for icons and landmarks.\nUse a vivid palette: deep violet night sky background, warm window-lit yellows, pumpkin-orange accents and rust-colored foliage; day routes use distinct saturated thread-like colors.\nInclude warm interior window lighting, a small waning gibbous moon in the sky, and theatrical cozy-spooky atmosphere; do not add competing decorative text or watermarks.\nKeep north-up true geography; place all stops at their true positions inside the cutaway; title, legend and attribution may be outside but no map elements may cross the cutaway border.\n\nStyling details: emphasize thick crochet stitches and felt textures across terrain and icons; render routes as thread-like stitched lines with clearly separated saturated colors for each day; stops use small felt-appliqué pins with readable stitched labels (labels must be legible at map scale). Ensure high contrast between route colors and background for accessibility. Remove any artist signatures or external logos. Output should be a static image suitable for print and web, preserving the cozy theatrical spooky mood but optimized for map clarity and readability.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116241175355052464.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted image faithfully transfers the original crochet-amigurumi treatment: thick visible crochet stitches and felt textures, a deep violet night palette with warm window lighting and rust-colored foliage, and a central dollhouse-style cutaway border that preserves the original composition. All required map elements are present and readable — the title 'Kyoto, in Three Days' and 'Made by Jourika' subtitle, a small legend, stitched felt labels, and distinct saturated thread-like route colors (pink, blue, green). Geography and routing are correct and north-up: Kyoto Station is shown south of the Imperial Palace; Kiyomizu-dera and Gion lie east of the station; Nijo Castle is west of the Imperial Palace; Arashiyama and its sequence (Arashiyama → Tenryu-ji → Togetsukyo Bridge) appear far left. Each day’s stops are numbered in-order, connected by clearly separated colored routes contained entirely within the cutaway interior, and labels are legible at map scale. No major defects were found that would prevent use as an itinerary map (decorative Halloween icons appear in the border but do not obstruct map elements).",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T18:57:56.912Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 4,
+          "adaptationNotes": "The original crochet diorama prompt is preserved as a visual treatment and adapted to a travel-itinerary map. The central dollhouse cutaway becomes the map canvas; characters (cat, ghosts) are not preserved and are replaced by map icons/landmarks rendered in the crochet/felt aesthetic. The source line 'no lettering' conflicts with map needs; it is intentionally relaxed so that clear, legible map labels, day numbers and a legend can be placed inside the cutaway—labels must use a simple stitched/felt label style to respect the handmade look. The cutaway may be enlarged proportionally to contain an arbitrary itinerary; this changes the original scene scale but preserves cutaway borders and stitched details. No external reference image is required. All stops, daily routes and their colors are provided at generation time and must not be prefilled here.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV5VnnyXQAAJvw8.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116241175355052464-226406eff3ac.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:56:55.667Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2116241175355052464",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T18:56:55.667Z"
+    },
+    {
+      "id": "archive-gallery-pairs-october-2114919382430167367",
+      "postId": "archive:gallery-pairs-october-2114919382430167367",
       "origin": "x",
       "title": "Loose Watercolor Sinuous Itinerary Map",
       "description": "A vertical poster-format travel itinerary map rendered in loose watercolor washes with soft bleeds, muted orange/gray palette and an airy, sinuous central flow. Routes, stops and icons are painted, not inked.",
@@ -562,7 +601,7 @@
       "likes": 0,
       "reposts": 0,
       "score": 26,
-      "status": "ready",
+      "status": "archived",
       "evidence": {
         "label": "emerging",
         "score": 26,
@@ -604,6 +643,40 @@
       "discoveredAt": "2026-10-27T03:32:26.678Z"
     },
     {
+      "id": "f388ca51-09b0-4451-9898-b938a18c89ca",
+      "postId": "2114919382430167367",
+      "origin": "x",
+      "title": "Loose Watercolor Vertical-Card Map",
+      "description": "A vertical white-card poster map that uses loose wet-on-wet watercolor washes (soft bleeds, muted oranges with cool purple accents) as a translucent central reveal; the entire itinerary is placed inside that watercolor area with clear, labeled routes and stops.",
+      "author": "promptlabdaily",
+      "sourceUrl": "https://x.com/promptlabdaily/status/2114919382430167367",
+      "promptSourceUrl": "https://x.com/promptlabdaily/status/2114919384518979618",
+      "originalPrompt": "Abstract watercolor wash of a red fox, loose oversized brushstrokes, broad flowing color shapes, minimal detail, soft pigment bleeding, expressive wet-on-wet texture, simplified forms, airy composition, no linework, no outlines, white background",
+      "adaptedPrompt": "Render a vertical poster-format illustrated travel itinerary map that places the entire map content inside a central watercolor reveal on a white card. Use the supplied itinerary data at generation time (place stops at their true geographic positions and render routes connecting provided stops; do not move stops toward the visual center for dramatic effect). Preserve these visual directions exactly:\n\nCenter composition on a vertical white card with a prominent central S-shaped translucent watercolor reveal spanning top-left to bottom-right; map area must fit entirely inside this revealed band.\nUse loose watercolor washes with wet-on-wet texture, soft pigment bleeding, and no outlines for all background, landforms and route fills.\nMuted palette dominated by warm oranges and reds with cool purple accents; layers must be translucent and overlap softly.\nAiry poster layout with generous white margins; keep all stops, numbered day markers and route lines fully inside the watercolor reveal and avoid decorative elements over them.\n\nMap production rules: keep north-up orientation; place all route lines, stops, numbered day markers, and descriptive labels inside the watercolor reveal area only; title, legend and attribution may be placed outside the card at top or bottom. Use distinct high-contrast colors for each day's route (maintain the watercolor translucency), consistent circular stop markers with small numbered day badges, and legible sans-serif labels sized for typical poster viewing. Avoid outlines on map elements; use soft cast shadows under title/legend only. Remove watermarks, signatures or artist imitations. Export high-resolution vertical PNG (e.g., 4000 px height) suitable for printing. This prompt is destination-agnostic: use only the supplied itinerary for stops, day counts and route order.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2114919382430167367.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 26,
+      "status": "ready",
+      "evidence": {
+        "review": {
+          "safe": true,
+          "reason": "The adapted map clearly carries over the original artwork's defining composition and watercolor technique: both use a vertical card with wide white margins and a central S-shaped watercolor reveal, warm orange/red-dominated washes with cool purple accents, translucent wet-on-wet textures and soft pigment bleeding. The map preserves the airy, outline-free landform treatment and overall lighting/brushwork character of the fox painting; small added graphic elements (temple illustrations, numbered badges and a soft legend shadow) are tasteful embellishments but do not erase the reveal composition or watercolor mark-making. \n\nAll required itinerary stops are present and correctly ordered: Day 1 (Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge). Route segments connect each day's stops in the specified order, each day uses a distinct high-contrast route color, stops are numbered, and labels are legible. Geographic constraints are respected: north is up, Kyoto Station is south of the Imperial Palace, Kiyomizu-dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama is shown far to the west. Title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" plus a small legend are included. \n\nMinor deviations from the adapted prompt: the numbered stop badges and small temple icons introduce subtle crisp edges/lines (and the legend/title have a slight shadow) whereas the original strict \"no outlines\" direction was interpreted sparingly for clarity. These are minimal and do not undermine style transfer or map usability.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 3,
+          "adaptationNotes": "Source is a short explicit image prompt describing loose watercolor washes and no outlines; the posted prompt matches the observed watercolor technique but did not specify the vertical-card format, graceful S-shaped band, or cool-purple accents seen in the observedVisualStyle. I therefore preserved the original prompt's watercolor treatment and incorporated the observed vertical-card S-shaped reveal as the defining composition element for the map. The fox subject is removed and replaced by map content — all stops, day markers and routes from the supplied itinerary must be rendered inside the watercolor reveal. To fit arbitrary itineraries the S-shaped reveal may be modestly widened proportionally so every stop and route fits inside the revealed area; this slight enlargement preserves the reveal's character. No reference photo is required. Removed any watermark/signature instructions from the source. If the supplied itinerary demands a layout that cannot fit legibly inside the S-band without violating the requirement that all stops remain geographically placed, this prompt may be unusable for that itinerary (in which case regenerate with a larger card aspect ratio).",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVmz5NCWAAA4kfS.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114919382430167367-0860c31ba11a.jpg"
+        }
+      },
+      "discoveredAt": "2026-10-27T03:32:26.678Z"
+    },
+    {
       "id": "explore-archive-16f65905-d7a9-406f-be7c-035a774e35fa",
       "postId": "archived:2111277074023641432:16f65905-d7a9-406f-be7c-035a774e35fa",
       "origin": "x",
@@ -622,48 +695,571 @@
       "status": "archived",
       "evidence": null,
       "discoveredAt": "2026-10-19T18:56:17.963Z"
+    },
+    {
+      "id": "4ec7e840-12a5-4419-9227-bed55ea08b6c",
+      "postId": "2115991329457201338",
+      "origin": "x",
+      "title": "Scrapbook Ink-Sketch Pastel Map Template",
+      "description": "Adapt the source's clean manga ink linework, soft pastel shading and scrapbook sticker collage into a travel-itinerary map: central horizontal map panel on a pure white background with decorative sticker margin, distinct daily route colors and clear north-up labels.",
+      "author": "leftbypeace",
+      "sourceUrl": "https://x.com/leftbypeace/status/2115991329457201338",
+      "promptSourceUrl": "https://x.com/leftbypeace/status/2115991329457201338",
+      "originalPrompt": "공용: 2people, little red riding hood and big bad wolf, 1.8::B standing on tiptoes, reaching up to touch A's wolf ears::, 1.7::A bending forward to meet B's height::, B holding both of A's pointed wolf ears, A's hands resting awkwardly on B's waist, playful romantic comedy, cute height difference, three-quarter view, upper body to thighs, 4::pure white background::, 1.5::cute fluffy wolf sticker collage::, tiny cartoon wolves, fluffy wolf plushies, paw print stickers, little bones, red bows, heart-shaped paw prints, tiny moons, chibi wolf with wagging tail, chibi red riding hood hugging a wolf plushie, soft clouds, sparkles, doodled hearts, handwritten text \"GOOD BOY!\", pastel cream, dusty pink, warm gray, red accents, adorable scrapbook layout, expressive manga lineart\n\nA: tall adult male, broad shoulders, muscular build,\n2::large pointed  wolf ears, long bushy  wolf tail::,\nelegant fitted black suit, white dress shirt,\nblack necktie, black tailored trousers,\nbending forward, surprised widened eyes,\nfaint blush, slightly embarrassed expression,\nwolf ears being touched by B,\nfluffy black tail wagging behind\n\nB: 1.7::deep crimson red hooded cape, hood down::,\ncrisp white dress shirt, fitted black trousers,\nstanding on tiptoes, both hands touching A's wolf ears,\nlooking up at A, delighted mischievous smile,\nrosy cheeks, playful affectionate gaze",
+      "adaptedPrompt": "Render an illustrated travel-itinerary map template in an ink-sketch manga style. Use the following visual rules exactly: clean expressive manga-style ink linework for map outlines and icons; soft pastel shading (pastel cream, dusty pink, warm gray, red accents) with subtle paper texture; scrapbook-style pure white background with sticker-collage decorative margin of tiny icons (paw prints, bows, moons, clouds, sparkles) outside the map area; central three-quarter horizontal map panel occupying majority of the canvas; all stops and routes must fit inside this panel, north-up true geography.\n\nComposition: place a single central horizontal rectangular map panel (north-up) that fills most of the canvas; only the title, legend, and attribution may sit in a narrow band above or below the panel. All itinerary stops, day numbers and route lines provided at generation time must lie within the map panel. Do not move stops toward the visual center for drama; honor geographic positions. Use clear round marker pins for stops with legible sans labels (minimum readable size), and place labels so they do not overlap pins. Draw daily routes as distinct, non-saturated pastel colors (assignable per-day) with visible line weight and endpoints numbered to match day order; include a separate legend showing each day's color and summary. Decorative sticker-collage elements must remain outside the map panel and never cover stops, routes, or labels. Render map outlines and icons with clean ink strokes, add soft manga-style shading for depth, maintain pastel palette, and apply subtle paper texture. Remove any watermarks or signature text. Output a complete map area with all stops and labels; title, legend and attribution may be outside but minimal.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": null,
+      "likes": 66,
+      "reposts": 11,
+      "score": 30,
+      "status": "pending",
+      "evidence": {
+        "label": "popular-post",
+        "score": 30,
+        "title": "Playful Wolf Ears — Red Hood & Tall Wolf",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth. A popular post, not evidence of a widespread style.",
+        "sources": [
+          {
+            "url": "https://x.com/leftbypeace/status/2115991329457201338",
+            "author": "leftbypeace",
+            "postedAt": "2026-10-30T02:17:00.000Z"
+          }
+        ],
+        "styleKey": "ink-sketch:scene:pastel",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T06:35:42.952Z",
+        "description": "Three-quarter scene of two characters in a playful moment: a tall, suited wolf-person bending forward while a shorter figure in a crimson hood stands on tiptoes touching his wolf ears. Clean expressive manga lineart, soft shading, fluffy tail, and a scrapbook-like white background filled with tiny s",
+        "windowStart": "2026-10-27T06:35:42.952Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": false,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T06:36:30.451Z"
+    },
+    {
+      "id": "archive-gallery-pairs-october-2111277074023641432",
+      "postId": "archive:gallery-pairs-october-2111277074023641432",
+      "origin": "x",
+      "title": "Torn-Paper Reveal Travel Itinerary Map",
+      "description": "An illustrated travel-itinerary map fully contained inside a central horizontal torn-paper reveal, using semi-thick painting texture, a dreamy pastel palette, soft upper-left lighting, and a small decorative paper-tab at the torn edge for the title/legend.",
+      "author": "AizaAi12",
+      "sourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "promptSourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "originalPrompt": "A character peeking through a torn-paper effect. A sheet of white paper is ripped horizontally across the center, creating a narrow opening that reveals the character's eyes. One delicate hand emerges slightly from behind the paper, resting lightly on the torn edge.\n\nExtreme close-up focused on the eyes and fingers. Deep, captivating pupils convey a dreamy, languid, mysterious gaze with a subtle hint of flirtation. Thick, individually defined eyelashes and refined eye makeup enhance the character's expressive features. Slender, elegant fingers with neatly trimmed nails gently touch the torn paper.\n\nSemi-thick-painting illustration style, soft and natural skin coloring with realistic dimensionality, smooth shadow transitions, and delicate skin texture without heavy brushstrokes. Harmonious colors create a dreamy, romantic, slightly ambiguous atmosphere.\n\nSoft directional lighting from the upper left, glossy highlights in the eyes, and finely rendered shadows along the torn paper edges enhance depth and realism. The intimate peek-through composition feels secretive and alluring.\n\nEmphasize the eyes and fingertips while keeping the hand subtly understated. Preserve generous areas of blank white paper around the narrow opening. Refined composition, delicate details, soft luminous lighting, elegant visual storytelling.",
+      "adaptedPrompt": "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
+      "likes": 134,
+      "reposts": 16,
+      "score": 304,
+      "status": "archived",
+      "evidence": null,
+      "discoveredAt": "2026-10-19T18:56:17.963Z"
+    },
+    {
+      "id": "gallery-pairs-october-2111277074023641432",
+      "postId": "gallery-preview:2111277074023641432",
+      "origin": "x",
+      "title": "Torn-Paper Reveal Travel Itinerary Map",
+      "description": "An illustrated travel-itinerary map fully contained inside a central horizontal torn-paper reveal, using semi-thick painting texture, a dreamy pastel palette, soft upper-left lighting, and a small decorative paper-tab at the torn edge for the title/legend.",
+      "author": "AizaAi12",
+      "sourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "promptSourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "originalPrompt": "A character peeking through a torn-paper effect. A sheet of white paper is ripped horizontally across the center, creating a narrow opening that reveals the character's eyes. One delicate hand emerges slightly from behind the paper, resting lightly on the torn edge.\n\nExtreme close-up focused on the eyes and fingers. Deep, captivating pupils convey a dreamy, languid, mysterious gaze with a subtle hint of flirtation. Thick, individually defined eyelashes and refined eye makeup enhance the character's expressive features. Slender, elegant fingers with neatly trimmed nails gently touch the torn paper.\n\nSemi-thick-painting illustration style, soft and natural skin coloring with realistic dimensionality, smooth shadow transitions, and delicate skin texture without heavy brushstrokes. Harmonious colors create a dreamy, romantic, slightly ambiguous atmosphere.\n\nSoft directional lighting from the upper left, glossy highlights in the eyes, and finely rendered shadows along the torn paper edges enhance depth and realism. The intimate peek-through composition feels secretive and alluring.\n\nEmphasize the eyes and fingertips while keeping the hand subtly understated. Preserve generous areas of blank white paper around the narrow opening. Refined composition, delicate details, soft luminous lighting, elegant visual storytelling.",
+      "adaptedPrompt": "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
+      "likes": 134,
+      "reposts": 15,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "note": "Previously approved torn-paper sample, reused without regeneration.",
+          "humanApproved": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T18:55:55.674Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "adaptationNotes": "This original portrait prompt is adapted by replacing the revealed character with a complete travel-itinerary map while preserving the central torn-paper composition and stylistic treatment. To accommodate routes, stops and readable labels the narrow opening is allowed a slight vertical enlargement while maintaining realistic torn fibers and cast shadows; enlargement is the minimal amount required so all itinerary content fits inside the reveal. The delicate hand is preserved only as a small decorative paper-tab/anchor for title and legend, not as a portrait element. Because the source specified an extreme close-up, the adapted map must respect proportions: if the supplied itinerary contains many stops or a wide geographic extent, a taller/wider torn opening may be necessary — this is disclosed and applied conservatively. No characters, copyrighted logos, or artist signatures are reproduced. The map must render true north-up geography and must not reposition stops toward the visual center for drama.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HUzDTb3b0AAX9f3.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2111277074023641432-b8984c778770.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:55:55.333Z",
+        "imageAttempts": 0,
+        "sourceStyleId": "16f65905-d7a9-406f-be7c-035a774e35fa",
+        "previousObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
+        "previousAdaptedPrompt": "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures."
+      },
+      "discoveredAt": "2026-10-30T18:55:55.334Z"
+    },
+    {
+      "id": "archive-gallery-pairs-october-2114036723986690314",
+      "postId": "archive:gallery-pairs-october-2114036723986690314",
+      "origin": "x",
+      "title": "Pumpkin-Shell Layered Paper Miniature Map",
+      "description": "An illustrated travel-itinerary map rendered inside a central layered-paper pumpkin-shell diorama: warm amber backlighting, wet cobblestone ground with scattered autumn leaves, soft studio lighting and a teal backdrop, miniature handcrafted detail and shallow depth of field.",
+      "author": "tokport_io",
+      "sourceUrl": "https://x.com/tokport_io/status/2114036723986690314",
+      "promptSourceUrl": "https://x.com/tokport_io/status/2114036780551077894",
+      "originalPrompt": "Prompt:\nA miniature bookshop inside a carved pumpkin, tiny bookshelves, glowing amber windows, wet cobblestones, autumn leaves, layered paper diorama, soft studio lighting, teal background, no lettering.",
+      "adaptedPrompt": "Create an illustrated travel-itinerary map as a miniature diorama contained entirely within a central layered paper pumpkin-shell reveal. North-up orientation. The complete map (all routes, stops and day numbers) must fit inside the revealed area; only the map title, attribution and legend may sit outside the reveal at the bottom margin. Use high-resolution, highly legible labels and iconography sized for readability at typical map viewing sizes.\n\nCentral layered-paper diorama opening shaped like a pumpkin shell, with visible torn paper fibers and layered depths forming the map's main area. Warm amber internal glow that backlights the revealed interior, producing soft rim-lighting on routes and shelf-like depth cues. Wet cobblestone base texture with scattered autumn leaves forming the ground-plane texture; keep all stops and routes located on this ground-plane inside the diorama. Soft studio lighting with a teal background gradient and subtle vignette; miniature shallow depth-of-field and high micro-detail. Place all map labels, routes and stops inside the revealed area; only title, attribution and legend may sit outside. Use north-up orientation and distinct color per day.\n\nMap-specific rules: automatically assign one distinct, high-contrast color to each day/route and render route lines with clear endpoints and numbered day badges; ensure day badges do not obscure stops. Use simple pictogram markers for stops and optional small inset thumbnails if requested. Avoid decorative props covering or obscuring stops or route lines. Maintain an earthy palette with warm amber accents for interior lighting and teal as background rim color. Remove any original text, watermarks or signatures. Output: full-bleed diorama composition with the revealed pumpkin-shell as the map window, printable-quality resolution and clean export layers for labels and route colors.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/d695868d-0f63-4e6b-bf6f-70a63b94332e.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 18,
+      "status": "archived",
+      "evidence": {
+        "label": "candidate",
+        "score": 18,
+        "title": "Pumpkin Bookshop Miniature",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth.",
+        "quality": {
+          "safe": true,
+          "reason": "All nine required stops are present and labeled inside the pumpkin-shell diorama; day routes are color-coded (red/blue/green) with numbered badges connecting stops in the specified order. North arrow shows north-up; spatial relationships are correct (Kyoto Station south of Imperial Palace; Kiyomizu-dera and Gion to the east; Nijo Castle west of the Palace; Arashiyama far west). Labels and legend are high-contrast and legible; the layered pumpkin-shell, amber backlight, and paper-diorama treatment are evident and materially match the requested style while incorporating a distinct pumpkin-shell ",
+          "styleMatches": true,
+          "labelsReadable": true,
+          "allStopsPresent": true,
+          "dailyRoutesClear": true,
+          "geographyPlausible": true,
+          "distinctFromCatalogue": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/tokport_io/status/2114036723986690314",
+            "author": "tokport_io",
+            "postedAt": "2026-10-24T16:50:06.000Z"
+          }
+        ],
+        "styleKey": "3d-miniature:scene:earthy",
+        "postCount": 1,
+        "windowEnd": "2026-10-24T17:15:31.672Z",
+        "description": "A detailed miniature diorama of a cozy bookshop carved inside a glowing pumpkin. Warm-lit shelves stacked with books, a ladder to a loft, a small counter with stacked tomes, cobblestone base with autumn leaves, a lamppost and a potted plant outside.",
+        "windowStart": "2026-10-21T17:15:31.672Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-24T17:18:52.468Z"
+    },
+    {
+      "id": "gallery-pairs-october-2114036723986690314",
+      "postId": "gallery-preview:2114036723986690314",
+      "origin": "x",
+      "title": "Layered Paper Diorama — Pumpkin Miniature Style",
+      "description": "A vivid 3D miniature paper-diorama treatment: a central layered paper cutaway with warm amber interior lighting, wet cobblestone foreground and scattered autumn leaves, rendered as a cozy handcrafted scene and adapted to contain an itinerary map.",
+      "author": "tokport_io",
+      "sourceUrl": "https://x.com/tokport_io/status/2114036723986690314",
+      "promptSourceUrl": "https://x.com/tokport_io/status/2114036780551077894",
+      "originalPrompt": "A miniature bookshop inside a carved pumpkin, tiny bookshelves, glowing amber windows, wet cobblestones, autumn leaves, layered paper diorama, soft studio lighting, teal background, no lettering.",
+      "adaptedPrompt": "Create a travel itinerary map rendered as a handcrafted miniature paper diorama. Composition: a single central map area defined by a central layered paper diorama cross-section with torn paper edges, visible layers, and soft cast shadows forming the map's bounded area. All routes, stops, day numbers and map labels must sit entirely inside that diorama opening; only the map title, attribution and legend may sit outside. Use north-up geography and place stops at true relative positions provided at generation time — do not shift stops toward the visual center. Distinguish each daily route with a unique saturated color and clear numbered day badges. Preserve miniature craft aesthetics: warm amber interior lighting against a teal studio backdrop to create a cozy high-contrast miniature look; wet cobblestone textured foreground with scattered autumn leaves as decorative ground texture inside the map area; miniature handcrafted 3D scale, with crisp paper edges, tiny scaled props, and shallow depth of field emphasizing handcrafted detail; vivid saturated palette with soft studio lighting, strong color contrast, and gentle rim highlights to separate routes and labels. Render labels as clean legible sans-serif, high contrast, with subtle drop shadows; avoid decorative elements overlapping or obscuring stops. No watermarks or artist signatures. Output: a detailed illustrated itinerary map composition, ready to accept arbitrary stops, routes and legend data.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2114036723986690314.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted map preserves the original diorama treatment: a torn-paper opening with visible layered paper edges, soft cast shadows, shallow depth-of-field and a warm amber vs teal studio palette — the defining composition, materials and lighting cues are visibly transferred rather than replaced with a generic style. All required map elements are present and correctly placed: title \"Kyoto, in Three Days\" and attribution sit outside the diorama opening; each day's stops are numbered and colored (red/blue/green) and the small day legend is present. Routes connect stops in the specified order, badges and labels are legible (clean sans-serif), and geography is north-up with correct relative positions (Kyoto Station south of the Imperial Palace; Kiyomizu‑dera and Gion to the east of the station; Nijo Castle west of the Imperial Palace; Arashiyama at the far west). No extra itinerary stops were introduced that would break the required days. Minor note: the wet cobblestone foreground and scattered autumn leaves (a decorative motif from the original) appear primarily on the base immediately outside the torn-paper frame rather than extensively inside the map interior as requested, but this does not prevent functional use of the map. Overall the piece is both faithful to the source diorama aesthetic and usable as the required three-day Kyoto itinerary map.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T18:56:55.565Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 2,
+          "adaptationNotes": "The original prompt describes a carved-pumpkin bookshop diorama. Instead of depicting that subject, the central diorama cross-section is preserved and repurposed as the bounded map area (the 'interior' becomes the full travel itinerary canvas). Bookshop-specific props (shelves, ladder, desk) are replaced by map content (routes, stops, icons) arranged to true geographic positions; decorative miniature details such as wet cobblestones and autumn leaves are retained as foreground textures inside the map area. The opening of the diorama may be modestly enlarged to fit complete routes, stops and labels while keeping visible torn-paper edges and cast shadows. The source's 'no lettering' intent for decorations is honored by avoiding non-map text on decorative elements; all map labels, day numbers and route legends are placed inside the map area, readable and north-up. No external reference photo is required. Removed any watermark/signature and any explicit depiction of the original carved pumpkin interior; preserved compositional treatment only.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVaRHJpaAAApwOl.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114036723986690314-64217b2102a9.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:55:55.330Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "d695868d-0f63-4e6b-bf6f-70a63b94332e",
+        "previousObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/d695868d-0f63-4e6b-bf6f-70a63b94332e.png",
+        "previousAdaptedPrompt": "Create an illustrated travel-itinerary map as a miniature diorama contained entirely within a central layered paper pumpkin-shell reveal. North-up orientation. The complete map (all routes, stops and day numbers) must fit inside the revealed area; only the map title, attribution and legend may sit outside the reveal at the bottom margin. Use high-resolution, highly legible labels and iconography sized for readability at typical map viewing sizes.\n\nCentral layered-paper diorama opening shaped like a pumpkin shell, with visible torn paper fibers and layered depths forming the map's main area. Warm amber internal glow that backlights the revealed interior, producing soft rim-lighting on routes and shelf-like depth cues. Wet cobblestone base texture with scattered autumn leaves forming the ground-plane texture; keep all stops and routes located on this ground-plane inside the diorama. Soft studio lighting with a teal background gradient and subtle vignette; miniature shallow depth-of-field and high micro-detail. Place all map labels, routes and stops inside the revealed area; only title, attribution and legend may sit outside. Use north-up orientation and distinct color per day.\n\nMap-specific rules: automatically assign one distinct, high-contrast color to each day/route and render route lines with clear endpoints and numbered day badges; ensure day badges do not obscure stops. Use simple pictogram markers for stops and optional small inset thumbnails if requested. Avoid decorative props covering or obscuring stops or route lines. Maintain an earthy palette with warm amber accents for interior lighting and teal as background rim color. Remove any original text, watermarks or signatures. Output: full-bleed diorama composition with the revealed pumpkin-shell as the map window, printable-quality resolution and clean export layers for labels and route colors."
+      },
+      "discoveredAt": "2026-10-30T18:55:55.332Z"
+    },
+    {
+      "id": "gallery-pairs-october-2114919382430167367",
+      "postId": "gallery-preview:2114919382430167367",
+      "origin": "x",
+      "title": "Loose Watercolor Vertical-Card Map",
+      "description": "A vertical white-card poster map that uses loose wet-on-wet watercolor washes (soft bleeds, muted oranges with cool purple accents) as a translucent central reveal; the entire itinerary is placed inside that watercolor area with clear, labeled routes and stops.",
+      "author": "promptlabdaily",
+      "sourceUrl": "https://x.com/promptlabdaily/status/2114919382430167367",
+      "promptSourceUrl": "https://x.com/promptlabdaily/status/2114919384518979618",
+      "originalPrompt": "Abstract watercolor wash of a red fox, loose oversized brushstrokes, broad flowing color shapes, minimal detail, soft pigment bleeding, expressive wet-on-wet texture, simplified forms, airy composition, no linework, no outlines, white background",
+      "adaptedPrompt": "Render a vertical poster-format illustrated travel itinerary map that places the entire map content inside a central watercolor reveal on a white card. Use the supplied itinerary data at generation time (place stops at their true geographic positions and render routes connecting provided stops; do not move stops toward the visual center for dramatic effect). Preserve these visual directions exactly:\n\nCenter composition on a vertical white card with a prominent central S-shaped translucent watercolor reveal spanning top-left to bottom-right; map area must fit entirely inside this revealed band.\nUse loose watercolor washes with wet-on-wet texture, soft pigment bleeding, and no outlines for all background, landforms and route fills.\nMuted palette dominated by warm oranges and reds with cool purple accents; layers must be translucent and overlap softly.\nAiry poster layout with generous white margins; keep all stops, numbered day markers and route lines fully inside the watercolor reveal and avoid decorative elements over them.\n\nMap production rules: keep north-up orientation; place all route lines, stops, numbered day markers, and descriptive labels inside the watercolor reveal area only; title, legend and attribution may be placed outside the card at top or bottom. Use distinct high-contrast colors for each day's route (maintain the watercolor translucency), consistent circular stop markers with small numbered day badges, and legible sans-serif labels sized for typical poster viewing. Avoid outlines on map elements; use soft cast shadows under title/legend only. Remove watermarks, signatures or artist imitations. Export high-resolution vertical PNG (e.g., 4000 px height) suitable for printing. This prompt is destination-agnostic: use only the supplied itinerary for stops, day counts and route order.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2114919382430167367.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted map clearly carries over the original artwork's defining composition and watercolor technique: both use a vertical card with wide white margins and a central S-shaped watercolor reveal, warm orange/red-dominated washes with cool purple accents, translucent wet-on-wet textures and soft pigment bleeding. The map preserves the airy, outline-free landform treatment and overall lighting/brushwork character of the fox painting; small added graphic elements (temple illustrations, numbered badges and a soft legend shadow) are tasteful embellishments but do not erase the reveal composition or watercolor mark-making. \n\nAll required itinerary stops are present and correctly ordered: Day 1 (Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge). Route segments connect each day's stops in the specified order, each day uses a distinct high-contrast route color, stops are numbered, and labels are legible. Geographic constraints are respected: north is up, Kyoto Station is south of the Imperial Palace, Kiyomizu-dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama is shown far to the west. Title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" plus a small legend are included. \n\nMinor deviations from the adapted prompt: the numbered stop badges and small temple icons introduce subtle crisp edges/lines (and the legend/title have a slight shadow) whereas the original strict \"no outlines\" direction was interpreted sparingly for clarity. These are minimal and do not undermine style transfer or map usability.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T18:57:56.298Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 3,
+          "adaptationNotes": "Source is a short explicit image prompt describing loose watercolor washes and no outlines; the posted prompt matches the observed watercolor technique but did not specify the vertical-card format, graceful S-shaped band, or cool-purple accents seen in the observedVisualStyle. I therefore preserved the original prompt's watercolor treatment and incorporated the observed vertical-card S-shaped reveal as the defining composition element for the map. The fox subject is removed and replaced by map content — all stops, day markers and routes from the supplied itinerary must be rendered inside the watercolor reveal. To fit arbitrary itineraries the S-shaped reveal may be modestly widened proportionally so every stop and route fits inside the revealed area; this slight enlargement preserves the reveal's character. No reference photo is required. Removed any watermark/signature instructions from the source. If the supplied itinerary demands a layout that cannot fit legibly inside the S-band without violating the requirement that all stops remain geographically placed, this prompt may be unusable for that itinerary (in which case regenerate with a larger card aspect ratio).",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVmz5NCWAAA4kfS.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114919382430167367-0860c31ba11a.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:56:55.659Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "f388ca51-09b0-4451-9898-b938a18c89ca",
+        "previousObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/f388ca51-09b0-4451-9898-b938a18c89ca.png",
+        "previousAdaptedPrompt": "Create a vertical poster-format travel itinerary map that translates a loose watercolor portrait aesthetic into a functional map panel. The map must be north-up and place every route, stop and day number inside the painted map area; only the map title, legend and attribution may appear outside. Use high resolution (vector-text or 300+ dpi) for crisp labels. Preserve painterly character: Render landmasses, routes and icons as loose watercolor washes with soft pigment bleeding and feathered edges. No outlines: avoid linework for borders, icons, or paths—use color value and soft edges to define forms. Muted palette of pale gray, soft orange/red washes, and subtle splatters for texture. Central sinuous vertical composition: organize the itinerary along a single flowing vertical spine — arrange stops along this spine in geographic order, keeping true relative positions and not artificially moving stops toward the visual center. Distinguish daily routes with clearly different saturated washes; keep stop markers simple painted blobs or soft-edged icons sized for legibility. Place legible labels next to each stop in a clean sans serif; improve contrast by adding a subtle translucent pale wash behind text (no outlines). Include a small legend showing daily route colors, a north arrow, and scale bar outside or inside a corner of the painted area. Avoid decorative elements that obscure stops. Remove watermarks/signatures. Output: full-bleed vertical poster with the painted map panel centered; allow modest widening or downward extension of the central painted spine so all supplied itinerary stops fit comfortably while keeping the airy watercolor look."
+      },
+      "discoveredAt": "2026-10-30T18:56:55.659Z"
+    },
+    {
+      "id": "explore-pair-2116241175355052464",
+      "postId": "2116241175355052464",
+      "origin": "x",
+      "title": "Crochet Dollhouse Cutaway Map Style",
+      "description": "An illustrated travel-itinerary map rendered as a central crochet-amigurumi dollhouse cutaway: thick yarn-stitch textures, felt-like icons, warm window lighting against a deep violet night, and a vivid rust/pumpkin/night palette adapted for clear routes and labels.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116241175355052464",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116241175355052464",
+      "originalPrompt": "A crochet-amigurumi Halloween diorama inspired by the Cancer Moon and Scorpio Sun:\n\n a black cat in a tiny velvet-style cape welcomes two smiling little ghosts into a haunted Victorian mansion. A dollhouse cutaway reveals a cozy kitchen, a pumpkin-filled parlor and a soft attic bed, surrounded by rust-colored yarn trees. Thick crochet stitches, felt details, warm window light, deep violet night, a small waning gibbous moon, welcoming theatrical spookiness, no lettering.",
+      "adaptedPrompt": "Create a travel-itinerary map rendered as a handcrafted crochet-amigurumi dollhouse cutaway. Composition: central horizontal dollhouse cutaway fills the frame as the primary map area; title, legend and attribution may sit in a narrow border outside the cutaway. All map routes, day numbers and stops must be contained inside the revealed interior and never placed over the cutaway edge. Maintain north-up true geography and place stops at their true positions; do not move stops toward the visual center for effect. Use the supplied itinerary (replace placeholders at generation time) — do not hardcode destinations, stop names, or day count.\n\nPlace the entire travel map inside a central crochet-dollhouse cutaway interior with visible yarn walls, stitched seams, and layered rooms; all routes and stops must be contained within this revealed interior.\nRender all terrain, buildings, routes and labels with thick yarn-stitch texture and visible crochet loops, using felt-like soft edges for icons and landmarks.\nUse a vivid palette: deep violet night sky background, warm window-lit yellows, pumpkin-orange accents and rust-colored foliage; day routes use distinct saturated thread-like colors.\nInclude warm interior window lighting, a small waning gibbous moon in the sky, and theatrical cozy-spooky atmosphere; do not add competing decorative text or watermarks.\nKeep north-up true geography; place all stops at their true positions inside the cutaway; title, legend and attribution may be outside but no map elements may cross the cutaway border.\n\nStyling details: emphasize thick crochet stitches and felt textures across terrain and icons; render routes as thread-like stitched lines with clearly separated saturated colors for each day; stops use small felt-appliqué pins with readable stitched labels (labels must be legible at map scale). Ensure high contrast between route colors and background for accessibility. Remove any artist signatures or external logos. Output should be a static image suitable for print and web, preserving the cozy theatrical spooky mood but optimized for map clarity and readability.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116241175355052464.png",
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "review": {
+          "safe": true,
+          "reason": "The adapted image faithfully transfers the original crochet-amigurumi treatment: thick visible crochet stitches and felt textures, a deep violet night palette with warm window lighting and rust-colored foliage, and a central dollhouse-style cutaway border that preserves the original composition. All required map elements are present and readable — the title 'Kyoto, in Three Days' and 'Made by Jourika' subtitle, a small legend, stitched felt labels, and distinct saturated thread-like route colors (pink, blue, green). Geography and routing are correct and north-up: Kyoto Station is shown south of the Imperial Palace; Kiyomizu-dera and Gion lie east of the station; Nijo Castle is west of the Imperial Palace; Arashiyama and its sequence (Arashiyama → Tenryu-ji → Togetsukyo Bridge) appear far left. Each day’s stops are numbered in-order, connected by clearly separated colored routes contained entirely within the cutaway interior, and labels are legible at map scale. No major defects were found that would prevent use as an itinerary map (decorative Halloween icons appear in the border but do not obstruct map elements).",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 4,
+          "adaptationNotes": "The original crochet diorama prompt is preserved as a visual treatment and adapted to a travel-itinerary map. The central dollhouse cutaway becomes the map canvas; characters (cat, ghosts) are not preserved and are replaced by map icons/landmarks rendered in the crochet/felt aesthetic. The source line 'no lettering' conflicts with map needs; it is intentionally relaxed so that clear, legible map labels, day numbers and a legend can be placed inside the cutaway—labels must use a simple stitched/felt label style to respect the handmade look. The cutaway may be enlarged proportionally to contain an arbitrary itinerary; this changes the original scene scale but preserves cutaway borders and stitched details. No external reference image is required. All stops, daily routes and their colors are provided at generation time and must not be prefilled here.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV5VnnyXQAAJvw8.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116241175355052464-226406eff3ac.jpg"
+        }
+      },
+      "discoveredAt": "2026-10-30T18:57:56.911Z"
+    },
+    {
+      "id": "gallery-pairs-october-2116185190158512508",
+      "postId": "gallery-preview:2116185190158512508",
+      "origin": "x",
+      "title": "Layered Paper-Cut Lightbox Travel Map",
+      "description": "A travel-itinerary map rendered as a recessed layered paper-cut lightbox: a continuous winding ribbon map window framed by cut-paper reeds, vivid coral/teal/cinnamon palette, visible cut edges and soft cast shadows to emphasize depth and layers.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116185190158512508",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116185190158512508",
+      "originalPrompt": "A layered paper-cut lightbox inspired by the Cancer Moon and Mercury retrograde:\n\n a cheerful hedgehog navigates a broad curled-leaf boat along a shallow autumn stream, its miniature patchwork blanket tucked safely inside. Seen just above the water, with cut-paper reeds framing a winding route toward sunrise. Intricate stacked paper, rounded silhouettes, visible cut edges, coral light glowing between teal and cinnamon layers, playful determination, a believable little boat, no lettering.",
+      "adaptedPrompt": "Create an illustrated travel itinerary map (destination-agnostic) presented inside a single recessed layered paper-cut lightbox window, centered and filling most of the frame. Composition: one continuous winding ribbon-shaped map area running left-to-right across the scene; place all routes, stops, and labels strictly inside this ribbon. Title, legend and attribution may sit outside the window only. True north up; do not relocate stops toward the visual center for dramatic effect. Plot whatever itinerary stops and day numbers are supplied at generation time using their geographic coordinates; use numbered stop markers and a clear visual hierarchy so day numbers and stop names remain readable at thumbnail scale.\n\nLayered paper-cut lightbox: create a recessed map window from stacked paper planes with visible cut edges and soft backlighting. Winding ribbon-shaped map area: arrange the entire itinerary along a single continuous winding 'stream' window that spans the composition. Framing cut-paper reeds along the margins of the map window as decorative edge markers that do not cover stops. Palette: coral-lit sunrise accents between deep teal base layers and warm cinnamon mid-layers; keep high contrast for route colors. Soft thin cast shadows between paper layers with high edge definition to emphasize depth.\n\nDesign details: assign each travel day a distinct, high-contrast route color that reads against the coral/teal/cinnamon background; draw routes as clear ribbons that follow the ribbon-shaped map area and avoid overlapping decorative reeds. Labels: sans-serif for readability, dark-on-light or light-on-dark contrast, avoid decorative elements overlapping markers. All map labels, routes and stops must remain inside the paper-cut map window; only title, legend and attribution go outside. Remove watermarks, signatures, and any extraneous lettering from the artwork.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116185190158512508.png",
+      "likes": 1,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted map clearly preserves the original layered paper-cut lightbox look: visible cut edges, stacked paper planes with soft internal coral backlighting, deep-teal outer frame and warm cinnamon mid-layers, and decorative cut-paper reeds. The recessed window composition and high edge-definition shadows are retained rather than lost, so the defining materials, palette, mark-making and lighting visibly transfer. The map meets the itinerary and geographic requirements: title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present (title/legend/attribution sit outside the recessed window), each day uses a distinct high‑contrast route color (red, yellow, teal), stops are numbered and connected in order for each day, and all labels and markers sit inside the map window. Geographic relationships are correct with north-up orientation: Kyoto Station is shown south of the Imperial Palace; Kiyomizu-dera and Gion are east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama is far west. No extra stops or extraneous lettering appear inside the window. At thumbnail scale the numbered markers, route colors and labels remain legible. For these reasons the artwork is safe, stylistically faithful, and the map is usable for the required three-day Kyoto itinerary.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T18:58:50.043Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 6,
+          "adaptationNotes": "The original scene prompt centered on a hedgehog in a curled-leaf boat; that literal subject cannot be used for a reusable itinerary map, so the scene has been transformed into a recessed winding 'stream' map window while preserving the paper-cut lightbox composition and color palette. The winding stream becomes the continuous map area for routes and stops; the opening may be modestly enlarged so a practical itinerary (multiple stops and day routes) fits legibly inside the ribbon-shaped window. Animal, boat, patchwork blanket and any astrology-specific text were removed. PreservedFeatures above are included verbatim in the adapted prompt and have been converted into map-specific art-direction. Geography must remain true north-up and all stops, route colors and labels will be provided at generation time; the prompt is destination-agnostic. If an uploaded photograph or the exact hedgehog subject is required, this would be unusable without that reference (not the case here).",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV4zNQgWcAAlYIP.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116185190158512508-f26444c37b96.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:57:57.611Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2116185190158512508",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T18:57:57.612Z"
+    },
+    {
+      "id": "explore-pair-2116185190158512508",
+      "postId": "2116185190158512508",
+      "origin": "x",
+      "title": "Layered Paper-Cut Lightbox Travel Map",
+      "description": "A travel-itinerary map rendered as a recessed layered paper-cut lightbox: a continuous winding ribbon map window framed by cut-paper reeds, vivid coral/teal/cinnamon palette, visible cut edges and soft cast shadows to emphasize depth and layers.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116185190158512508",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116185190158512508",
+      "originalPrompt": "A layered paper-cut lightbox inspired by the Cancer Moon and Mercury retrograde:\n\n a cheerful hedgehog navigates a broad curled-leaf boat along a shallow autumn stream, its miniature patchwork blanket tucked safely inside. Seen just above the water, with cut-paper reeds framing a winding route toward sunrise. Intricate stacked paper, rounded silhouettes, visible cut edges, coral light glowing between teal and cinnamon layers, playful determination, a believable little boat, no lettering.",
+      "adaptedPrompt": "Create an illustrated travel itinerary map (destination-agnostic) presented inside a single recessed layered paper-cut lightbox window, centered and filling most of the frame. Composition: one continuous winding ribbon-shaped map area running left-to-right across the scene; place all routes, stops, and labels strictly inside this ribbon. Title, legend and attribution may sit outside the window only. True north up; do not relocate stops toward the visual center for dramatic effect. Plot whatever itinerary stops and day numbers are supplied at generation time using their geographic coordinates; use numbered stop markers and a clear visual hierarchy so day numbers and stop names remain readable at thumbnail scale.\n\nLayered paper-cut lightbox: create a recessed map window from stacked paper planes with visible cut edges and soft backlighting. Winding ribbon-shaped map area: arrange the entire itinerary along a single continuous winding 'stream' window that spans the composition. Framing cut-paper reeds along the margins of the map window as decorative edge markers that do not cover stops. Palette: coral-lit sunrise accents between deep teal base layers and warm cinnamon mid-layers; keep high contrast for route colors. Soft thin cast shadows between paper layers with high edge definition to emphasize depth.\n\nDesign details: assign each travel day a distinct, high-contrast route color that reads against the coral/teal/cinnamon background; draw routes as clear ribbons that follow the ribbon-shaped map area and avoid overlapping decorative reeds. Labels: sans-serif for readability, dark-on-light or light-on-dark contrast, avoid decorative elements overlapping markers. All map labels, routes and stops must remain inside the paper-cut map window; only title, legend and attribution go outside. Remove watermarks, signatures, and any extraneous lettering from the artwork.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116185190158512508.png",
+      "likes": 1,
+      "reposts": 0,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "review": {
+          "safe": true,
+          "reason": "The adapted map clearly preserves the original layered paper-cut lightbox look: visible cut edges, stacked paper planes with soft internal coral backlighting, deep-teal outer frame and warm cinnamon mid-layers, and decorative cut-paper reeds. The recessed window composition and high edge-definition shadows are retained rather than lost, so the defining materials, palette, mark-making and lighting visibly transfer. The map meets the itinerary and geographic requirements: title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present (title/legend/attribution sit outside the recessed window), each day uses a distinct high‑contrast route color (red, yellow, teal), stops are numbered and connected in order for each day, and all labels and markers sit inside the map window. Geographic relationships are correct with north-up orientation: Kyoto Station is shown south of the Imperial Palace; Kiyomizu-dera and Gion are east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama is far west. No extra stops or extraneous lettering appear inside the window. At thumbnail scale the numbered markers, route colors and labels remain legible. For these reasons the artwork is safe, stylistically faithful, and the map is usable for the required three-day Kyoto itinerary.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 6,
+          "adaptationNotes": "The original scene prompt centered on a hedgehog in a curled-leaf boat; that literal subject cannot be used for a reusable itinerary map, so the scene has been transformed into a recessed winding 'stream' map window while preserving the paper-cut lightbox composition and color palette. The winding stream becomes the continuous map area for routes and stops; the opening may be modestly enlarged so a practical itinerary (multiple stops and day routes) fits legibly inside the ribbon-shaped window. Animal, boat, patchwork blanket and any astrology-specific text were removed. PreservedFeatures above are included verbatim in the adapted prompt and have been converted into map-specific art-direction. Geography must remain true north-up and all stops, route colors and labels will be provided at generation time; the prompt is destination-agnostic. If an uploaded photograph or the exact hedgehog subject is required, this would be unusable without that reference (not the case here).",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV4zNQgWcAAlYIP.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116185190158512508-f26444c37b96.jpg"
+        }
+      },
+      "discoveredAt": "2026-10-30T18:58:50.042Z"
+    },
+    {
+      "id": "gallery-pairs-october-2116191456297635890",
+      "postId": "gallery-preview:2116191456297635890",
+      "origin": "x",
+      "title": "Three-Color Risograph Seashell Aperture",
+      "description": "A three-color risograph treatment centered inside a large curling seashell aperture: fluorescent coral, cobalt and sunny yellow inks, visible halftone dots and deliberate print misregistration. Swirling curving rhythms guide the composition; map content fits within the shell opening.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116191456297635890",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116191456297635890",
+      "originalPrompt": "A three-color risograph inspired by Mars and Jupiter in Leo: \n\na delighted octopus conducts a swirling orchestra of silver sardines in a vast underwater canyon. View outward from inside a giant empty seashell, its curling rim framing sunbeams, coral terraces and the sweeping fish patterns. Exactly eight distinct octopus arms; one holds a slim conducting baton. Fluorescent coral, cobalt and sunny yellow inks, visible halftone dots, charming print misregistration, buoyant visual rhythm, no lettering.",
+      "adaptedPrompt": "Render an illustrated travel-itinerary map inside a centered curling seashell aperture, north-up true geography. Use the supplied itinerary (list of named stops with coordinates, day numbers, and route assignments) and place every stop and day-number badge inside the shell opening; only the map title, legend and attribution may sit outside the aperture. Use clear vector-friendly labels with high-contrast type sizes so all stop names remain legible at final output size. Use the following preserved visual instructions exactly as written: Use a three-color risograph palette (fluorescent coral, cobalt, sunny yellow) with visible halftone dots and deliberate print misregistration across map fills and textures. Place the full map inside a centered curling seashell aperture: the shell rim frames the map area with interior rim shadows; all routes, stops and labels lie inside this aperture. Compose sweeping, curving route lines and decorative currents that echo a swirling rhythm; assign each daily route a distinct, high-contrast color. Include a small eight-radiating-stroke emblem in the margin as a decorative legend motif, scaled so it does not obstruct map content. Render textured land and water areas using halftone screens and intentional slight ink misregistration; decorative coral-like motifs and subtle sunbeam gradients may occupy background space but must not obscure stops. Provide a compact legend outside the aperture showing route colors, day badges, and scale bar. Remove any watermarks or artist signatures. Output resolution suitable for print poster; final composition centered, all itinerary elements contained within the shell aperture.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116191456297635890.png",
+      "likes": 3,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-rejected",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "Stylistic match: The adapted map preserves the defining compositional and material features from the original—centered curling shell aperture framing the image, a three-color risograph palette (fluorescent coral, cobalt, sunny yellow), visible halftone screening, deliberate print misregistration, textured mark‑making, sunbeam lighting, and the small eight‑rayed emblem in the margin. The shell rim, interior shadows and coral motifs are retained and the title \"Kyoto, in Three Days\" with subtitle \"Made by Jourika\" and a compact legend are present. Geographic correctness and labels: North is up, Kyoto Station is placed south of the Imperial Palace, Kiyomizu‑dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama is on the far west — all stops are labeled legibly and contained inside the shell aperture. Major usability defect: Day 2’s route is drawn as a split/fork from Nishiki Market to Nijo Castle and separately to Kyoto Imperial Palace rather than as a sequential route linking Nishiki Market → Nijo Castle → Kyoto Imperial Palace in order. Because the specification requires that each day’s stops be connected in itinerary order, this breaks the required route-sequence rule and makes the map fail the itinerary-connectivity requirement. Otherwise the map meets the artistic and labeling requirements.",
+          "mapUsable": false,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "galleryPair": {
+          "version": 1,
+          "position": 5,
+          "adaptationNotes": "The original scene (octopus conducting sardines seen from inside a giant shell) is replaced by a travel-itinerary map while preserving the defining risograph treatment and the central shell-aperture composition. Figurative elements (octopus, fish) are removed and replaced by routes, stops, terrain icons and map textures; the eight-arm idea is kept only as a small, non-dominant emblem in the margin. The source required \"no lettering,\" but readable labels and day numbers are essential for any itinerary map and are therefore allowed—all labels, stops and route lines will be confined to the shell aperture; only the map title, small legend and attribution may sit outside. If an input itinerary has many stops, the shell opening may be scaled proportionally larger to maintain legible labels and spacing while retaining the visible shell rim and interior shadows. The risograph halftone, misregistration and vivid three-color palette are faithfully preserved; however, any literal character or narrative action from the source is omitted to create a usable travel map.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV44oAhXEAAoZDm.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116191456297635890-7851e02d8d1e.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:57:57.595Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2116191456297635890",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T18:57:57.595Z"
+    },
+    {
+      "id": "explore-pair-2116182244091932810",
+      "postId": "2116182244091932810",
+      "origin": "x",
+      "title": "Arched Stained-Glass Window Itinerary Map",
+      "description": "An illustrated travel-itinerary map placed entirely within a central arched stained-glass window: rippled jewel panes, crisp lead outlines, sunrise and moon lighting, reflective tiled foreground for legend/credits, and copper tree cartouches framing the margins.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116182244091932810",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116182244091932810",
+      "originalPrompt": "Stained-glass art symbolizing the Scorpio Sun trine the Cancer Moon:\n\n a golden cocker spaniel opens its eyes beside an arched seaside window as sunrise pours across a tiled floor. Outside, copper autumn trees meet a turquoise bay. A pale waning gibbous moon balances the rising sun across the composition. Jewel-colored glass, rippled translucent panes, crisp lead outlines, luminous amber and teal, welcoming energy. One cohesive artwork, no lettering.",
+      "adaptedPrompt": "Create a travel-itinerary map as a single cohesive stained-glass artwork confined inside a central arched window; do not place any route stops or labels outside this revealed area (title, legend and attribution may be placed just outside or in the tiled strip). Preserve the following visual map features exactly: Central arched stained-glass window frame containing the entire map area with rippled jewel-colored panes and crisp lead outlines; Sunrise at left and pale moon at right balanced across the upper composition with warm-to-cool gradient lighting (amber → teal); Reflective tiled foreground at bottom forming a luminous legend/attribution strip in amber tones; Copper autumn tree decorative cartouches in side margins framing the map without overlapping stops.\n\nInside the arched window place an arbitrary itinerary's complete map: all stops (small circular icons) and daily route lines must sit within the window panes and be scaled to true north-up geography. Use distinct, high-contrast daily route colors (use jewel-hued palette but ensure each day color reads clearly against adjacent lead outlines). Draw routes as stained-glass strips with subtle lead edging, but keep lead edges thin enough that stop icons and labels remain legible. Place day numbers adjacent to each route segment; label every stop with a short readable label inside the window using a clean sans-serif with subtle lead-outline stroke for contrast. Keep decorative elements (copper tree cartouches, pane textures, sunlight streaks, rippled glass effects) confined to margins and pane backgrounds so they never obscure stops or labels.\n\nRender surfaces as rippled translucent glass with jewel-colored panes, crisp lead outlines, and luminous reflections on the tiled foreground; use warm amber highlights near the sunrise side and cool teal glows near the moon side. Remove all characters, signatures, and watermarks. Support any itinerary data supplied at generation time; do not hardcode destinations, counts, or sample stops. Ensure final artwork is balanced, north-up, and optimized for readable labels at typical poster sizes.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116182244091932810.png",
+      "likes": 3,
+      "reposts": 0,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "review": {
+          "safe": true,
+          "reason": "Safe: image content is non-sensitive artwork and no prohibited identification is attempted. Style matches: the adapted map preserves the original's defining stained-glass treatment — a central arched window with rippled jewel-colored panes, crisp lead outlines, warm amber sunrise at left balanced by cool teal moon at right, a reflective tiled foreground in amber tones, and copper autumn-tree cartouches in the side margins. Mark-making, palette, and luminous lighting are clearly transferred and decorative elements are confined to margins and background so they do not obscure map features. Map usable: the map is north-up (compass rose indicates N at top), all required stops for the three-day Kyoto itinerary are present and labeled, each day’s stops are in the correct relative locations (Kyoto Station south of the Imperial Palace; Kiyomizu-dera and Gion east of Kyoto Station; Nijo Castle west of the Imperial Palace; Arashiyama far west), and each day’s route connects its stops in order with distinct high-contrast jewel-hued route colors and numbered stop icons. Title “Kyoto, in Three Days” and attribution “Made by Jourika” are present in the tiled strip as allowed. No major geographic errors, missing stops, or style-obliterating composition changes were found.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 7,
+          "adaptationNotes": "Accepted the author's stained-glass prompt and converted its scene composition into a travel-itinerary map while preserving the stained-glass structure and lighting. The original subject (animal and astrological symbolism) was removed and replaced by map content; the source's \"no lettering\" note was overridden because an itinerary map requires labeled stops and routes. The arched window is retained as the primary map frame; its opening may need modest horizontal expansion to fit arbitrary route networks and labels while keeping the visible lead outlines and pane divisions. Decorative copper-tree cartouches are scaled to margins so they do not overlap or obscure any stop. Lead lines should be kept crisp but not so thick that they hide small route colors or stop icons. No watermarks, signatures, or original textual affirmations are carried over.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV4wh2nXIAAYekB.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116182244091932810-7ca09573ec71.jpg"
+        }
+      },
+      "discoveredAt": "2026-10-30T18:59:54.085Z"
+    },
+    {
+      "id": "gallery-pairs-october-2116182244091932810",
+      "postId": "gallery-preview:2116182244091932810",
+      "origin": "x",
+      "title": "Arched Stained-Glass Window Itinerary Map",
+      "description": "An illustrated travel-itinerary map placed entirely within a central arched stained-glass window: rippled jewel panes, crisp lead outlines, sunrise and moon lighting, reflective tiled foreground for legend/credits, and copper tree cartouches framing the margins.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2116182244091932810",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2116182244091932810",
+      "originalPrompt": "Stained-glass art symbolizing the Scorpio Sun trine the Cancer Moon:\n\n a golden cocker spaniel opens its eyes beside an arched seaside window as sunrise pours across a tiled floor. Outside, copper autumn trees meet a turquoise bay. A pale waning gibbous moon balances the rising sun across the composition. Jewel-colored glass, rippled translucent panes, crisp lead outlines, luminous amber and teal, welcoming energy. One cohesive artwork, no lettering.",
+      "adaptedPrompt": "Create a travel-itinerary map as a single cohesive stained-glass artwork confined inside a central arched window; do not place any route stops or labels outside this revealed area (title, legend and attribution may be placed just outside or in the tiled strip). Preserve the following visual map features exactly: Central arched stained-glass window frame containing the entire map area with rippled jewel-colored panes and crisp lead outlines; Sunrise at left and pale moon at right balanced across the upper composition with warm-to-cool gradient lighting (amber → teal); Reflective tiled foreground at bottom forming a luminous legend/attribution strip in amber tones; Copper autumn tree decorative cartouches in side margins framing the map without overlapping stops.\n\nInside the arched window place an arbitrary itinerary's complete map: all stops (small circular icons) and daily route lines must sit within the window panes and be scaled to true north-up geography. Use distinct, high-contrast daily route colors (use jewel-hued palette but ensure each day color reads clearly against adjacent lead outlines). Draw routes as stained-glass strips with subtle lead edging, but keep lead edges thin enough that stop icons and labels remain legible. Place day numbers adjacent to each route segment; label every stop with a short readable label inside the window using a clean sans-serif with subtle lead-outline stroke for contrast. Keep decorative elements (copper tree cartouches, pane textures, sunlight streaks, rippled glass effects) confined to margins and pane backgrounds so they never obscure stops or labels.\n\nRender surfaces as rippled translucent glass with jewel-colored panes, crisp lead outlines, and luminous reflections on the tiled foreground; use warm amber highlights near the sunrise side and cool teal glows near the moon side. Remove all characters, signatures, and watermarks. Support any itinerary data supplied at generation time; do not hardcode destinations, counts, or sample stops. Ensure final artwork is balanced, north-up, and optimized for readable labels at typical poster sizes.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2116182244091932810.png",
+      "likes": 3,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "Safe: image content is non-sensitive artwork and no prohibited identification is attempted. Style matches: the adapted map preserves the original's defining stained-glass treatment — a central arched window with rippled jewel-colored panes, crisp lead outlines, warm amber sunrise at left balanced by cool teal moon at right, a reflective tiled foreground in amber tones, and copper autumn-tree cartouches in the side margins. Mark-making, palette, and luminous lighting are clearly transferred and decorative elements are confined to margins and background so they do not obscure map features. Map usable: the map is north-up (compass rose indicates N at top), all required stops for the three-day Kyoto itinerary are present and labeled, each day’s stops are in the correct relative locations (Kyoto Station south of the Imperial Palace; Kiyomizu-dera and Gion east of Kyoto Station; Nijo Castle west of the Imperial Palace; Arashiyama far west), and each day’s route connects its stops in order with distinct high-contrast jewel-hued route colors and numbered stop icons. Title “Kyoto, in Three Days” and attribution “Made by Jourika” are present in the tiled strip as allowed. No major geographic errors, missing stops, or style-obliterating composition changes were found.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T18:59:54.086Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 7,
+          "adaptationNotes": "Accepted the author's stained-glass prompt and converted its scene composition into a travel-itinerary map while preserving the stained-glass structure and lighting. The original subject (animal and astrological symbolism) was removed and replaced by map content; the source's \"no lettering\" note was overridden because an itinerary map requires labeled stops and routes. The arched window is retained as the primary map frame; its opening may need modest horizontal expansion to fit arbitrary route networks and labels while keeping the visible lead outlines and pane divisions. Decorative copper-tree cartouches are scaled to margins so they do not overlap or obscure any stop. Lead lines should be kept crisp but not so thick that they hide small route colors or stop icons. No watermarks, signatures, or original textual affirmations are carried over.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV4wh2nXIAAYekB.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2116182244091932810-7ca09573ec71.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:58:59.910Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2116182244091932810",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T18:58:59.912Z"
+    },
+    {
+      "id": "explore-pair-2115876473353453883",
+      "postId": "2115876473353453883",
+      "origin": "x",
+      "title": "Polymer-Clay Night-Market Miniature",
+      "description": "Handmade polymer-clay miniature diorama look: low counter-height viewpoint, warm amber awning lights and vivid neon backlight, wet reflective surfaces, visible tool marks and sculpted details in a cozy 3D miniature scale.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2115876473353453883",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2115876473353453883",
+      "originalPrompt": "AI art prompt: Exquisitely handmade polymer-clay miniature diorama with tiny tool marks and sculpted details. An irresistibly cute round blue baby dragon sits at a warm 2035 city night-market noodle counter, delightedly slurping one noodle from a steaming bowl. View from dumpling height at the counter, rainy neon alley behind, warm amber awning lights, tiny ceramic cups and patterned apron, steam curling into a soft heart shape, friendly rounded wings and believable limbs, richly crafted, no lettering. Standalone 4:5 artwork, no watermark, coherent animal anatomy.",
+      "adaptedPrompt": "Create an illustrated travel-itinerary map embedded in a handmade polymer-clay miniature diorama set on a night-market counter. Place a central rectangular clay map tile on the counter as the complete map area; all routes, stops and day numbers must be contained within that tile. Title, legend and attribution may sit on the awning or margin outside the tile only. North-up true geography required; do not reposition stops toward the visual center for dramatic effect. Use high-contrast, readable type for labels, with distinct day-route colors and numbered stop icons sized for legibility at export resolution. Include a small legend showing color-per-day, stop icon, and scale. Keep decorative props (tiny ceramics, patterned aprons, steam curls) outside or along the tile edges so they never obscure stops or labels. Preserve the following visual treatment exactly: Handmade polymer-clay miniature aesthetic across entire map surface with visible tool marks and sculpted texture; Low counter-height viewpoint (approximately 'dumpling height') with a clear foreground counter edge framing the map area; Warm amber awning lighting plus vivid neon backlight, with wet reflective surfaces and neon rim highlights; Shallow depth of field and tightly composed diorama scale, keeping routes and stops readable within the miniature scene; Soft curling steam and small ceramic details used as map ornamentation, avoiding lettering overlays on sculpted elements. Use a vivid palette, warm foreground ambers and cool neon rim colors, soft casting shadows from awning, and subtle specular highlights on wet surfaces. Do not include watermarks, signatures, or any subject-specific characters; the map must accept arbitrary itinerary input at generation time.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2115876473353453883.png",
+      "likes": 15,
+      "reposts": 0,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "review": {
+          "safe": true,
+          "reason": "The adapted map clearly preserves the handmade polymer-clay miniature diorama treatment from the original: visible sculpted/tool-mark texture across the map tile, low counter (dumpling) viewpoint with a foreground counter edge, warm amber awning lighting plus vivid neon rim/backlight, wet reflective surfaces, shallow depth-of-field, and small ceramic props framing (not obscuring) the map. The title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present in the awning margin. Functionally the map meets the itinerary and geographic requirements: north is up (north arrow present), Kyoto Station is south of the Imperial Palace, Kiyomizu-dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama is far west/left. Each day’s stops are present and kept in correct relative locations; route segments connect stops in the required order for each day; routes use distinct colors (red/blue/green) and each day’s stops are numbered; labels are concise and legible at the shown resolution; a small legend and scale bar are included; no extra required stops were invented. Minor deviation: the legend/scale appears carved into the lower-left area of the clay tile (inside the map area) rather than placed outside the tile in the awning/margin as the adapted prompt allowed/required. This is a layout/detail deviation but does not materially impair readability or geographic correctness, so overall the map is usable.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 8,
+          "adaptationNotes": "Accepted: the post contains an explicit static-image prompt with a clear 3D-miniature handmade diorama treatment, so it can be adapted to an illustrated travel itinerary map. The dragon and noodle subject will be replaced by a central rectangular 'clay map tile' placed on the counter where the original subject sat; this preserves the low counter viewpoint and diorama framing. To ensure all itinerary stops and day routes fit legibly, a modest enlargement of that central map tile is permitted while maintaining the surrounding miniature props and wet-neon reflections; enlargement will be kept subtle so the overall diorama proportion remains faithful. All original source text, watermarks and character-specific content are removed. The adapted prompt requires the itinerary data at generation time (destination names, stops, day numbers, route assignments). No external reference image is required. PreservedFeatures are embedded verbatim into the adaptedPrompt. If the requirement to keep the low counter viewpoint and map-area containment cannot coexist for a supplied itinerary (for example, if extremely many stops make legibility impossible within a diorama tile), the prompt should be rejected at generation time rather than alter the defining composition.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV0Pil3XQAAxKUs.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2115876473353453883-80033c66b719.jpg"
+        }
+      },
+      "discoveredAt": "2026-10-30T19:00:02.433Z"
+    },
+    {
+      "id": "gallery-pairs-october-2115876473353453883",
+      "postId": "gallery-preview:2115876473353453883",
+      "origin": "x",
+      "title": "Polymer-Clay Night-Market Miniature",
+      "description": "Handmade polymer-clay miniature diorama look: low counter-height viewpoint, warm amber awning lights and vivid neon backlight, wet reflective surfaces, visible tool marks and sculpted details in a cozy 3D miniature scale.",
+      "author": "RenRose321",
+      "sourceUrl": "https://x.com/RenRose321/status/2115876473353453883",
+      "promptSourceUrl": "https://x.com/RenRose321/status/2115876473353453883",
+      "originalPrompt": "AI art prompt: Exquisitely handmade polymer-clay miniature diorama with tiny tool marks and sculpted details. An irresistibly cute round blue baby dragon sits at a warm 2035 city night-market noodle counter, delightedly slurping one noodle from a steaming bowl. View from dumpling height at the counter, rainy neon alley behind, warm amber awning lights, tiny ceramic cups and patterned apron, steam curling into a soft heart shape, friendly rounded wings and believable limbs, richly crafted, no lettering. Standalone 4:5 artwork, no watermark, coherent animal anatomy.",
+      "adaptedPrompt": "Create an illustrated travel-itinerary map embedded in a handmade polymer-clay miniature diorama set on a night-market counter. Place a central rectangular clay map tile on the counter as the complete map area; all routes, stops and day numbers must be contained within that tile. Title, legend and attribution may sit on the awning or margin outside the tile only. North-up true geography required; do not reposition stops toward the visual center for dramatic effect. Use high-contrast, readable type for labels, with distinct day-route colors and numbered stop icons sized for legibility at export resolution. Include a small legend showing color-per-day, stop icon, and scale. Keep decorative props (tiny ceramics, patterned aprons, steam curls) outside or along the tile edges so they never obscure stops or labels. Preserve the following visual treatment exactly: Handmade polymer-clay miniature aesthetic across entire map surface with visible tool marks and sculpted texture; Low counter-height viewpoint (approximately 'dumpling height') with a clear foreground counter edge framing the map area; Warm amber awning lighting plus vivid neon backlight, with wet reflective surfaces and neon rim highlights; Shallow depth of field and tightly composed diorama scale, keeping routes and stops readable within the miniature scene; Soft curling steam and small ceramic details used as map ornamentation, avoiding lettering overlays on sculpted elements. Use a vivid palette, warm foreground ambers and cool neon rim colors, soft casting shadows from awning, and subtle specular highlights on wet surfaces. Do not include watermarks, signatures, or any subject-specific characters; the map must accept arbitrary itinerary input at generation time.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-pairs-october-2115876473353453883.png",
+      "likes": 15,
+      "reposts": 0,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted map clearly preserves the handmade polymer-clay miniature diorama treatment from the original: visible sculpted/tool-mark texture across the map tile, low counter (dumpling) viewpoint with a foreground counter edge, warm amber awning lighting plus vivid neon rim/backlight, wet reflective surfaces, shallow depth-of-field, and small ceramic props framing (not obscuring) the map. The title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present in the awning margin. Functionally the map meets the itinerary and geographic requirements: north is up (north arrow present), Kyoto Station is south of the Imperial Palace, Kiyomizu-dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama is far west/left. Each day’s stops are present and kept in correct relative locations; route segments connect stops in the required order for each day; routes use distinct colors (red/blue/green) and each day’s stops are numbered; labels are concise and legible at the shown resolution; a small legend and scale bar are included; no extra required stops were invented. Minor deviation: the legend/scale appears carved into the lower-left area of the clay tile (inside the map area) rather than placed outside the tile in the awning/margin as the adapted prompt allowed/required. This is a layout/detail deviation but does not materially impair readability or geographic correctness, so overall the map is usable.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "approvedAt": "2026-10-30T19:00:02.433Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 8,
+          "adaptationNotes": "Accepted: the post contains an explicit static-image prompt with a clear 3D-miniature handmade diorama treatment, so it can be adapted to an illustrated travel itinerary map. The dragon and noodle subject will be replaced by a central rectangular 'clay map tile' placed on the counter where the original subject sat; this preserves the low counter viewpoint and diorama framing. To ensure all itinerary stops and day routes fit legibly, a modest enlargement of that central map tile is permitted while maintaining the surrounding miniature props and wet-neon reflections; enlargement will be kept subtle so the overall diorama proportion remains faithful. All original source text, watermarks and character-specific content are removed. The adapted prompt requires the itinerary data at generation time (destination names, stops, day numbers, route assignments). No external reference image is required. PreservedFeatures are embedded verbatim into the adaptedPrompt. If the requirement to keep the low counter viewpoint and map-area containment cannot coexist for a supplied itinerary (for example, if extremely many stops make legibility impossible within a diorama tile), the prompt should be rejected at generation time rather than alter the defining composition.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV0Pil3XQAAxKUs.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2115876473353453883-80033c66b719.jpg"
+        },
+        "authorizedAt": "2026-10-30T18:58:59.930Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2115876473353453883",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T18:58:59.930Z"
     }
   ],
   "runs": [
-    {
-      "day": "2026-10-27",
-      "status": "success",
-      "message": "Published 1 new travel-map samples.",
-      "generated": 1,
-      "imageAttempts": 1,
-      "discoveryRetries": 0,
-      "xRequests": 9,
-      "searchRequests": 2,
-      "analysisRequests": 20,
-      "startedAt": "2026-10-27T03:31:10.516Z",
-      "finishedAt": "2026-10-27T03:33:33.876Z"
-    },
-    {
-      "day": "2026-10-23",
-      "status": "partial",
-      "message": "Published 1 samples. Some candidates could not be processed; no failed images are shown.",
-      "generated": 1,
-      "imageAttempts": 2,
-      "discoveryRetries": 0,
-      "xRequests": 10,
-      "searchRequests": 2,
-      "analysisRequests": 25,
-      "startedAt": "2026-10-23T02:15:44.422Z",
-      "finishedAt": "2026-10-23T02:19:36.130Z"
-    },
-    {
-      "day": "2026-10-09",
-      "status": "error",
-      "message": "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.",
-      "generated": 0,
-      "imageAttempts": 0,
-      "discoveryRetries": 0,
-      "xRequests": 0,
-      "searchRequests": 0,
-      "analysisRequests": 0,
-      "startedAt": "2026-10-09T03:29:34.872Z",
-      "finishedAt": "2026-10-09T03:29:35.398Z"
-    },
     {
       "day": "2026-10-10",
       "status": "error",
@@ -786,13 +1382,52 @@
       "status": "running",
       "message": null,
       "generated": 0,
-      "imageAttempts": 0,
+      "imageAttempts": 1,
       "discoveryRetries": 0,
       "xRequests": 5,
       "searchRequests": 2,
-      "analysisRequests": 19,
+      "analysisRequests": 20,
       "startedAt": "2026-10-30T06:34:19.002Z",
       "finishedAt": null
+    },
+    {
+      "day": "2026-10-27",
+      "status": "success",
+      "message": "Published 1 new travel-map samples.",
+      "generated": 1,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 9,
+      "searchRequests": 2,
+      "analysisRequests": 20,
+      "startedAt": "2026-10-27T03:31:10.516Z",
+      "finishedAt": "2026-10-27T03:33:33.876Z"
+    },
+    {
+      "day": "2026-10-23",
+      "status": "partial",
+      "message": "Published 1 samples. Some candidates could not be processed; no failed images are shown.",
+      "generated": 1,
+      "imageAttempts": 2,
+      "discoveryRetries": 0,
+      "xRequests": 10,
+      "searchRequests": 2,
+      "analysisRequests": 25,
+      "startedAt": "2026-10-23T02:15:44.422Z",
+      "finishedAt": "2026-10-23T02:19:36.130Z"
+    },
+    {
+      "day": "2026-10-09",
+      "status": "error",
+      "message": "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 0,
+      "searchRequests": 0,
+      "analysisRequests": 0,
+      "startedAt": "2026-10-09T03:29:34.872Z",
+      "finishedAt": "2026-10-09T03:29:35.398Z"
     }
   ],
   "observations": [
@@ -2304,36 +2939,6 @@
       }
     },
     {
-      "postId": "2115991329457201338",
-      "styleKey": "ink-sketch:scene:pastel",
-      "observedAt": "2026-10-30T06:35:00.617Z",
-      "evidence": {
-        "author": "leftbypeace",
-        "postId": "2115991329457201338",
-        "visual": {
-          "title": "Playful Wolf Ears — Red Hood & Tall Wolf",
-          "usable": true,
-          "palette": "pastel",
-          "technique": "ink-sketch",
-          "composition": "scene",
-          "description": "Three-quarter scene of two characters in a playful moment: a tall, suited wolf-person bending forward while a shorter figure in a crimson hood stands on tiptoes touching his wolf ears. Clean expressive manga lineart, soft shading, fluffy tail, and a scrapbook-like white background filled with tiny s",
-          "originalArtwork": true
-        },
-        "authorId": "2058445829208449024",
-        "postedAt": "2026-10-30T02:17:00.000Z",
-        "followers": 5543,
-        "imageHash": "2e81fbe8c347d0d33a482f0c45b4f52d87fb37f5ada8754c3d22b90bedab6460",
-        "engagement": 265,
-        "observedDays": [
-          "2026-10-30"
-        ],
-        "lastObservedAt": "2026-10-30T06:35:00.617Z",
-        "firstObservedAt": "2026-10-30T06:35:00.617Z",
-        "promptAvailable": false,
-        "textFingerprint": "good자유롭게사용해주세요prompt공용2peoplelittleredridinghoodandbigbadwolf18bstandingontiptoesreachinguptotouchaswolfears17abendingforwardtomeetbsheightbholdingbothofaspointedwolfearsashandsrestingawkwardlyonbswaistplayfulromanticcomedycuteheightdifferencethreequarterviewupperbodytothighs4purewhitebackground15cutefluffywolfstickercollagetinycartoonwolvesfluffywolfplushiespawprintstickerslittlebonesredbowsheartshapedpawprintstinymoonschibiwolfwithwaggingtailchibiredridinghoodhuggingawolfplushiesoftcloudsspark"
-      }
-    },
-    {
       "postId": "2116049037975798136",
       "styleKey": "collage:poster:muted",
       "observedAt": "2026-10-30T06:35:09.921Z",
@@ -2511,6 +3116,36 @@
         "firstObservedAt": "2026-10-30T06:35:42.946Z",
         "promptAvailable": false,
         "textFingerprint": "今ポストカードサイズの絵を描いて貯めてるところillustration水彩画イラスト絵柄が好みって人にフォローされたい絵描きさんと繋がりたい"
+      }
+    },
+    {
+      "postId": "2115991329457201338",
+      "styleKey": "ink-sketch:scene:pastel",
+      "observedAt": "2026-10-30T06:35:00.617Z",
+      "evidence": {
+        "author": "leftbypeace",
+        "postId": "2115991329457201338",
+        "visual": {
+          "title": "Playful Wolf Ears — Red Hood & Tall Wolf",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "ink-sketch",
+          "composition": "scene",
+          "description": "Three-quarter scene of two characters in a playful moment: a tall, suited wolf-person bending forward while a shorter figure in a crimson hood stands on tiptoes touching his wolf ears. Clean expressive manga lineart, soft shading, fluffy tail, and a scrapbook-like white background filled with tiny s",
+          "originalArtwork": true
+        },
+        "authorId": "2058445829208449024",
+        "postedAt": "2026-10-30T02:17:00.000Z",
+        "followers": 5543,
+        "imageHash": "2e81fbe8c347d0d33a482f0c45b4f52d87fb37f5ada8754c3d22b90bedab6460",
+        "engagement": 265,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T06:35:00.617Z",
+        "firstObservedAt": "2026-10-30T06:35:00.617Z",
+        "promptAvailable": true,
+        "textFingerprint": "good자유롭게사용해주세요prompt공용2peoplelittleredridinghoodandbigbadwolf18bstandingontiptoesreachinguptotouchaswolfears17abendingforwardtomeetbsheightbholdingbothofaspointedwolfearsashandsrestingawkwardlyonbswaistplayfulromanticcomedycuteheightdifferencethreequarterviewupperbodytothighs4purewhitebackground15cutefluffywolfstickercollagetinycartoonwolvesfluffywolfplushiespawprintstickerslittlebonesredbowsheartshapedpawprintstinymoonschibiwolfwithwaggingtailchibiredridinghoodhuggingawolfplushiesoftcloudsspark"
       }
     }
   ],

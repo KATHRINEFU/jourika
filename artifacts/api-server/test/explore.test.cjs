@@ -83,6 +83,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
   const ranking = load("trend-ranking.ts", {});
   const refresh = load("refresh.ts", {
+    "./gallery-pairs": load("gallery-pairs.ts", {}),
     "./sample-image-url": load("sample-image-url.ts", {}),
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
     "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable, exploreManualRunsTable: manualTable },
@@ -270,7 +271,7 @@ test("sample image URLs change with object revisions without exposing storage pa
 });
 
 test("gallery styles resolve only published IDs and use their server-owned map prompts", async () => {
-  const table = { id: "id", status: "status", discoveredAt: "discoveredAt", score: "score" };
+  const table = { id: "id", status: "status", origin: "origin", discoveredAt: "discoveredAt", score: "score" };
   const preset = { id: "preset-watercolor", promptSuffix: "Existing preset", translations: { en: { name: "Preset" } } };
   const rows = [
     { id: "explore-curated-ghibli", title: "Ghibli-inspired", description: "Hand-painted map",
@@ -285,11 +286,13 @@ test("gallery styles resolve only published IDs and use their server-owned map p
     return query;
   } }) };
   const api = load("generation-styles.ts", {
+    "./gallery-pairs": load("gallery-pairs.ts", {}),
     "./sample-image-url": load("sample-image-url.ts", {}),
     "@workspace/db": { db, exploreStylesTable: table },
     "../../routes/itinerary/styles": { STYLES: [preset] },
     "drizzle-orm": { eq: (key, value) => (row) => row[key] === value,
-      and: (...p) => (row) => p.every((fn) => fn(row)), desc: (key) => key },
+      and: (...p) => (row) => p.every((fn) => fn(row)), desc: (key) => key,
+      or: (...p) => (row) => p.some((fn) => fn(row)), sql: () => () => false },
   });
   assert.equal(await api.resolveGenerationStyle(preset.id), preset);
   const selected = await api.resolveGenerationStyle("explore-curated-ghibli");

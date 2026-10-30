@@ -60,6 +60,9 @@ export interface ExploreStyle {
   adaptedPrompt: string;
   sampleItinerary: string;
   imageUrl: string;
+  /** Persisted original artwork from the attributed X post */
+  originalImageUrl?: string;
+  adaptationNotes?: string;
   likes: number;
   reposts: number;
   score: number;
@@ -138,6 +141,8 @@ export interface Style {
   previewEmoji: string;
   /** Sample itinerary image for a published Explore style */
   previewImageUrl?: string;
+  /** Original X artwork paired with this itinerary sample */
+  originalImageUrl?: string;
   origin?: StyleOrigin;
   /** Map of language code to localized name/description */
   translations: StyleTranslations;

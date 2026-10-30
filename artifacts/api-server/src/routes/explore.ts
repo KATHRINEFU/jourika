@@ -5,8 +5,37 @@ import { GetExploreStylesResponse } from "@workspace/api-zod";
 import { basicAuth } from "./admin";
 import { getExploreFeed, refreshExplore } from "../lib/explore/refresh";
 import { getSampleFile } from "../lib/explore/sample-storage";
+import { galleryPair } from "../lib/explore/gallery-pairs";
 
 const router: IRouter = Router();
+
+router.get("/explore/styles/:id/original-image", async (req, res) => {
+  try {
+    const [style] = await db.select().from(exploreStylesTable)
+      .where(eq(exploreStylesTable.id, req.params.id));
+    const pair = style?.status === "ready" ? galleryPair(style.evidence) : null;
+    if (!pair) {
+      res.status(404).json({ error: "Original artwork not available." });
+      return;
+    }
+    const file = getSampleFile(pair.originalObjectPath);
+    const [exists] = await file.exists();
+    if (!exists) {
+      res.status(404).json({ error: "Original artwork missing from storage." });
+      return;
+    }
+    const [metadata] = await file.getMetadata();
+    res.type(metadata.contentType || "image/jpeg").set("Cache-Control", "public, max-age=86400");
+    file.createReadStream().on("error", (err) => {
+      req.log.error({ err, styleId: style.id }, "Original artwork stream failed");
+      if (!res.headersSent) res.status(503).json({ error: "Original artwork temporarily unavailable." });
+      else res.destroy();
+    }).pipe(res);
+  } catch (err) {
+    req.log.error({ err }, "Original artwork request failed");
+    res.status(503).json({ error: "Original artwork temporarily unavailable." });
+  }
+});
 
 router.get("/explore", async (req, res) => {
   try {

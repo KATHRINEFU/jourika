@@ -55,3 +55,9 @@ For torn-paper maps, an enlarged central horizontal reveal containing the full i
 **Why:** The user explicitly approved the generated result retaining torn fibers, paper shadows, white margins and a complete readable map.
 
 **How to apply:** Preserve the prominent central reveal rather than reducing the motif to a distressed border. Disclose the enlarged opening; do not claim it preserves the original portrait proportions.
+
+Show only eight source-to-map pairs in the homepage gallery and Explore, each with the actual original X artwork and its corresponding generated itinerary image.
+
+**Why:** The user said the other old samples were unrelated to their original prompts, wanted fewer styles, and explicitly requested eight visual before/after comparisons rather than a larger catalogue.
+
+**How to apply:** Preserve original image attribution and save both images durably. Do not fill the eight slots with legacy unpaired samples or unrelated source art. Compare the actual source image with the generated map, not only prompt text. Keep default generator presets separate and unchanged.

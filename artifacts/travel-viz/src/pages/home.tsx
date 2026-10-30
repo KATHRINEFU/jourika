@@ -902,7 +902,7 @@ export default function Home() {
   const defaultStyles = (styles ?? []).filter((style) =>
     (!style.origin || style.origin === "preset") && !RETIRED_DEFAULT_STYLE_IDS.has(style.id)
   );
-  const galleryStyles = (styles ?? []).filter((style) => style.origin === "curated" || style.origin === "x");
+  const galleryStyles = (styles ?? []).filter((style) => style.origin === "x" && !!style.originalImageUrl).slice(0, 8);
 
   const { data: history, isLoading: isLoadingHistory } = useGetGenerationHistory({
     query: { queryKey: getGetGenerationHistoryQueryKey() }
@@ -1337,7 +1337,7 @@ export default function Home() {
                       </section>
                       {galleryStyles.length > 0 && (
                         <section aria-labelledby="gallery-styles-heading" className="border-t border-border pt-4" data-testid="section-gallery-styles">
-                          <div className="flex items-center justify-between gap-3 mb-1">
+                          <div className="flex items-center justify-between gap-3 mb-3">
                             <h3 id="gallery-styles-heading" className="text-sm font-medium">
                               {language === "zh" ? "探索风格图库" : "Explore gallery"}
                             </h3>
@@ -1345,9 +1345,6 @@ export default function Home() {
                               {language === "zh" ? "查看完整图库" : "View full gallery"}
                             </Link>
                           </div>
-                          <p className="text-xs text-muted-foreground mb-3">
-                            {language === "zh" ? "精选及 X 上发现的旅行地图风格，与默认风格独立展示。" : "Curated and X-discovered map styles, separate from the default collection."}
-                          </p>
                           <StyleOptions
                             styles={galleryStyles}
                             selectedId={selectedStyleId}

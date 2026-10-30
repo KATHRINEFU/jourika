@@ -12,6 +12,7 @@ import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
 import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
 import { sampleImageUrl } from "./sample-image-url";
+import { galleryPair, originalImageUrl, selectGalleryPairs } from "./gallery-pairs";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
@@ -201,8 +202,9 @@ export async function refreshExplore(wait = false, retryDiscovery = false): Prom
 
 export async function getExploreFeed() {
   const styles = await db.select().from(exploreStylesTable)
-    .where(eq(exploreStylesTable.status, "ready"))
-    .orderBy(desc(exploreStylesTable.discoveredAt), desc(exploreStylesTable.score)).limit(60);
+    .where(and(eq(exploreStylesTable.status, "ready"), eq(exploreStylesTable.origin, "x"),
+      sql`${exploreStylesTable.evidence}->'galleryPair' IS NOT NULL`))
+    .orderBy(desc(exploreStylesTable.discoveredAt), desc(exploreStylesTable.score));
   const [latest] = await db.select().from(exploreRunsTable).orderBy(desc(exploreRunsTable.day)).limit(1);
   const [successful] = await db.select().from(exploreRunsTable).where(or(
     eq(exploreRunsTable.status, "success"),
@@ -212,10 +214,12 @@ export async function getExploreFeed() {
   const interrupted = latest?.status === "running" &&
     Date.now() - latest.startedAt.getTime() > 45 * 60 * 1000;
   return {
-    styles: styles.map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
+    styles: selectGalleryPairs(styles).map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
       ...style,
-      evidence: style.evidence ? style.evidence as TrendEvidence : undefined,
+      evidence: style.evidence && "styleKey" in (style.evidence as object) ? style.evidence as TrendEvidence : undefined,
       imageUrl: sampleImageUrl(style.id, _objectPath),
+      originalImageUrl: originalImageUrl(style.id, galleryPair(style.evidence)!.originalObjectPath),
+      adaptationNotes: galleryPair(style.evidence)!.adaptationNotes,
       discoveredAt: discoveredAt.toISOString(),
     })),
     status: interrupted ? "error" : latest?.status || "idle",

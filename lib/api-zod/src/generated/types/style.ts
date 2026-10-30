@@ -17,6 +17,8 @@ export interface Style {
   previewEmoji: string;
   /** Sample itinerary image for a published Explore style */
   previewImageUrl?: string;
+  /** Original X artwork paired with this itinerary sample */
+  originalImageUrl?: string;
   origin?: StyleOrigin;
   /** Map of language code to localized name/description */
   translations: StyleTranslations;

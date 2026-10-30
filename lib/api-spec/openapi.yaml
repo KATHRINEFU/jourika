@@ -376,6 +376,11 @@ components:
           type: string
         imageUrl:
           type: string
+        originalImageUrl:
+          type: string
+          description: Persisted original artwork from the attributed X post
+        adaptationNotes:
+          type: string
         likes:
           type: integer
         reposts:
@@ -496,6 +501,9 @@ components:
         previewImageUrl:
           type: string
           description: Sample itinerary image for a published Explore style
+        originalImageUrl:
+          type: string
+          description: Original X artwork paired with this itinerary sample
         origin:
           type: string
           enum: [preset, curated, x]
