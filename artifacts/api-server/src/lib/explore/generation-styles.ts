@@ -1,13 +1,14 @@
 import { db, exploreStylesTable } from "@workspace/db";
 import { and, desc, eq } from "drizzle-orm";
 import { STYLES, type Style } from "../../routes/itinerary/styles";
+import { sampleImageUrl } from "./sample-image-url";
 
 function asGenerationStyle(row: typeof exploreStylesTable.$inferSelect): Style {
   return {
     id: row.id,
     promptSuffix: row.adaptedPrompt,
     previewEmoji: "",
-    previewImageUrl: `/api/explore/styles/${encodeURIComponent(row.id)}/image`,
+    previewImageUrl: sampleImageUrl(row.id, row.objectPath),
     origin: row.origin === "curated" ? "curated" : "x",
     translations: { en: { name: row.title, description: row.description } },
   };

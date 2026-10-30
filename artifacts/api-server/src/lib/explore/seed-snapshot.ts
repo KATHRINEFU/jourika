@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   db, exploreStylesTable, exploreRunsTable, exploreObservationsTable, exploreManualRunsTable,
   exploreStyleSnapshotSchema, exploreRunSnapshotSchema,
@@ -13,6 +13,14 @@ const snapshotSchema = z.object({
   runs: z.array(exploreRunSnapshotSchema),
   observations: z.array(exploreObservationSnapshotSchema),
   manualRuns: z.array(exploreManualRunSnapshotSchema),
+});
+
+const approvedPreviewSchema = z.object({
+  kind: z.literal("user-authorized-prompt-preview"),
+  approvedAt: z.iso.datetime(),
+  sourceStyleId: z.string(),
+  previousObjectPath: z.string(),
+  previousAdaptedPrompt: z.string(),
 });
 
 export async function exportExploreSnapshot() {
@@ -30,6 +38,7 @@ export async function exportExploreSnapshot() {
 
 // Data only, never schema changes or model calls. Publish owns schema syncing.
 // Conflicting production records remain authoritative; counters only increase.
+// Explicitly approved sample replacements apply only to the exact old revision.
 export async function restoreExploreSnapshot(input: unknown) {
   const seed = snapshotSchema.parse(input);
   const inserted = await db.transaction(async (tx) => {
@@ -37,6 +46,24 @@ export async function restoreExploreSnapshot(input: unknown) {
     for (const row of seed.styles) {
       const result = await tx.insert(exploreStylesTable).values(row).onConflictDoNothing().returning({ id: exploreStylesTable.id });
       count += result.length;
+    }
+    for (const preview of seed.styles) {
+      const approval = approvedPreviewSchema.safeParse(preview.evidence);
+      if (!approval.success || preview.status !== "preview-ready") continue;
+      const next = seed.styles.find((row) =>
+        row.id === approval.data.sourceStyleId && row.status === "ready" &&
+        row.objectPath === preview.objectPath && row.adaptedPrompt === preview.adaptedPrompt);
+      if (!next?.objectPath) continue;
+      await tx.update(exploreStylesTable).set({
+        title: next.title, description: next.description,
+        adaptedPrompt: next.adaptedPrompt, sampleItinerary: next.sampleItinerary,
+        objectPath: next.objectPath, evidence: next.evidence,
+      }).where(and(
+        eq(exploreStylesTable.id, next.id),
+        eq(exploreStylesTable.status, "ready"),
+        eq(exploreStylesTable.objectPath, approval.data.previousObjectPath),
+        eq(exploreStylesTable.adaptedPrompt, approval.data.previousAdaptedPrompt),
+      ));
     }
     for (const row of seed.observations) {
       await tx.insert(exploreObservationsTable).values(row).onConflictDoNothing();

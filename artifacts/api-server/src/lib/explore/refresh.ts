@@ -11,6 +11,7 @@ import { collectStyleResearch, readObservations, storeObservation } from "./rese
 import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
 import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
+import { sampleImageUrl } from "./sample-image-url";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
@@ -214,7 +215,7 @@ export async function getExploreFeed() {
     styles: styles.map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
       ...style,
       evidence: style.evidence ? style.evidence as TrendEvidence : undefined,
-      imageUrl: `/api/explore/styles/${style.id}/image`,
+      imageUrl: sampleImageUrl(style.id, _objectPath),
       discoveredAt: discoveredAt.toISOString(),
     })),
     status: interrupted ? "error" : latest?.status || "idle",

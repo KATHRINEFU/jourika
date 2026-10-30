@@ -83,6 +83,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
   const ranking = load("trend-ranking.ts", {});
   const refresh = load("refresh.ts", {
+    "./sample-image-url": load("sample-image-url.ts", {}),
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
     "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable, exploreManualRunsTable: manualTable },
     "drizzle-orm": drizzle,
@@ -194,11 +195,13 @@ test("release snapshot imports are additive and cannot lower budgets or overwrit
   const z = apiRequire("zod/v4").z;
   const tables = Object.fromEntries(["styles", "runs", "observations", "manual"].map((name) => [name,
     Object.assign({ name }, Object.fromEntries(["id", "day", "postId", "imageAttempts", "recoveryAttempts",
-      "discoveryRetries", "xRequests", "searchRequests", "analysisRequests"].map(k => [k, k])))]));
+      "discoveryRetries", "xRequests", "searchRequests", "analysisRequests", "status", "objectPath", "adaptedPrompt"].map(k => [k, k])))]));
   const stored = { styles: [{ id: "old", postId: "p", title: "Production title" }], observations: [],
     runs: [{ day: "2026-10-19", imageAttempts: 3, xRequests: 10, searchRequests: 2, analysisRequests: 25, discoveryRetries: 1 }],
     manual: [{ day: "2026-10-19", imageAttempts: 1, recoveryAttempts: 1 }] };
-  const tx = { insert: table => ({ values: row => {
+  const tx = { update: table => ({ set: changes => ({ where: async predicate => {
+    stored[table.name].filter(predicate).forEach(row => Object.assign(row, changes));
+  } }) }), insert: table => ({ values: row => {
     const data = stored[table.name];
     const key = table.name === "styles" ? "id" : table.name === "observations" ? "postId" : "day";
     let result;
@@ -224,7 +227,8 @@ test("release snapshot imports are additive and cannot lower budgets or overwrit
       exploreObservationsTable: tables.observations, exploreManualRunsTable: tables.manual,
       exploreStyleSnapshotSchema: schema, exploreRunSnapshotSchema: schema,
       exploreObservationSnapshotSchema: schema, exploreManualRunSnapshotSchema: schema },
-    "drizzle-orm": { sql: () => null },
+    "drizzle-orm": { sql: () => null, eq: (key, value) => row => row[key] === value,
+      and: (...predicates) => row => predicates.every(p => p(row)) },
   });
   const seed = { version: 1, generatedAt: null,
     styles: [{ id: "old", postId: "p", title: "Stale title" }, { id: "new", postId: "q", title: "Imported style" }],
@@ -240,6 +244,29 @@ test("release snapshot imports are additive and cannot lower budgets or overwrit
   assert.equal(stored.runs[0].analysisRequests, 25);
   assert.equal(stored.manual[0].imageAttempts, 1);
   assert.equal(stored.manual[0].recoveryAttempts, 1);
+  Object.assign(stored.styles[0], { status: "ready", objectPath: "/old.png", adaptedPrompt: "Old prompt" });
+  const replacement = { ...stored.styles[0], title: "Approved replacement", objectPath: "/new.png", adaptedPrompt: "New prompt" };
+  const preview = { ...replacement, id: "preview", postId: "preview-key", status: "preview-ready",
+    evidence: { kind: "user-authorized-prompt-preview", sourceStyleId: "old",
+      approvedAt: "2026-10-20T18:00:00Z", previousObjectPath: "/old.png", previousAdaptedPrompt: "Old prompt" } };
+  const approvedSeed = { ...seed, styles: [replacement, preview] };
+  await api.restoreExploreSnapshot(approvedSeed);
+  assert.equal(stored.styles[0].objectPath, "/new.png");
+  assert.equal(stored.styles[0].adaptedPrompt, "New prompt");
+  stored.styles[0].title = "Newer production edit";
+  await api.restoreExploreSnapshot(approvedSeed);
+  assert.equal(stored.styles[0].title, "Newer production edit", "Reapplying approval must be idempotent");
+  Object.assign(stored.styles[0], { objectPath: "/old.png", adaptedPrompt: "Independent production edit" });
+  await api.restoreExploreSnapshot(approvedSeed);
+  assert.equal(stored.styles[0].adaptedPrompt, "Independent production edit", "Do not overwrite a different production revision");
+});
+
+test("sample image URLs change with object revisions without exposing storage paths", () => {
+  const { sampleImageUrl } = load("sample-image-url.ts", {});
+  const previous = sampleImageUrl("sample", "/private/old.png");
+  assert.notEqual(previous, sampleImageUrl("sample", "/private/new.png"));
+  assert.equal(previous, sampleImageUrl("sample", "/private/old.png"));
+  assert.doesNotMatch(previous, /private|old\.png/);
 });
 
 test("gallery styles resolve only published IDs and use their server-owned map prompts", async () => {
@@ -258,6 +285,7 @@ test("gallery styles resolve only published IDs and use their server-owned map p
     return query;
   } }) };
   const api = load("generation-styles.ts", {
+    "./sample-image-url": load("sample-image-url.ts", {}),
     "@workspace/db": { db, exploreStylesTable: table },
     "../../routes/itinerary/styles": { STYLES: [preset] },
     "drizzle-orm": { eq: (key, value) => (row) => row[key] === value,

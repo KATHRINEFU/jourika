@@ -12,7 +12,7 @@ An explicitly requested one-time starter-gallery generation batch or manual disc
 
 **Why:** The user requested one image per curated style and explicitly wants paid development-test results saved for production reuse. The daily discovery budget protects ongoing automated spending. These are separate scopes, not permission for an unbounded recurring batch.
 
-**How to apply:** Require explicit bounded authorization for extra manual image attempts. Preserve evidence, object-storage references, and spent-call ledgers when transferring results. Import Explore data additively without overwriting existing production records or lowering counters. Schema synchronization belongs to Publish, not custom production DDL.
+**How to apply:** Require explicit bounded authorization for extra manual image attempts. Preserve evidence, object-storage references, and spent-call ledgers when transferring results. Import Explore data additively, except for explicitly approved replacements matching the exact old image/prompt revision; never overwrite newer production edits or lower counters. Schema synchronization belongs to Publish, not custom production DDL.
 
 Autonomous sample generation must cap paid attempts, including failures, and use a durable cross-instance claim. Recovery from a provider-access failure may retry discovery only before any paid image attempts.
 
@@ -49,3 +49,9 @@ Keep text-only prompt revisions separate from published sample/prompt pairs unti
 **Why:** A newly improved prompt did not generate the existing thumbnail. Replacing only the displayed prompt would falsely imply that the old sample demonstrates the revision.
 
 **How to apply:** Save and share revisions as drafts with their changes and limitations. Keep source-subject quotations in provenance, not executable map instructions, where they can conflict with the adapted subject.
+
+For torn-paper maps, an enlarged central horizontal reveal containing the full itinerary is an accepted adaptation of the narrow portrait opening.
+
+**Why:** The user explicitly approved the generated result retaining torn fibers, paper shadows, white margins and a complete readable map.
+
+**How to apply:** Preserve the prominent central reveal rather than reducing the motif to a distressed border. Disclose the enlarged opening; do not claim it preserves the original portrait proportions.
