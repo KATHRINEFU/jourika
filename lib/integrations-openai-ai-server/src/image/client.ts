@@ -46,7 +46,7 @@ export async function generateImageBuffer(
   prompt: string,
   size: ImageSize = "1024x1024",
   quality: ImageQuality = "medium",
-  options?: { maxRetries?: number; timeout?: number }
+  options?: { maxRetries?: number; timeout?: number; referenceImage?: { bytes: Buffer; mime: string } }
 ): Promise<Buffer> {
   // Default `quality` is "medium" — the model's `auto` setting biases toward
   // "high", which makes a single image take 100–250 s on gpt-image-2.
@@ -55,13 +55,21 @@ export async function generateImageBuffer(
   if (!useDirectOpenAI && (size === "1152x1536" || size === "864x1536")) {
     throw new Error("3:4 and 9:16 generation requires the direct GPT Image 2 connection.");
   }
-  const response = await imageClient.images.generate({
+  const { referenceImage, ...requestOptions } = options ?? {};
+  const parameters = {
     model: imageModel,
     prompt,
     // GPT Image 2 accepts custom dimensions; this SDK predates those sizes.
     size: size as OpenAI.Images.ImageGenerateParams["size"],
     quality,
-  }, options);
+  };
+  const response = referenceImage
+    ? await imageClient.images.edit({
+        ...parameters,
+        size: size as OpenAI.Images.ImageEditParams["size"],
+        image: await toFile(referenceImage.bytes, "style-reference", { type: referenceImage.mime }),
+      }, requestOptions)
+    : await imageClient.images.generate(parameters, requestOptions);
   const base64 = (response.data ?? [])[0]?.b64_json ?? "";
   return Buffer.from(base64, "base64");
 }

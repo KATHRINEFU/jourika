@@ -150,9 +150,9 @@ export default function Explore() {
     },
   });
 
-  const styles = (data?.styles ?? []).filter((style) => style.origin === "x").slice(0, 8);
+  const styles = (data?.styles ?? []).filter((style) => style.origin === "x");
   const running = data?.status === "running";
-  // Daily research status is separate from this saved, eight-pair collection.
+  // Daily research status is separate from the full saved comparison gallery.
   const problem = isError || (styles.length === 0 && (data?.status === "error" || data?.status === "partial"));
   const next = fmt(data?.nextRefreshAt);
 
@@ -173,7 +173,7 @@ export default function Explore() {
           <h1 className="text-4xl md:text-6xl mt-3 leading-[1.05] max-w-3xl">Fresh styles for your <em className="text-primary">next journey.</em></h1>
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground" data-testid="status-freshness">
             {running && <span role="status">Finding X styles...</span>}
-            {styles.length > 0 && <span>{styles.length} original-to-map comparisons</span>}
+            {styles.length > 0 && <span>{styles.length} original-to-map comparisons · latest discoveries first, earlier styles kept</span>}
           </div>
         </section>
 

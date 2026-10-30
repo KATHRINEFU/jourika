@@ -897,7 +897,7 @@ export default function Home() {
   };
 
   const { data: styles, isLoading: isLoadingStyles } = useGetStyles({
-    query: { queryKey: getGetStylesQueryKey() }
+    query: { queryKey: getGetStylesQueryKey(), staleTime: 60_000, refetchOnMount: true, refetchInterval: 60_000 }
   });
   const defaultStyles = (styles ?? []).filter((style) =>
     (!style.origin || style.origin === "preset") && !RETIRED_DEFAULT_STYLE_IDS.has(style.id)
@@ -1339,7 +1339,7 @@ export default function Home() {
                         <section aria-labelledby="gallery-styles-heading" className="border-t border-border pt-4" data-testid="section-gallery-styles">
                           <div className="flex items-center justify-between gap-3 mb-3">
                             <h3 id="gallery-styles-heading" className="text-sm font-medium">
-                              {language === "zh" ? "探索风格图库" : "Explore gallery"}
+                              {language === "zh" ? "最新 X 风格" : "Latest X styles"}
                             </h3>
                             <Link href="/explore" className="text-xs text-primary hover:underline" data-testid="link-full-style-gallery">
                               {language === "zh" ? "查看完整图库" : "View full gallery"}

@@ -11,6 +11,8 @@ import { xRequest, type Candidate } from "./lib/explore/x-discovery";
 import { getSampleFile, sampleObjectPath, storeSample } from "./lib/explore/sample-storage";
 import { exportExploreSnapshot } from "./lib/explore/seed-snapshot";
 import { logger } from "./lib/logger";
+import { prepareFreshGalleryRound, FRESH_MANIFEST } from "./lib/explore/gallery-research";
+import type { TrendEvidence } from "./lib/explore/trend-ranking";
 
 const workDir = "generated-artifacts/explore-pairs";
 const selectedIds = [
@@ -25,12 +27,15 @@ const selectedIds = [
   "2116238248213135633", // Alternate: translucent layered inks.
 ];
 type Adaptation = NonNullable<Awaited<ReturnType<typeof adaptPrompt>>>;
-type Draft = {
+export type GalleryDraft = {
   postId: string; candidate: Candidate; adapted: Adaptation;
   originalPath: string; sourceHash: string; originalPhotoUrl: string;
   size: "1536x1024" | "864x1536" | "1152x1536";
   reuseId?: string;
+  evidence?: TrendEvidence;
+  selectedAt?: string;
 };
+type Draft = GalleryDraft;
 
 let checkpointQueue = Promise.resolve();
 function checkpoint() {
@@ -139,7 +144,7 @@ Required itinerary: ${SAMPLE_ITINERARY}. Required geography: ${SAMPLE_LAYOUT}.` 
   return result;
 }
 
-async function generate(alternateOnly = false) {
+async function generate(alternateOnly = false, freshRound = false) {
   const all: Draft[] = [];
   for (const postId of selectedIds) {
     try {
@@ -148,11 +153,41 @@ async function generate(alternateOnly = false) {
       if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     }
   }
-  const drafts = alternateOnly ? all.filter((draft) => draft.postId === "2116238248213135633") : all.slice(0, 8);
-  if (alternateOnly ? drafts.length !== 1 : drafts.length !== 8 || !drafts[0].reuseId) {
+  const drafts: Draft[] = freshRound ? JSON.parse(await readFile(FRESH_MANIFEST, "utf8"))
+    : alternateOnly ? all.filter((draft) => draft.postId === "2116238248213135633") : all.slice(0, 8);
+  if (freshRound ? drafts.length < 1 || drafts.length > 8 || drafts.some((d) => !d.selectedAt || !d.evidence)
+    : alternateOnly ? drafts.length !== 1 : drafts.length !== 8 || !drafts[0].reuseId) {
     throw new Error("Required source-backed gallery drafts are missing");
   }
-  const attemptKey = "gallery-pairs-october";
+  if (freshRound) {
+    for (const draft of drafts) {
+      const direction = `${draft.adapted.originalPrompt}\n${draft.adapted.adaptedPrompt}`;
+      draft.size = /9:16/.test(direction) ? "864x1536"
+        : /3:4|4:5|vertical|portrait/i.test(direction) ? "1152x1536" : "1536x1024";
+    }
+  }
+  const attemptKey = freshRound ? "gallery-refresh-2026-10-30" : "gallery-pairs-october";
+  if (freshRound) {
+    // Persist the entire authorized source set, not only individual claims.
+    // A different local manifest cannot expand this round's eight-call budget.
+    const manifestHash = createHash("sha256").update(JSON.stringify(drafts.map((draft) => ({
+      postId: draft.postId, sourceHash: draft.sourceHash, prompt: draft.adapted.adaptedPrompt, size: draft.size,
+    })))).digest("hex");
+    const manifestId = `${attemptKey}-manifest`;
+    await db.insert(exploreStylesTable).values({
+      id: manifestId, postId: `batch:${attemptKey}`, origin: "system", status: "batch-claimed",
+      title: "Authorized fresh gallery round", description: "Immutable source set; at most eight image attempts.",
+      author: "Jourika", sourceUrl: "https://x.com", promptSourceUrl: "https://x.com",
+      originalPrompt: "", adaptedPrompt: "", sampleItinerary: SAMPLE_ITINERARY,
+      evidence: { kind: "gallery-round-manifest", manifestHash, maxImageAttempts: 8,
+        postIds: drafts.map((draft) => draft.postId), authorizedAt: new Date().toISOString() },
+    }).onConflictDoNothing();
+    const [stored] = await db.select().from(exploreStylesTable).where(eq(exploreStylesTable.id, manifestId));
+    if ((stored?.evidence as { manifestHash?: string })?.manifestHash !== manifestHash) {
+      throw new Error("This authorized round already has a different frozen source set; refusing extra spending");
+    }
+    await checkpoint();
+  }
   const render = async (draft: Draft, index: number) => {
     const id = `explore-pair-${draft.postId}`;
     const claimId = `${attemptKey}-${draft.postId}`;
@@ -163,7 +198,8 @@ async function generate(alternateOnly = false) {
     }
     const existing = rows.find((r) => r.postId === draft.postId && r.status === "ready");
     const galleryPair = { version: 1, position: index + 1, originalObjectPath: draft.originalPath,
-      originalPhotoUrl: draft.originalPhotoUrl, adaptationNotes: draft.adapted.adaptationNotes };
+      originalPhotoUrl: draft.originalPhotoUrl, adaptationNotes: draft.adapted.adaptationNotes,
+      ...(draft.selectedAt ? { selectedAt: draft.selectedAt } : {}) };
     const values = {
       title: draft.adapted.title, description: draft.adapted.description, author: draft.candidate.author,
       sourceUrl: `https://x.com/${draft.candidate.author}/status/${draft.postId}`,
@@ -172,10 +208,12 @@ async function generate(alternateOnly = false) {
       sampleItinerary: SAMPLE_ITINERARY, origin: "x",
       likes: draft.candidate.post.public_metrics?.like_count || 0,
       reposts: draft.candidate.post.public_metrics?.retweet_count || 0,
+      score: draft.evidence?.score ?? 0,
     };
     const evidence = { kind: "user-authorized-prompt-preview", authorizedAt: new Date().toISOString(),
       sourceStyleId: existing?.id || id, imageAttempts: draft.reuseId ? 0 : 1, retries: 0,
       model: "gpt-image-2", size: draft.size, quality: "medium", galleryPair,
+      ...(freshRound ? { inputMode: "source-artwork-style-reference" } : {}),
       previousObjectPath: existing?.objectPath || "", previousAdaptedPrompt: existing?.adaptedPrompt || "" };
     // Durable per-source claim BEFORE any paid image call. Failed/interrupted calls never retry.
     const [claim] = await db.insert(exploreStylesTable).values({
@@ -191,9 +229,13 @@ async function generate(alternateOnly = false) {
         review = { humanApproved: true, note: "Previously approved torn-paper sample, reused without regeneration." };
       } else {
         if (!process.env.OPENAI_API_KEY) throw new Error("Direct GPT Image 2 connection required");
+        const referenceImage = freshRound ? {
+          bytes: (await getSampleFile(draft.originalPath).download())[0],
+          mime: (await getSampleFile(draft.originalPath).getMetadata())[0].contentType || "image/jpeg",
+        } : undefined;
         const image = await generateImageBuffer(
-          `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${draft.adapted.adaptedPrompt}\n\nPreserve the specified composition and visual materials. All itinerary stops must appear; no invented stops. Use the supplied canvas proportions.`,
-          draft.size, "medium", { maxRetries: 0, timeout: 300000 });
+          `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${draft.adapted.adaptedPrompt}\n\nPreserve the specified composition and visual materials. All itinerary stops must appear; no invented stops. Use the supplied canvas proportions.${freshRound ? "\nThe supplied artwork is a visual STYLE reference only, not itinerary data. Replace its subject completely with the required map, preserving its defining materials, composition, palette and marks. Do not copy people, source text, signatures or watermarks. Make the full itinerary fit naturally within the composition." : ""}`,
+          draft.size, "medium", { maxRetries: 0, timeout: 300000, referenceImage });
         if (!image.length) throw new Error("Empty generated image");
         await writeFile(`${workDir}/map-${draft.postId}.png`, image);
         objectPath = await storeSample(claimId, image);
@@ -215,10 +257,10 @@ async function generate(alternateOnly = false) {
         const approvedAt = new Date().toISOString();
         if (existing) {
           await tx.insert(exploreStylesTable).values({ ...existing, id: `archive-${claimId}`, postId: `archive:${claimId}`, status: "archived" }).onConflictDoNothing();
-          await tx.update(exploreStylesTable).set({ ...values, objectPath, evidence: { galleryPair, review } }).where(eq(exploreStylesTable.id, existing.id));
+          await tx.update(exploreStylesTable).set({ ...values, objectPath, evidence: { ...draft.evidence, qualityChecked: true, galleryPair, review } }).where(eq(exploreStylesTable.id, existing.id));
         } else {
           await tx.insert(exploreStylesTable).values({ ...values, id, postId: draft.postId, objectPath, status: "ready",
-            evidence: { galleryPair, review } }).onConflictDoNothing();
+            evidence: { ...draft.evidence, qualityChecked: true, galleryPair, review } }).onConflictDoNothing();
         }
         await tx.update(exploreStylesTable).set({ objectPath, status: "preview-ready",
           evidence: { ...evidence, approvedAt, review } }).where(eq(exploreStylesTable.id, claimId));
@@ -241,6 +283,11 @@ async function generate(alternateOnly = false) {
 try {
   await mkdir(workDir, { recursive: true });
   if (process.argv.includes("--prepare")) await prepare();
+  else if (process.argv.includes("--prepare-fresh-round")) {
+    await prepareFreshGalleryRound();
+    await checkpoint();
+  }
+  else if (process.argv.includes("--generate-fresh-round-max-eight")) await generate(false, true);
   else if (process.argv.includes("--generate-authorized-alternate-once")) await generate(true);
   else if (process.argv.includes("--generate-seven-max")) await generate();
   else throw new Error("Explicit preparation or bounded generation command required");

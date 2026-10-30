@@ -12,7 +12,7 @@ import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
 import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
 import { sampleImageUrl } from "./sample-image-url";
-import { galleryPair, originalImageUrl, selectGalleryPairs } from "./gallery-pairs";
+import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
@@ -213,8 +213,12 @@ export async function getExploreFeed() {
     .orderBy(desc(exploreRunsTable.day)).limit(1);
   const interrupted = latest?.status === "running" &&
     Date.now() - latest.startedAt.getTime() > 45 * 60 * 1000;
+  const publishedKeys = new Set(styles.flatMap((style) => {
+    const evidence = style.evidence as { styleKey?: string } | null;
+    return evidence?.styleKey ? [evidence.styleKey] : [];
+  }));
   return {
-    styles: selectGalleryPairs(styles).map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
+    styles: listGalleryPairs(styles).map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
       ...style,
       evidence: style.evidence && "styleKey" in (style.evidence as object) ? style.evidence as TrendEvidence : undefined,
       imageUrl: sampleImageUrl(style.id, _objectPath),
@@ -229,7 +233,7 @@ export async function getExploreFeed() {
     message: interrupted ? "The last refresh was interrupted. Existing samples are kept; the next daily run will try again." : latest?.message || null,
     dailyLimit: DAILY_LIMIT,
     rankingDescription: RANKING_DESCRIPTION,
-    discoveries: rankStyleEvidence(await readObservations()),
+    discoveries: rankStyleEvidence(await readObservations()).filter((entry) => !publishedKeys.has(entry.styleKey)),
     researchLimits: RESEARCH_LIMITS,
   };
 }

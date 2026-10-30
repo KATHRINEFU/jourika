@@ -2,7 +2,7 @@ import { db, exploreStylesTable } from "@workspace/db";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 import { STYLES, type Style } from "../../routes/itinerary/styles";
 import { sampleImageUrl } from "./sample-image-url";
-import { galleryPair, originalImageUrl, selectGalleryPairs } from "./gallery-pairs";
+import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
 
 function asGenerationStyle(row: typeof exploreStylesTable.$inferSelect): Style {
   return {
@@ -24,7 +24,7 @@ export async function listGenerationStyles(): Promise<Style[]> {
     .orderBy(desc(exploreStylesTable.discoveredAt), desc(exploreStylesTable.score));
   return [...STYLES.map((s) => ({ ...s, origin: "preset" as const })),
     ...published.filter((s) => s.origin === "curated").map(asGenerationStyle),
-    ...selectGalleryPairs(published).map(asGenerationStyle)];
+    ...listGalleryPairs(published).map(asGenerationStyle)];
 }
 
 // The client supplies only an ID. Unpublished styles and arbitrary prompts

@@ -12,7 +12,7 @@ const js = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
 }).outputText;
 const context = { exports: {}, require: apiRequire };
 vm.runInNewContext(js, context, { filename });
-const { galleryPair, selectGalleryPairs, originalImageUrl } = context.exports;
+const { galleryPair, selectGalleryPairs, listGalleryPairs, originalImageUrl } = context.exports;
 const pair = (position) => ({ version: 1, position, originalObjectPath: "/bucket/source.jpg",
   originalPhotoUrl: "https://pbs.twimg.com/media/example.jpg", adaptationNotes: "Subject replaced, material preserved." });
 
@@ -38,4 +38,27 @@ test("pair metadata is explicit and original URL revisions never expose storage 
   assert.match(first, /^\/api\/explore\/styles\/style%2Fa\/original-image\?v=[a-f0-9]{12}$/);
   assert.ok(!first.includes("private"));
   assert.notEqual(first, originalImageUrl("style/a", "/private/source-b.jpg"));
+});
+
+test("homepage takes eight latest-ranked pairs while full gallery preserves earlier rounds", () => {
+  const earlier = Array.from({ length: 7 }, (_, i) => ({ id: `old-${i}`, origin: "x", objectPath: "/bucket/old.png",
+    evidence: { galleryPair: pair(i + 1) } }));
+  const latest = Array.from({ length: 8 }, (_, i) => ({ id: `new-${i}`, origin: "x", objectPath: "/bucket/new.png",
+    evidence: { galleryPair: { ...pair(i + 1), selectedAt: "2026-10-30T23:40:00.000Z" } } }));
+  const all = listGalleryPairs([...earlier, ...latest.toReversed(), latest[0]]);
+  assert.equal(all.length, 15);
+  assert.deepEqual(Array.from(selectGalleryPairs(all), (row) => row.id), latest.map((row) => row.id));
+  assert.deepEqual(Array.from(all.slice(8), (row) => row.id), earlier.map((row) => row.id));
+  assert.equal(galleryPair({ galleryPair: { ...pair(1), selectedAt: "not-a-date" } }), null);
+});
+
+test("a partially successful new round retains older approved maps instead of failed images", () => {
+  const rows = Array.from({ length: 7 }, (_, i) => ({ id: `old-${i}`, origin: "x", objectPath: "/bucket/old.png",
+    evidence: { galleryPair: pair(i + 1) } }));
+  rows.push({ id: "new", origin: "x", objectPath: "/bucket/new.png",
+    evidence: { galleryPair: { ...pair(3), selectedAt: "2026-10-30T23:40:00.000Z" } } });
+  const selected = selectGalleryPairs(rows);
+  assert.equal(selected.length, 8);
+  assert.equal(selected[0].id, "new");
+  assert.equal(listGalleryPairs(rows).length, 8);
 });

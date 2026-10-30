@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-30T23:39:20.005Z",
+  "generatedAt": "2026-10-30T23:54:15.884Z",
   "styles": [
     {
       "id": "explore-curated-watercolor",
@@ -337,6 +337,53 @@
         "independentAuthors": 1
       },
       "discoveredAt": "2026-10-23T02:18:55.410Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2114363628715663450",
+      "postId": "gallery-preview:2114363628715663450",
+      "origin": "x",
+      "title": "Antique Study Miniature Diarama Travel Map",
+      "description": "Convert the photorealistic tabletop diorama into an illustrated travel-itinerary map presented as a miniature city model on an antique study table. Preserve the warm, museum-quality lighting, handcrafted miniatures, and wide-angle elevated composition while fitting routes, stops and labels inside th",
+      "author": "Goodmanprotocol",
+      "sourceUrl": "https://x.com/Goodmanprotocol/status/2114363628715663450",
+      "promptSourceUrl": "https://x.com/Goodmanprotocol/status/2114363628715663450",
+      "originalPrompt": "GPT Image 2.5\n\nPrompt:\nASPECT RATIO: 4:5 VERTICAL PORTRAIT. Create an ultra-detailed, photorealistic miniature diorama of an entire city contained inside a luxurious antique study. Show a complete, intricately constructed miniature metropolis with recognizable landmarks, skyscrapers, roads, bridges, tiny vehicles, parks, and pedestrians, surrounded by towering dark wooden bookshelves, antique globes, brass telescopes, framed historical maps, ornate Persian rugs, carved furniture, and a magnificent crystal chandelier. Warm golden lighting and soft daylight illuminate the miniature architecture, revealing realistic textures, tiny windows, intricate facades, and extraordinary handcrafted details. Capture the entire room from a wide-angle, slightly elevated viewpoint, balancing the miniature city in the foreground and middle ground with the elaborate antique interior in the background. Rich walnut wood, antique gold, deep burgundy, cinematic shadows, realistic scale contrast, architectural photography, museum-quality craftsmanship, exceptional depth and detail. The city must look physically built inside the room, not floating or digitally overlaid. Ultra-photorealistic, cinematic, high resolution, no cartoon styling, no illustration.",
+      "adaptedPrompt": "ASPECT RATIO: 4:5 VERTICAL PORTRAIT. Create an illustrated travel-itinerary map rendered as a photorealistic tabletop miniature city model. Preserve the following visual directions exactly: Compose the travel itinerary map as a photorealistic tabletop miniature city model occupying a defined rectangular map area on the table, physically built into the scene, not overlaid. Surround the table-map with luxurious antique study props: dark walnut bookshelves, brass globes and telescopes, framed maps and a crystal chandelier, kept in background outside the map area. Use warm golden ambient lighting with soft daylight filling the scene, strong cinematic shadows, and a rich palette of walnut, antique gold and deep burgundy. Capture from a slightly elevated wide-angle viewpoint so the rectangular map area is fully visible and centered within the miniature city. Render ultra-detailed handcrafted miniature architecture and terrain inside the map area: tiny buildings, bridges, roads, parks, vehicles and photorealistic stop markers at consistent scale. Map-specific rules: the rectangular miniature-map area contains all routes, stops and day numbers supplied at generation time; title, legend and attribution may sit outside the map area on the table edge or a small plaque. Maintain true north-up orientation. Draw each day's route as a distinct, high-contrast color with consistent line weight and unobstructed stop markers. Stop markers must be small photoreal brass pins or engraved tags physically placed on the model surface with short labels legible at final size; avoid decorative elements covering stops. Ensure typography is high-contrast and readable against miniature textures; prioritize label clarity over decorative overlays. Keep overall look museum-quality and ultra-photorealistic with consistent scale, handcrafted miniatures, realistic textures, and cinematic depth of field. Remove any watermarks, signatures or artist imitations. Do not hardcode any real-world place names, day counts or sample stops; the renderer will place itinerary data into the map area at render time.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114363628715663450.png",
+      "likes": 21,
+      "reposts": 1,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1152x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted image preserves the original's defining composition and materials: a handcrafted tabletop miniature/diorama set inside a luxurious antique study with dark walnut, brass instruments, framed maps, a crystal chandelier, warm golden lighting and cinematic shadows. The rectangular map area is physically built into the table (not overlaid), uses consistent miniature scale and realistic textures, and retains the elevated wide-angle viewpoint. Map-specific requirements are met: north is up (compass shown), title “Kyoto, in Three Days” and subtitle “Made by Jourika” appear on the plaque, and a small day legend with distinct colors (red, blue, green) is present. Stop markers are small brass-style pins/tags with readable labels; typography contrasts well against the model. Each day’s route connects its stops in the correct order and uses a distinct unobstructed color: Day 1 (red) Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion; Day 2 (blue) Nishiki Market → Nijo Castle → Kyoto Imperial Palace; Day 3 (green) Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge. Required relative geography is respected: Kyoto Station is placed south of the Imperial Palace; Kiyomizu‑dera and Gion lie east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama is far west (left). No required stop labels are missing and no extraneous stops are inventively inserted. Because the defining diorama composition, palette, materials and lighting visibly transfer and all geographic/itinerary constraints are satisfied, the style is matched and the map is usable.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:53:32.391Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 8,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt is a photorealistic diorama of a dense city inside an antique study; this adaptation preserves that composition by making the map itself the miniature city model on the antique table. All preserved visual features (tabletop diorama, antique study background, warm lighting, elevated wide-angle view, and handcrafted miniatures) remain intact. Practical changes: the miniature city becomes a functional itinerary map — roads become route lines, buildings and parks act as illustrated landmarks, and stops/day markers are rendered as small photoreal brass tags or pins placed on the model surface so labels remain readable. Title, legend and attribution are placed outside the diorama area on the table edge or a card to avoid covering stops. Geography must remain north-up; all routes, stops and day numbers are provided at generation time and must fit within the rectangular map area. Because this is destination-agnostic, no real-world landmark identities or names are hardcoded. No reference photo is required. Watermarks, signatures and imitation of living artists are removed. Fidelity limitations: extremely tight label density may require slightly increasing the table-map area within the frame (kept tasteful and consistent with the original wide-angle composition) to ensure legibility; if label density exceeds legible limits, the renderer should scale map elements uniformly rather than obscure details.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVe6fzTaIAAsSDQ.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114363628715663450-1b8b801e0ba5.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:52:40.541Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2114363628715663450",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:52:40.542Z"
     },
     {
       "id": "8933c1ce-59f7-4d3f-b031-df61066dba9e",
@@ -695,6 +742,62 @@
       "status": "archived",
       "evidence": null,
       "discoveredAt": "2026-10-19T18:56:17.963Z"
+    },
+    {
+      "id": "explore-pair-2114363628715663450",
+      "postId": "2114363628715663450",
+      "origin": "x",
+      "title": "Antique Study Miniature Diarama Travel Map",
+      "description": "Convert the photorealistic tabletop diorama into an illustrated travel-itinerary map presented as a miniature city model on an antique study table. Preserve the warm, museum-quality lighting, handcrafted miniatures, and wide-angle elevated composition while fitting routes, stops and labels inside th",
+      "author": "Goodmanprotocol",
+      "sourceUrl": "https://x.com/Goodmanprotocol/status/2114363628715663450",
+      "promptSourceUrl": "https://x.com/Goodmanprotocol/status/2114363628715663450",
+      "originalPrompt": "GPT Image 2.5\n\nPrompt:\nASPECT RATIO: 4:5 VERTICAL PORTRAIT. Create an ultra-detailed, photorealistic miniature diorama of an entire city contained inside a luxurious antique study. Show a complete, intricately constructed miniature metropolis with recognizable landmarks, skyscrapers, roads, bridges, tiny vehicles, parks, and pedestrians, surrounded by towering dark wooden bookshelves, antique globes, brass telescopes, framed historical maps, ornate Persian rugs, carved furniture, and a magnificent crystal chandelier. Warm golden lighting and soft daylight illuminate the miniature architecture, revealing realistic textures, tiny windows, intricate facades, and extraordinary handcrafted details. Capture the entire room from a wide-angle, slightly elevated viewpoint, balancing the miniature city in the foreground and middle ground with the elaborate antique interior in the background. Rich walnut wood, antique gold, deep burgundy, cinematic shadows, realistic scale contrast, architectural photography, museum-quality craftsmanship, exceptional depth and detail. The city must look physically built inside the room, not floating or digitally overlaid. Ultra-photorealistic, cinematic, high resolution, no cartoon styling, no illustration.",
+      "adaptedPrompt": "ASPECT RATIO: 4:5 VERTICAL PORTRAIT. Create an illustrated travel-itinerary map rendered as a photorealistic tabletop miniature city model. Preserve the following visual directions exactly: Compose the travel itinerary map as a photorealistic tabletop miniature city model occupying a defined rectangular map area on the table, physically built into the scene, not overlaid. Surround the table-map with luxurious antique study props: dark walnut bookshelves, brass globes and telescopes, framed maps and a crystal chandelier, kept in background outside the map area. Use warm golden ambient lighting with soft daylight filling the scene, strong cinematic shadows, and a rich palette of walnut, antique gold and deep burgundy. Capture from a slightly elevated wide-angle viewpoint so the rectangular map area is fully visible and centered within the miniature city. Render ultra-detailed handcrafted miniature architecture and terrain inside the map area: tiny buildings, bridges, roads, parks, vehicles and photorealistic stop markers at consistent scale. Map-specific rules: the rectangular miniature-map area contains all routes, stops and day numbers supplied at generation time; title, legend and attribution may sit outside the map area on the table edge or a small plaque. Maintain true north-up orientation. Draw each day's route as a distinct, high-contrast color with consistent line weight and unobstructed stop markers. Stop markers must be small photoreal brass pins or engraved tags physically placed on the model surface with short labels legible at final size; avoid decorative elements covering stops. Ensure typography is high-contrast and readable against miniature textures; prioritize label clarity over decorative overlays. Keep overall look museum-quality and ultra-photorealistic with consistent scale, handcrafted miniatures, realistic textures, and cinematic depth of field. Remove any watermarks, signatures or artist imitations. Do not hardcode any real-world place names, day counts or sample stops; the renderer will place itinerary data into the map area at render time.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114363628715663450.png",
+      "likes": 21,
+      "reposts": 1,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "label": "candidate",
+        "score": 0,
+        "title": "Antique Study with Miniature Metropolis",
+        "reason": "Popular eligible post in this sampled seven-day X search; not proof of an X-wide trend or measured growth.",
+        "review": {
+          "safe": true,
+          "reason": "The adapted image preserves the original's defining composition and materials: a handcrafted tabletop miniature/diorama set inside a luxurious antique study with dark walnut, brass instruments, framed maps, a crystal chandelier, warm golden lighting and cinematic shadows. The rectangular map area is physically built into the table (not overlaid), uses consistent miniature scale and realistic textures, and retains the elevated wide-angle viewpoint. Map-specific requirements are met: north is up (compass shown), title “Kyoto, in Three Days” and subtitle “Made by Jourika” appear on the plaque, and a small day legend with distinct colors (red, blue, green) is present. Stop markers are small brass-style pins/tags with readable labels; typography contrasts well against the model. Each day’s route connects its stops in the correct order and uses a distinct unobstructed color: Day 1 (red) Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion; Day 2 (blue) Nishiki Market → Nijo Castle → Kyoto Imperial Palace; Day 3 (green) Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge. Required relative geography is respected: Kyoto Station is placed south of the Imperial Palace; Kiyomizu‑dera and Gion lie east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama is far west (left). No required stop labels are missing and no extraneous stops are inventively inserted. Because the defining diorama composition, palette, materials and lighting visibly transfer and all geographic/itinerary constraints are satisfied, the style is matched and the map is usable.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/Goodmanprotocol/status/2114363628715663450",
+            "author": "Goodmanprotocol",
+            "postedAt": "2026-10-25T14:29:06.000Z"
+          }
+        ],
+        "styleKey": "3d-miniature:scene:vivid",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Photorealistic tabletop diorama of a dense, intricately crafted cityscape set inside a luxurious antique study. Warm golden lighting reveals tiny buildings, bridges, waterways, vehicles and pedestrians framed by dark wood bookshelves, globes, maps and a crystal chandelier.",
+        "galleryPair": {
+          "version": 1,
+          "position": 8,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt is a photorealistic diorama of a dense city inside an antique study; this adaptation preserves that composition by making the map itself the miniature city model on the antique table. All preserved visual features (tabletop diorama, antique study background, warm lighting, elevated wide-angle view, and handcrafted miniatures) remain intact. Practical changes: the miniature city becomes a functional itinerary map — roads become route lines, buildings and parks act as illustrated landmarks, and stops/day markers are rendered as small photoreal brass tags or pins placed on the model surface so labels remain readable. Title, legend and attribution are placed outside the diorama area on the table edge or a card to avoid covering stops. Geography must remain north-up; all routes, stops and day numbers are provided at generation time and must fit within the rectangular map area. Because this is destination-agnostic, no real-world landmark identities or names are hardcoded. No reference photo is required. Watermarks, signatures and imitation of living artists are removed. Fidelity limitations: extremely tight label density may require slightly increasing the table-map area within the frame (kept tasteful and consistent with the original wide-angle composition) to ensure legibility; if label density exceeds legible limits, the renderer should scale map elements uniformly rather than obscure details.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVe6fzTaIAAsSDQ.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114363628715663450-1b8b801e0ba5.jpg"
+        },
+        "windowStart": "2026-10-23T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:53:32.391Z"
     },
     {
       "id": "4ec7e840-12a5-4419-9227-bed55ea08b6c",
@@ -1101,6 +1204,53 @@
       "discoveredAt": "2026-10-30T18:57:57.595Z"
     },
     {
+      "id": "gallery-refresh-2026-10-30-2114563480355561938",
+      "postId": "gallery-preview:2114563480355561938",
+      "origin": "x",
+      "title": "Photorealistic Vintage Travel Itinerary Map Mockup",
+      "description": "Convert the photorealistic 3D vintage-book treatment into a premium illustrated travel itinerary map: a cream-textured, three-quarter 3D tabletop diorama with watercolor map art, serif title, north-up geography, and distinct route colors inside the map area.",
+      "author": "Naiknelofar788",
+      "sourceUrl": "https://x.com/Naiknelofar788/status/2114563480355561938",
+      "promptSourceUrl": "https://x.com/Naiknelofar788/status/2114563480355561938",
+      "originalPrompt": "GPT image 2.5 \n\nPrompt: \nCreate a premium, photorealistic 3D mockup of a beautifully designed hardcover travel book about [COUNTRY / CITY / DESTINATION], styled like a real, finished book ready to be picked up and opened.\n\n1. Physical book presentation\n\nShow the book standing upright at a slight three-quarter angle against a warm, neutral beige studio background. Clearly display the front cover, visible spine, thick hardcover binding, subtly textured linen or matte paper finish, realistic page edges, gentle studio lighting, and a soft natural shadow. The book must look physically real, professionally published, and ready for a bookstore shelf — not like a flat poster.\n\n2. Cover design\n\nUse a minimalist, elegant vintage-illustrated aesthetic with a warm ivory or cream background, refined serif typography, generous negative space, and a sophisticated editorial layout.\n\nAt the top, display the name of a famous, real author associated with the destination, chosen appropriately for the book’s subject. Add a small, delicate ornamental emblem inspired by local culture.\n\nPlace the destination name “[DESTINATION NAME]” prominently in large, elegant serif lettering. Use a tasteful color inspired by the destination, such as deep red, navy blue, forest green, or earthy terracotta.\n\nBelow the main title, include the subtitle:\n\n“A JOURNEY THROUGH HISTORY, CULTURE AND TIMELESS PLACES”\n\nKeep the typography perfectly aligned, balanced, legible, and beautifully spaced.\n\n3. Destination illustration\n\nIllustrate the lower portion of the front cover with a sophisticated, painterly vintage scene featuring the destination’s most recognizable landmarks, distinctive architecture, natural scenery, and subtle cultural details.\n\nInclude only a carefully curated selection of iconic visual elements that immediately communicate the destination’s identity. Use delicate watercolor textures, muted natural colors, atmospheric depth, fine details, and the nostalgic charm of an illustrated travel book.\n\nThe illustration should complement the typography rather than overwhelm it. Maintain ample clean space around the title and subtitle.\n\n4. Spine design\n\nMake the spine clearly visible, with the destination name and author name arranged elegantly in readable serif typography. Add a small matching decorative emblem for a cohesive, professionally designed book series.\n\n5. Art direction and quality\n\nPremium independent-publisher aesthetic, understated luxury, vintage travel illustration, textured cream book cloth, timeless typography, balanced composition, realistic hardcover proportions, subtle paper grain, warm editorial studio photography, soft shadows, crisp details, sophisticated color harmony.\n\nImportant constraints: Maintain the same physical book angle, composition, typography hierarchy, background, and lighting across the entire collection. Change only the destination name, appropriate author, accent color, cultural emblem, and destination-specific illustration.\n\nThe result must unmistakably look like a real, elegant hardcover book photographed in a studio, not a flat graphic, magazine cover, travel poster, or floating digital artwork.",
+      "adaptedPrompt": "Render a premium photorealistic 3D tabletop diorama as a travel itinerary map mockup: Central three-quarter-lit photorealistic 3D tabletop diorama photographed at a slight three-quarter angle on a warm neutral beige studio background. The map must appear as a single thick printed folio on cream textured stock with realistic paper edges and subtle paper grain: Cream textured cloth material and subtle paper-grain surface textures across the map surface, with elegant serif title typography in the top area. Preserve a balanced editorial composition and generous negative space: Minimalist editorial layout with generous negative space, balanced composition, and a small cultural emblem repeated on the map spine/legend area. Apply a restrained painterly vintage watercolor illustration treatment confined to the lower portion of the map area to suggest landscape texture and landmarks, using muted natural colors and atmospheric depth: Painterly vintage watercolor illustration treatment limited to the lower portion of the map area, using muted natural colors and atmospheric depth. Use soft natural studio lighting with gentle shadows and crisp photorealistic detail, emphasizing tactile materials and embossed marker highlights: Soft natural studio lighting with gentle shadows and crisp photorealistic detail, highlighting paper edges and embossed emblem-like map markers.\n\nComposition rules and map content (destination-independent): render a single north-up map area centered within the photographed folio. Place all itinerary labels, route lines, numbered day stops and icons strictly inside the map area; only the map title, small legend/attribution, and scale bar may sit outside the map area. Use the input itinerary data for every stop position (do not invent locations); plot stops by their provided coordinates or relative positions and draw daily routes in distinct, easily distinguishable colors (one color per day). Prioritize legible serif headings for the map title and clear sans-serif labels for place names; ensure label contrast against watercolor textures. Avoid decorative elements that cover stops or obscure routes. Remove watermarks, artist signatures, and any explicit book-only text. Output must look like a real photographed premium travel folio ready for editorial use, not a flat poster or animated scene.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114563480355561938.png",
+      "likes": 56,
+      "reposts": 3,
+      "score": 20,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1536x1024",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "Style: The adapted map preserves the defining photorealistic 3D studio presentation from the original (warm neutral beige background, three-quarter angle, soft studio lighting, realistic paper edges and texture). The palette, delicate watercolor treatment, and fine mark-making carry over (muted natural colors, atmospheric washes and detailed illustrative vignettes). The original book’s vertical spine is sensibly reinterpreted as a narrow legend/attribution strip without losing the original tactile/cloth feel. Composition, materials, lighting and typographic hierarchy are visibly transferred rather than generically applied. Map usability: The map meets the required content and geographic rules — title “Kyoto, in Three Days” and subtitle “Made by Jourika” are present, a compass shows north-up, a scale bar and day legend exist, and all 10 required stops are labeled and plotted inside the map area. Relative geography is correct (Kyoto Station placed south of the Imperial Palace; Kiyomizu-dera and Gion east of Kyoto Station; Nijo Castle west of the Imperial Palace; Arashiyama area far to the west). Each day’s stops are numbered and connected in itinerary order with distinct route colors (red/blue/green). Labels are legible against the watercolor background and decorative illustrations do not obscure stops or routes. No major defects or invented stops were detected.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:51:33.911Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 3,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt instructs a photorealistic 3D hardcover-book mockup. I preserved the defining 3D studio composition and tactile materials but replaced the book subject with a single premium travel itinerary map presented as a thick printed folio on the same three-quarter tabletop diorama. The original lower-cover illustration becomes the watercolor map art concentrated in the lower map field but expanded as needed to render an entire mapped geography; the visible spine is reinterpreted as a narrow legend/attribution strip at the map edge to keep the original vertical cue. Typography hierarchy is adapted to map title and legend rather than author/book metadata. No author names, destination names, sample stops or story beats from the source are hardcoded — all itinerary labels, route colors, coordinates and day numbers must be supplied at generation time. Limitations: because the source showed a vertical book spine, the legend area may be narrower than a typical map legend; the adapted prompt requires that all routes and stops fit inside the central map area, so complex multi-panel folded maps may need the lower watercolor illustration area slightly enlarged but still centered within the photographed diorama. Removed any watermark/artist-signature instructions from the source.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVhwPwqakAEW4mq.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114563480355561938-9da6a9b50ca9.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:50:48.572Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2114563480355561938",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:50:48.572Z"
+    },
+    {
       "id": "explore-pair-2116182244091932810",
       "postId": "2116182244091932810",
       "origin": "x",
@@ -1133,6 +1283,62 @@
         }
       },
       "discoveredAt": "2026-10-30T18:59:54.085Z"
+    },
+    {
+      "id": "explore-pair-2114923318344364537",
+      "postId": "2114923318344364537",
+      "origin": "x",
+      "title": "Worm's-Eye Ink & Watercolor Festival Map",
+      "description": "Portrait travel-itinerary map in a low-angle ink-and-watercolor sketch style. Emphasizes an exaggerated foreground landmark, loose pen-and-ink cross-hatching, pastel watercolor washes, translucent balloon-like motifs for markers, and wet reflective foreground texture.",
+      "author": "Tanvir48992",
+      "sourceUrl": "https://x.com/Tanvir48992/status/2114923318344364537",
+      "promptSourceUrl": "https://x.com/Tanvir48992/status/2114923318344364537",
+      "originalPrompt": "Vertical ink and watercolor illustration, dramatic low-angle worm's-eye view of a young woman dancing at an outdoor music festival, arms stretched wide, head tilted back with eyes half closed and a blissful expression. Long, wind-swept light-brown hair flying around her face, silver over-ear headphones, layered chain necklaces, stacked beaded and chain bracelets on both wrists. She wears an oversized, crinkled silver-grey translucent jacket with wide flowing sleeves, a white tank top, a black crossbody utility bag with straps, and extremely baggy patchwork cargo jeans in faded blue denim with pastel pink, yellow and blue paint patches, rivets and stitching details. Chunky white sneakers in the foreground, exaggerated by the perspective. Around her float translucent watercolor balloons in soft pastel blue, pink and yellow. In the background, a crowd of festival-goers in caps, sunglasses, cargo shorts and backpacks, a metal stage truss and rigging on the left, and pastel banners. Wet reflective ground with watercolor puddles and splashes.\n\nStyle: loose pen-and-ink linework with fine cross-hatching, detailed fashion illustration, ink splatters and drips, soft pastel watercolor washes, mostly monochrome grey linework with selective pops of pastel color, high-key white paper background, lots of negative space, dynamic composition, youthful street-style, joyful carefree festival energy, highly detailed, sketchbook aesthetic, 9:16 aspect ratio",
+      "adaptedPrompt": "Create a portrait (9:16) illustrated travel-itinerary map that translates the source's low-angle ink-and-watercolor scene into a functional map layout for any supplied itinerary. Preserve these features verbatim: Low-angle worm's-eye composition with an exaggerated foreground landmark anchoring the lower edge of the map. Loose pen-and-ink linework with fine cross-hatching and ink-splatters for texture. Soft pastel watercolor washes (pale blue, pink, yellow) over mostly monochrome grey lines and a high-key white background with generous negative space. Translucent watercolor balloon-style decorative motifs used as clustered map markers and route accents. Wet reflective foreground with watercolor puddles and splashes providing subtle reflections and ground texture.\n\nComposition: place a prominent stylized foreground landmark (rock/jetty/curved verge) across the bottom edge to maintain the worm's-eye feeling; the entire geographic map area (coastlines, paths, cities, POIs) fits within the mid-upper field of the scene, north-up. Do not move itinerary stops toward the visual center for dramatic effect; use supplied coordinates or relative positions to place every stop.\n\nMap elements: draw daily routes as smooth watercolor brush strokes; assign one distinct pastel color per day and include a small legend outside the map area. Place numbered circular day badges next to each stop (inside the map area). Use loose ink linework and cross-hatching for borders, roads and terrain hatching; add ink-splatter texture selectively. Render stop icons as small ink-and-wash symbols readable at normal viewing sizes. Use the translucent balloon-style motifs as clustered decorative markers or route accents but never cover stop symbols.\n\nLayout and labeling: keep all stops, routes and labels inside the map area; only title, attribution and legend may sit outside the scene. Use mostly monochrome grey lines with selective pastel pops for routes and key POIs; preserve generous negative space and sketchbook feel. Include subtle wet-reflective puddles and splashes in the foreground landmark area to echo the original ground texture. Remove any watermarks or signatures. Use supplied itinerary data (stop list, coordinates, day assignments) at generation time to populate routes, stops and day numbers; do not hardcode locations.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114923318344364537.png",
+      "likes": 31,
+      "reposts": 4,
+      "score": 28,
+      "status": "ready",
+      "evidence": {
+        "label": "popular-post",
+        "score": 28,
+        "title": "Playful Wolf Ears — Red Hood & Tall Wolf",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth. A popular post, not evidence of a widespread style.",
+        "review": {
+          "safe": true,
+          "reason": "Style match: The map preserves the original's defining visual features — a low-angle/worm's-eye composition with an exaggerated foreground landmark anchoring the bottom edge, loose pen-and-ink linework with fine cross-hatching and ink-splatters, soft pastel watercolor washes (pink, blue, yellow) over mostly monochrome grey lines, generous white negative space, and wet reflective puddles in the foreground. The translucent balloon motifs from the source are reused as decorative clustered markers and accents without obscuring stop icons. Layout and typography: Title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present; a small legend with three distinct pastel route colors and numbered circular day badges appear for each stop. Itinerary completeness and geography: All required stops are present and labeled (Day 1: Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion; Day 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace; Day 3: Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge). North is at top (compass present). Relative geography is correct: Kyoto Station is south of the Imperial Palace; Kiyomizu‑dera and Gion lie east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama and its sites are on the far west/left. Routing: Each day's stops are connected in itinerary order with distinct colored brush-stroke routes and numbered badges. Readability: Labels, stop icons, legend and title are concise and legible at normal viewing sizes. Minor note: the Day 2 route uses a vertical main stroke with a short curved connector to Nijo Castle rather than a single uninterrupted polyline, but the sequence Nishiki → Nijo → Imperial Palace remains clear. Overall the map faithfully transfers the artwork's composition and materials while meeting the geographic and itinerary requirements.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/leftbypeace/status/2115991329457201338",
+            "author": "leftbypeace",
+            "postedAt": "2026-10-30T02:17:00.000Z"
+          }
+        ],
+        "styleKey": "ink-sketch:scene:pastel",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Three-quarter scene of two characters in a playful moment: a tall, suited wolf-person bending forward while a shorter figure in a crimson hood stands on tiptoes touching his wolf ears. Clean expressive manga lineart, soft shading, fluffy tail, and a scrapbook-like white background filled with tiny s",
+        "galleryPair": {
+          "version": 1,
+          "position": 4,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt is a static-image ink-and-watercolor scene; it is directly adaptable. The dancer and human figure are removed and replaced by an illustrated travel-itinerary map while preserving the scene's defining composition and textures. The 'exaggerated foreground' becomes a stylized foreground landmark (rock, pier, large ledge or curving shore) that visually anchors the lower edge; the map's geographic area sits above it. Translucent balloons become decorative clustered markers and route accents rather than floating festival balloons. Because itineraries vary, the adapted prompt requires supplied itinerary coordinates/positions at generation time; no sample stops are baked in. If an itinerary contains many closely spaced stops, label density may need reduced type size or tighter abbreviations to preserve the sketchbook aesthetic; this is noted but left to the renderer. All preservedFeatures are included verbatim in the adaptedPrompt. No reference image is necessary.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVm3i7-bkAA2q2Q.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114923318344364537-338b9d119ada.jpg"
+        },
+        "windowStart": "2026-10-27T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:51:40.483Z"
     },
     {
       "id": "gallery-pairs-october-2116182244091932810",
@@ -1259,6 +1465,41 @@
       "discoveredAt": "2026-10-30T18:58:59.930Z"
     },
     {
+      "id": "gallery-refresh-2026-10-30-manifest",
+      "postId": "batch:gallery-refresh-2026-10-30",
+      "origin": "system",
+      "title": "Authorized fresh gallery round",
+      "description": "Immutable source set; at most eight image attempts.",
+      "author": "Jourika",
+      "sourceUrl": "https://x.com",
+      "promptSourceUrl": "https://x.com",
+      "originalPrompt": "",
+      "adaptedPrompt": "",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": null,
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "batch-claimed",
+      "evidence": {
+        "kind": "gallery-round-manifest",
+        "postIds": [
+          "2115942008887927162",
+          "2114674322816328173",
+          "2114563480355561938",
+          "2114923318344364537",
+          "2113834690566308020",
+          "2113849071668740574",
+          "2114703653139562674",
+          "2114363628715663450"
+        ],
+        "authorizedAt": "2026-10-30T23:49:41.675Z",
+        "manifestHash": "364e1e2cc04cdf72c60e829bce27ec1fac5a694ec313596d31a64f2dd3387aab",
+        "maxImageAttempts": 8
+      },
+      "discoveredAt": "2026-10-30T23:49:41.719Z"
+    },
+    {
       "id": "gallery-pairs-october-2116238248213135633",
       "postId": "gallery-preview:2116238248213135633",
       "origin": "x",
@@ -1301,61 +1542,642 @@
         "previousAdaptedPrompt": ""
       },
       "discoveredAt": "2026-10-30T23:38:28.380Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2113834690566308020",
+      "postId": "gallery-preview:2113834690566308020",
+      "origin": "x",
+      "title": "3D Crochet Miniature Weather Card — Map Adaptation",
+      "description": "A vertical 4:5 handcrafted crochet diorama repurposed as an illustrated travel itinerary map: yarn-textured landmarks, stitched labels, embroidered date/temperature plaque, distinct yarn-colored route lines and crocheted stop markers.",
+      "author": "Goodmanprotocol",
+      "sourceUrl": "https://x.com/Goodmanprotocol/status/2113834690566308020",
+      "promptSourceUrl": "https://x.com/Goodmanprotocol/status/2113834690566308020",
+      "originalPrompt": "GPT Image 2.5\n\nPrompt:\nCreate a charming, ultra-detailed 3D crochet miniature weather card for [CITY / COUNTRY], featuring the date 24 October 2026 and the local temperature range [MIN–MAX °C].\n\nSCENE:\nTransform the destination into a whimsical handmade yarn world. Recreate its most recognizable landmarks, traditional architecture, streets, shops, and cultural details as miniature knitted and crocheted structures. Include tiny yarn-crafted people in locally appropriate clothing, market stalls, trees, vehicles, and everyday activities.\n\nCROCHET AESTHETIC:\nEverything should appear handcrafted from soft wool, chunky yarn, and delicate crochet stitches. Use rounded shapes, visible yarn loops, plush figures, embroidered details, and intricate miniature craftsmanship.\n\nWEATHER:\nRepresent the actual local weather with crocheted elements such as a golden yarn sun, fluffy wool clouds, raindrops, or snowflakes, matching the conditions for 24 October 2026. Display the date and temperature range clearly at the top.\n\nCOLOR & LIGHTING:\nUse a palette inspired by the destination, warm natural lighting, soft shadows, gentle depth of field, and a cozy storybook atmosphere.\n\nCOMPOSITION:\nVertical 4:5 format, immersive miniature diorama, recognizable landmarks, lively foreground details, and balanced architectural layering.\n\nAutomatically adapt the scenery, cultural details, clothing, and weather symbols to the chosen destination.\n\nAvoid plastic-looking materials, generic architecture, clutter, incorrect text, watermarks, and logos.\n\nSTYLE: Premium handcrafted crochet art, cozy miniature world, collectible 3D weather card.",
+      "adaptedPrompt": "Produce a vertical 4:5 travel itinerary map rendered as a handcrafted 3D crochet miniature diorama. The generator will receive an arbitrary itinerary (list of stops with lat/lon, day numbers, route connections, labels, and a date + temperature range). Render a clear, north‑up geographic layout inside the crocheted diorama area so every stop is placed at its correct relative position; do not shift stops toward the visual center for effect. Use these preserved styling rules exactly:\n\n- Use handcrafted soft wool and chunky yarn textures with visible stitches and plush crocheted elements across the map surface\n- Compose as a vertical 4:5 immersive diorama with layered landmarks and a clear foreground area reserved for itinerary stops and icons\n- Apply cozy warm natural lighting, gentle depth of field, and a vivid destination-inspired palette\n- Include an embroidered stitched plaque at top for date and temperature and keep all map labels, routes and stops inside the diorama area\n\nMap specifics: render recognizable local landmarks as crocheted miniatures layered by depth; represent each itinerary stop with a small crocheted button/pin icon placed at the geographic location. Draw daily routes as distinct thick yarn‑like strings in different vivid colors (automatically pick contrasting colors per day); show route arrows and stitch-textured line caps. Display day numbers as embroidered round badges next to stops. Place readable embroidered labels (sans-serif stitched type) adjacent to each stop; ensure legibility at final print size. The embroidered stitched date+temperature plaque must be at the top edge of the diorama; title, legend and small attribution may occupy a narrow stitched border outside the diorama, nothing else. Avoid plastic or glossy materials, watermarks, signatures, logos or character likenesses. Output high-detail, cozy handcrafted crochet look suitable for print and close-up inspection.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2113834690566308020.png",
+      "likes": 25,
+      "reposts": 2,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1152x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted image preserves the handcrafted crochet aesthetic from the original (visible yarn stitches, chunky wool textures, embroidered type, warm natural lighting and stitched plaque) rather than being a generic map style. The diorama composition and layered miniature landmarks remain dominant. All required map elements and labels are present and legible: title \"Kyoto, in Three Days\", subtitle \"Made by Jourika\", an embroidered date+temperature plaque at the top edge, numbered embroidered badges at each stop, and a small day legend in the stitched border. Geographic rules are respected: a north-up compass is shown, Kyoto Station is placed south of the Imperial Palace, Kiyomizu-dera and Gion are east of Kyoto Station, and Nijo Castle is west of the Imperial Palace. Each day's stops are kept in their correct relative locations and connected in itinerary order with distinct yarn‑like colored routes and arrows (Day 1 red, Day 2 purple, Day 3 teal). There are no invented stops or major geographic contradictions, so the map is usable for the required three-day itinerary.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:52:40.505Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 5,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original published prompt is a 3D crochet miniature weather card; this adaptation preserves that handcrafted diorama composition while converting the subject into a reusable travel itinerary map. Date and temperature placeholders are left as variables supplied at generation time rather than the original fixed date. Tiny figures and scene details are repurposed as map stop markers, local landmark miniatures, and market/attraction icons; no external photo is required. The vertical 4:5 diorama remains the map's visible area; all stops, routes and labels must fit inside that crocheted scene (title, legend and small attribution may sit in a narrow stitched border outside). No fictional characters, watermarks, artist signatures or named living-artist imitations are included. Because the source composition centers on a miniature diorama, the map may need modest rescaling to ensure true-geography placement of all stops; this is allowed but the central diorama treatment and layered crochet depth must remain dominant. Preserved features above are included verbatim in the adapted prompt and must be honored exactly.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVXZbd9aMAALwiH.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2113834690566308020-031a34bb879c.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:51:40.584Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2113834690566308020",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:51:40.585Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2114674322816328173",
+      "postId": "gallery-preview:2114674322816328173",
+      "origin": "x",
+      "title": "Vintage Sketchbook — Vertical Two-Panel Composition",
+      "description": "Hand-drawn vintage sketchbook ink-and-colored-pencil aesthetic with subtle watercolor washes and warm paper grain, organized as a vertical two-panel composition. Preserves textured strokes, muted palette, and warm natural lighting for adaptation into a travel itinerary map.",
+      "author": "Taaruk_",
+      "sourceUrl": "https://x.com/Taaruk_/status/2114674322816328173",
+      "promptSourceUrl": "https://x.com/Taaruk_/status/2114674322816328173",
+      "originalPrompt": "Create a beautiful, nostalgic hand-drawn editorial illustration combining two cozy everyday scenes in a consistent vintage sketchbook style. In the first scene, a young woman with dark brown hair in a messy bun and black glasses, wearing a black outfit, arranges colorful pink roses, coral flowers, tiny white blossoms, and lush greenery inside a charming flower shop, holding a large bouquet wrapped in brown kraft paper. Surround her with potted plants, tropical leaves, blooming flowers, and tall vintage windows. In the second scene, a young couple sits closely together on stone steps along a charming European city street. The man wears a navy baseball cap, headphones, a gray hoodie, a long black coat, blue jeans, and sneakers, while the woman wears a black coat, a soft blue scarf, cream trousers, black sneakers, and carries a brown leather shoulder bag. They share a quiet, affectionate moment surrounded by elegant old buildings, a cozy café, glowing street lamps, bicycles, leafy trees, and pedestrians. Use a harmonious palette of warm cream, olive green, mustard yellow, dusty blue, navy, coral, and soft pink. Add textured colored-pencil strokes, delicate ink outlines, subtle watercolor shading, vintage paper grain, charming hand-drawn accents, and warm natural lighting. Whimsical slice-of-life storytelling, cozy nostalgic atmosphere, artistic imperfections, highly detailed illustration, premium handmade sketchbook aesthetic, consistent art style across both scenes, vertical composition, no photorealism.",
+      "adaptedPrompt": "Create a destination-independent illustrated travel itinerary map in a hand-drawn vintage sketchbook style, vertical two-panel layout. Top panel: the full, north-up map area containing every route, numbered day stop and label. Bottom panel: illustrated insets and notes (daily highlights, small vignettes, or a sketch of a local scene) — none of the map's routes or stop markers may appear outside the top panel. Put all map labels, routes and stops in its map area; only title, attribution and legend may sit outside. Render roads, trails and colored daily routes as thin hand-drawn lines with distinct color for each day; use semi-transparent watercolor fills for regions and textured colored-pencil hatching for landform shading. Place and number stop markers exactly by supplied geographic positions (do not nudge markers toward the visual center); label text must be hand-lettered or a legible sketchy sans-serif at sizes that remain readable at final print scale. Remove watermarks and signatures. Include a small legend showing daily-route colors, distance/time icons, and a north arrow within the top panel. preservedFeatures: Render the map and vignettes with textured colored-pencil strokes, delicate ink outlines, and subtle watercolor shading on warm vintage paper grain. preservedFeatures: Use a harmonious muted palette: warm cream, olive green, mustard yellow, dusty blue, navy, coral, and soft pink. preservedFeatures: Keep a vertical two-panel sketchbook layout with stacked scenes separated by a thin hand-drawn divider; top panel is the full map area; bottom panel holds illustrated insets and notes. preservedFeatures: Apply warm natural directional lighting, gentle cast shadows, and charming hand-drawn imperfections throughout (paper texture, pencil smudges, imperfect ink lines). Ensure high contrast between route colors and background, avoid decorative elements overlapping stops, and allow arbitrary numbers of days/stops supplied at generation time.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114674322816328173.png",
+      "likes": 61,
+      "reposts": 2,
+      "score": 0,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1152x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted map preserves the original illustration’s defining visual features: a vertical two-panel sketchbook composition, warm vintage paper grain, textured colored-pencil strokes, delicate ink outlines, and subtle watercolor shading in the same muted palette (warm cream, olive greens, dusty blues, mustard, coral, soft pink). The split-panel layout is retained (top = full map, bottom = vignettes/notes) and the hand-drawn mark-making, warm directional lighting and charming imperfections are visibly transferred rather than being replaced by a generic map style. The itinerary requirements are met: Day 1 (Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge) are all present, each day uses a distinct route color (red/yellow/blue), stops are numbered and connected in order, and labels/readability, legend, north arrow and title/subtitle (",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:50:48.536Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 2,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt is a vertical two-scene vintage sketchbook illustration. To adapt it into a travel itinerary map I preserve the vertical two-panel composition: the top panel becomes the complete map area (all routes, stops, day numbers and labels must fit inside this panel), and the lower panel becomes decorative illustrated insets, daily highlights or notes. I removed the original characters and specific flower/shop/street subjects; instead those cozy sketchbook accents become generic travel vignettes in the lower panel. Because itineraries vary in length, the top map panel may be proportionally widened within the vertical layout to ensure all stops remain legible while preserving the overall stacked composition. All original stylistic features (paper grain, pencil texture, muted palette and warm lighting) are retained. No reference photo is required. If a submitted job requires editing a specific photograph (preserving a particular photo subject), this prompt is unusable until a reference image is supplied.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVjVFHrbYAAdpxw.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114674322816328173-8b9e38888f85.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:49:41.788Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2114674322816328173",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:49:41.788Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2114703653139562674",
+      "postId": "gallery-preview:2114703653139562674",
+      "origin": "x",
+      "title": "Paper-Cut Tide Sleeves Map Reveal",
+      "description": "Poster‑style layered paper‑cut travel itinerary map: a large sculptural torn-paper reveal contains the complete map; delicate cut‑lace coastal motifs, vivid deep‑teal/chalk‑white/coral palette and dramatic side lighting; sailing‑boat waypoint icons.",
+      "author": "BeanieBlossom",
+      "sourceUrl": "https://x.com/BeanieBlossom/status/2114703653139562674",
+      "promptSourceUrl": "https://x.com/BeanieBlossom/status/2114703653139562674",
+      "originalPrompt": "Prompt: A woman stretching out her arms as long flowing sleeves become curling ocean waves, tiny sailing boats riding their embroidered edges, seafoam dissolving into lace around her hands, her windswept hair filled with the colours of an approaching storm, beautiful layered paper-cut illustration, sculptural folds and delicate cut edges, deep teal, chalk white and vivid coral, dramatic side lighting, a striking sense of movement",
+      "adaptedPrompt": "Use a single portrait poster composition with a central layered paper-cut reveal that contains the entire travel itinerary map. Use the following preserved visual features exactly: Use a central poster-style layered paper-cut reveal: a large sculptural folded-paper opening across the composition that exposes the complete map area inside, with visible cut edges, torn fibers and cast shadows. Apply delicate cut-lace seafoam motifs along coasts and route edges as negative-space ornamentation, ensuring they never cover stop markers or labels. Use a vivid palette: deep teal background, chalk white paper layers and vivid coral accents; dramatic side lighting to emphasize paper thickness and texture. Place all map routes, stops and daily labels fully inside the revealed area; keep title, legend and attribution outside the torn-paper frame; repurpose tiny sailing-boat ornaments as small waypoint icons. Inside the revealed map area, render a clear, north-up geographic map of the supplied itinerary at generation time; fit all stops and labeled route lines within the opening without overlapping the torn edges. Assign each itinerary day a distinct, high-contrast route color (do not reuse coral for more than one day); draw routes as tidy hand-cut paper ribbons with subtle drop shadows to read as layered paper. Use small silhouetted sailboat icons (derived from the source motif) only as waypoint markers where appropriate and scale them so they never hide text. Typography: crisp legible sans or serif for stop names, 90–110% contrast against local paper tones, avoid decorative fonts. Legend, title and attribution sit on the outer paper border above or below the reveal. Remove any watermarks or signatures. Preserve dramatic side lighting so paper edges and folds cast clear shadows; ensure delicate lace ornamentation never obscures stop labels or route color differentiation. Output should be a printable, poster-quality illustrated travel itinerary map suitable for arbitrary supplied itineraries.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114703653139562674.png",
+      "likes": 69,
+      "reposts": 8,
+      "score": 17,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1152x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "Style: The adapted map visibly preserves the defining layered paper‑cut treatment from the original — a central torn poster reveal with sculptural folded paper, torn fibers, cast shadows and delicate cut‑lace seafoam ornamentation. The prescribed palette (deep teal background, chalk‑white paper layers and vivid coral accents) and dramatic side lighting are present, and tiny sailing‑boat motifs have been repurposed as small waypoint icons that do not obscure labels. Compositionally the subject was intentionally replaced by a central reveal but the original’s mark‑making, materials and lighting read clearly in the map framing. Map/Itinerary correctness: The map is north‑up (compass present) and keeps required relative geography: Kyoto Station is south of the Imperial Palace, Kiyomizu‑dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama and its sites sit far to the west. Each day’s stops are numbered and connected in order by a distinct high‑contrast hand‑cut ribbon color (Day 1 = coral/orange, Day 2 = purple, Day 3 = green). Title, small legend and attribution sit on the outer paper border outside the torn frame. Legibility: stop labels and route lines are readable and not obscured by lace or ornaments; waypoint sailboats are scaled so they do not hide text. Minor note: some small labels (e.g., Nishiki Market) are compact but present in the legend and map area; overall there are no gross geographic errors or missing mandatory stops, so the map is usable as a printable three‑day Kyoto itinerary.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:53:46.547Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 7,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt centers on a layered paper-cut figure whose sleeves become waves. To adapt this faithfully into a travel map, the woman's silhouette is replaced by a large central torn/paper-cut reveal that becomes the map window. The preserved sculptural folds, cut edges, seafoam lace and dramatic side lighting are retained but applied as map framing and ornamentation. The torn opening has been modestly enlarged and extended horizontally so an entire itinerary (all stops and routes) comfortably fits inside while maintaining visible layered paper thickness and cast shadows; this enlargement is the only unavoidable change to the original poster composition. Tiny sailing boats are converted into small waypoint icons. All itinerary data (stops, day numbers, routes) must be provided at generation time; the adapted prompt is destination‑independent. No reference image is required. Watermarks, signatures and any instructive text from the source are removed. Labels must be north-up and readable; decorative lace must never obscure critical geography or stop markers.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVjvw2zaoAAjb3x.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114703653139562674-384d3f9559fe.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:52:40.528Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2114703653139562674",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:52:40.529Z"
+    },
+    {
+      "id": "explore-pair-2115942008887927162",
+      "postId": "2115942008887927162",
+      "origin": "x",
+      "title": "Vertical split poster: photo vs. storybook watercolor",
+      "description": "Poster-format vertical split: right panel photographic-style map view, left panel hand-drawn colored-pencil and watercolor map on textured cream paper; pastel palette, clear split seam, all itinerary elements contained inside map panels.",
+      "author": "Minahil42298354",
+      "sourceUrl": "https://x.com/Minahil42298354/status/2115942008887927162",
+      "promptSourceUrl": "https://x.com/Minahil42298354/status/2115942008887927162",
+      "originalPrompt": "Prompt:       A vertical split-screen comparison image featuring a high-resolution photograph on the right and its artistic counterpart on the left. The right side displays a realistic photograph of a smiling young woman with dark wavy hair, dressed in a modest pink dress with short sleeves, kneeling on a vibrant green lawn while tenderly hugging an orange-and-white tabby cat. The left side showcases a hand-drawn illustration on a textured cream paper background, perfectly replicating the exact pose, subject, and composition using colored pencils and watercolor washes to transform the real-life scene into a charming, storybook-style artwork.",
+      "adaptedPrompt": "Create an illustrated travel-itinerary poster with a vertical split composition. Preserve these visual rules exactly: Vertical split composition: right half photographic-style high-resolution map panel; left half hand-drawn colored-pencil and watercolor map on textured cream paper. Left watercolor panel: colored-pencil linework with soft watercolor washes, visible paper grain, pastel palette, poster-scale illustration area. Right photographic panel: photorealistic aerial or ground photo-style map view with natural lighting and uncluttered contrast suitable for overlaying routes and labels. Central vertical seam: crisp split with narrow gutter and subtle shadow, ensure the entire itinerary map area fits entirely inside the split panels. Map content rules: Put all routes, stops, numbered day badges and labels inside the map area; only title, legend and attribution may sit outside; use distinct route colors, north-up orientation, legible fonts and avoid decorative elements overlapping stops. Layout instructions: vertical poster orientation; left panel is a storybook-style hand-drawn map (colored-pencil outlines + watercolor washes, pastel palette, subtle paper texture), right panel is a photographic-style map view (photorealistic aerial or landscape rendering) adjusted for clean contrast so overlays remain readable. Place all itinerary elements (all stops, day numbers, connecting routes) entirely within the split panels; use consistent numbered day badges, 4–6 contrasting route colors, and vector-friendly labels (no script fonts). Keep north-up true geography; scale panels so labels never overlap icons. Title, legend and attribution may sit in a narrow margin outside the split. Remove watermarks and signatures. All itinerary content (stop names, exact coordinates, day counts, and route assignments) will be provided at generation time and must be used verbatim.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2115942008887927162.png",
+      "likes": 36,
+      "reposts": 6,
+      "score": 37,
+      "status": "ready",
+      "evidence": {
+        "label": "emerging",
+        "score": 37,
+        "title": "Four Silver‑Haired Women Dancing — Pale Watercolor Illustration",
+        "reason": "3 distinct sampled creators in 72h. Not enough collection history to measure growth.",
+        "review": {
+          "safe": true,
+          "reason": "The adapted poster preserves the original split composition and the left-panel materials/technique: the left map clearly shows colored-pencil linework, soft watercolor washes, a cream paper grain and a pastel palette consistent with the source artwork’s mark-making and lighting. The central vertical seam/gutter with subtle shadow is present and crisp. The right panel intentionally replaces the portrait photo with a photographic-style aerial map; that photographic treatment is high-contrast and readable for overlays as required. The itinerary is complete and correctly represented: Day 1 (Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge) are all labeled, numbered and connected in order with distinct route colors (red, blue, green). North is up on both panels and relative geography appears correct (Kyoto Station south of the Imperial Palace; Kiyomizu‑dera and Gion east of the Station; Nijo Castle west of the Imperial Palace; Arashiyama far west). Title and credit (“Kyoto, in Three Days” / “Made by Jourika”) and a small legend are present in the top margin outside the split as allowed. Minor note: route colors correspond to the three days (one color per day) rather than using 4–6 contrasting colors, but this follows the primary requirement of a distinct color per day. Overall the visual style, composition and map usability meet the stated requirements.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/LiuLoky50572/status/2116052929279123760",
+            "author": "LiuLoky50572",
+            "postedAt": "2026-10-30T06:21:47.000Z"
+          },
+          {
+            "url": "https://x.com/Minahil42298354/status/2115237746897760638",
+            "author": "Minahil42298354",
+            "postedAt": "2026-10-28T00:22:32.000Z"
+          },
+          {
+            "url": "https://x.com/Minahil42298354/status/2115942008887927162",
+            "author": "Minahil42298354",
+            "postedAt": "2026-10-29T23:01:01.000Z"
+          },
+          {
+            "url": "https://x.com/miratechtool/status/2115427118490206293",
+            "author": "miratechtool",
+            "postedAt": "2026-10-28T12:55:02.000Z"
+          }
+        ],
+        "styleKey": "watercolor:poster:pastel",
+        "postCount": 4,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Vertical, fine-lined watercolor-style illustration of four elongated adult women with silver hair, arranged in a shallow W and caught in the opening moment of a group dance. Delicate floral ornaments, layered translucent robes, visible shoe tips and clear separations between figures.",
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "This adapts the source's split comparison layout and watercolor technique into a travel-itinerary poster. The original photographic subject (a specific person and cat) is not preserved; instead the right panel becomes a photorealistic map-style view (aerial or ground photographic rendering) generated without any uploaded reference image. The left panel retains the hand-drawn colored-pencil + watercolor on cream paper look. To meet map legibility requirements the map area inside the split panels may be scaled so all routes, numbered day badges and labels fit comfortably; this is handled by slightly increasing the map drawing scale inside each panel while keeping the overall vertical split composition. Watermarks, signatures and unrelated text must be removed. All itinerary data (stops, day counts, route colors) must be supplied at generation time; nothing is hardcoded from the source. No living-person photo identity is recreated; no external reference image is required.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV1WBR0XEAAtY8h.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2115942008887927162-803542a1f3d2.jpg"
+        },
+        "windowStart": "2026-10-27T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 3
+      },
+      "discoveredAt": "2026-10-30T23:50:45.940Z"
+    },
+    {
+      "id": "explore-pair-2114703653139562674",
+      "postId": "2114703653139562674",
+      "origin": "x",
+      "title": "Paper-Cut Tide Sleeves Map Reveal",
+      "description": "Poster‑style layered paper‑cut travel itinerary map: a large sculptural torn-paper reveal contains the complete map; delicate cut‑lace coastal motifs, vivid deep‑teal/chalk‑white/coral palette and dramatic side lighting; sailing‑boat waypoint icons.",
+      "author": "BeanieBlossom",
+      "sourceUrl": "https://x.com/BeanieBlossom/status/2114703653139562674",
+      "promptSourceUrl": "https://x.com/BeanieBlossom/status/2114703653139562674",
+      "originalPrompt": "Prompt: A woman stretching out her arms as long flowing sleeves become curling ocean waves, tiny sailing boats riding their embroidered edges, seafoam dissolving into lace around her hands, her windswept hair filled with the colours of an approaching storm, beautiful layered paper-cut illustration, sculptural folds and delicate cut edges, deep teal, chalk white and vivid coral, dramatic side lighting, a striking sense of movement",
+      "adaptedPrompt": "Use a single portrait poster composition with a central layered paper-cut reveal that contains the entire travel itinerary map. Use the following preserved visual features exactly: Use a central poster-style layered paper-cut reveal: a large sculptural folded-paper opening across the composition that exposes the complete map area inside, with visible cut edges, torn fibers and cast shadows. Apply delicate cut-lace seafoam motifs along coasts and route edges as negative-space ornamentation, ensuring they never cover stop markers or labels. Use a vivid palette: deep teal background, chalk white paper layers and vivid coral accents; dramatic side lighting to emphasize paper thickness and texture. Place all map routes, stops and daily labels fully inside the revealed area; keep title, legend and attribution outside the torn-paper frame; repurpose tiny sailing-boat ornaments as small waypoint icons. Inside the revealed map area, render a clear, north-up geographic map of the supplied itinerary at generation time; fit all stops and labeled route lines within the opening without overlapping the torn edges. Assign each itinerary day a distinct, high-contrast route color (do not reuse coral for more than one day); draw routes as tidy hand-cut paper ribbons with subtle drop shadows to read as layered paper. Use small silhouetted sailboat icons (derived from the source motif) only as waypoint markers where appropriate and scale them so they never hide text. Typography: crisp legible sans or serif for stop names, 90–110% contrast against local paper tones, avoid decorative fonts. Legend, title and attribution sit on the outer paper border above or below the reveal. Remove any watermarks or signatures. Preserve dramatic side lighting so paper edges and folds cast clear shadows; ensure delicate lace ornamentation never obscures stop labels or route color differentiation. Output should be a printable, poster-quality illustrated travel itinerary map suitable for arbitrary supplied itineraries.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114703653139562674.png",
+      "likes": 69,
+      "reposts": 8,
+      "score": 17,
+      "status": "ready",
+      "evidence": {
+        "label": "candidate",
+        "score": 17,
+        "title": "Decades Collage Poster",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth.",
+        "review": {
+          "safe": true,
+          "reason": "Style: The adapted map visibly preserves the defining layered paper‑cut treatment from the original — a central torn poster reveal with sculptural folded paper, torn fibers, cast shadows and delicate cut‑lace seafoam ornamentation. The prescribed palette (deep teal background, chalk‑white paper layers and vivid coral accents) and dramatic side lighting are present, and tiny sailing‑boat motifs have been repurposed as small waypoint icons that do not obscure labels. Compositionally the subject was intentionally replaced by a central reveal but the original’s mark‑making, materials and lighting read clearly in the map framing. Map/Itinerary correctness: The map is north‑up (compass present) and keeps required relative geography: Kyoto Station is south of the Imperial Palace, Kiyomizu‑dera and Gion lie east of Kyoto Station, Nijo Castle is west of the Imperial Palace, and Arashiyama and its sites sit far to the west. Each day’s stops are numbered and connected in order by a distinct high‑contrast hand‑cut ribbon color (Day 1 = coral/orange, Day 2 = purple, Day 3 = green). Title, small legend and attribution sit on the outer paper border outside the torn frame. Legibility: stop labels and route lines are readable and not obscured by lace or ornaments; waypoint sailboats are scaled so they do not hide text. Minor note: some small labels (e.g., Nishiki Market) are compact but present in the legend and map area; overall there are no gross geographic errors or missing mandatory stops, so the map is usable as a printable three‑day Kyoto itinerary.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/Gdgtify/status/2115289705851879927",
+            "author": "Gdgtify",
+            "postedAt": "2026-10-28T03:49:00.000Z"
+          }
+        ],
+        "styleKey": "paper-cut:poster:vivid",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Tall vertical illustrated poster showing four decade-themed character-collages side by side. Each panel features an oversized friendly central figure whose body contains dense, overlapping era-specific landmarks, objects, and tiny anthropomorphic props. Playful mid-century editorial vibes with layer",
+        "galleryPair": {
+          "version": 1,
+          "position": 7,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt centers on a layered paper-cut figure whose sleeves become waves. To adapt this faithfully into a travel map, the woman's silhouette is replaced by a large central torn/paper-cut reveal that becomes the map window. The preserved sculptural folds, cut edges, seafoam lace and dramatic side lighting are retained but applied as map framing and ornamentation. The torn opening has been modestly enlarged and extended horizontally so an entire itinerary (all stops and routes) comfortably fits inside while maintaining visible layered paper thickness and cast shadows; this enlargement is the only unavoidable change to the original poster composition. Tiny sailing boats are converted into small waypoint icons. All itinerary data (stops, day numbers, routes) must be provided at generation time; the adapted prompt is destination‑independent. No reference image is required. Watermarks, signatures and any instructive text from the source are removed. Labels must be north-up and readable; decorative lace must never obscure critical geography or stop markers.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVjvw2zaoAAjb3x.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114703653139562674-384d3f9559fe.jpg"
+        },
+        "windowStart": "2026-10-27T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:53:46.547Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2115942008887927162",
+      "postId": "gallery-preview:2115942008887927162",
+      "origin": "x",
+      "title": "Vertical split poster: photo vs. storybook watercolor",
+      "description": "Poster-format vertical split: right panel photographic-style map view, left panel hand-drawn colored-pencil and watercolor map on textured cream paper; pastel palette, clear split seam, all itinerary elements contained inside map panels.",
+      "author": "Minahil42298354",
+      "sourceUrl": "https://x.com/Minahil42298354/status/2115942008887927162",
+      "promptSourceUrl": "https://x.com/Minahil42298354/status/2115942008887927162",
+      "originalPrompt": "Prompt:       A vertical split-screen comparison image featuring a high-resolution photograph on the right and its artistic counterpart on the left. The right side displays a realistic photograph of a smiling young woman with dark wavy hair, dressed in a modest pink dress with short sleeves, kneeling on a vibrant green lawn while tenderly hugging an orange-and-white tabby cat. The left side showcases a hand-drawn illustration on a textured cream paper background, perfectly replicating the exact pose, subject, and composition using colored pencils and watercolor washes to transform the real-life scene into a charming, storybook-style artwork.",
+      "adaptedPrompt": "Create an illustrated travel-itinerary poster with a vertical split composition. Preserve these visual rules exactly: Vertical split composition: right half photographic-style high-resolution map panel; left half hand-drawn colored-pencil and watercolor map on textured cream paper. Left watercolor panel: colored-pencil linework with soft watercolor washes, visible paper grain, pastel palette, poster-scale illustration area. Right photographic panel: photorealistic aerial or ground photo-style map view with natural lighting and uncluttered contrast suitable for overlaying routes and labels. Central vertical seam: crisp split with narrow gutter and subtle shadow, ensure the entire itinerary map area fits entirely inside the split panels. Map content rules: Put all routes, stops, numbered day badges and labels inside the map area; only title, legend and attribution may sit outside; use distinct route colors, north-up orientation, legible fonts and avoid decorative elements overlapping stops. Layout instructions: vertical poster orientation; left panel is a storybook-style hand-drawn map (colored-pencil outlines + watercolor washes, pastel palette, subtle paper texture), right panel is a photographic-style map view (photorealistic aerial or landscape rendering) adjusted for clean contrast so overlays remain readable. Place all itinerary elements (all stops, day numbers, connecting routes) entirely within the split panels; use consistent numbered day badges, 4–6 contrasting route colors, and vector-friendly labels (no script fonts). Keep north-up true geography; scale panels so labels never overlap icons. Title, legend and attribution may sit in a narrow margin outside the split. Remove watermarks and signatures. All itinerary content (stop names, exact coordinates, day counts, and route assignments) will be provided at generation time and must be used verbatim.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2115942008887927162.png",
+      "likes": 36,
+      "reposts": 6,
+      "score": 37,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "1152x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "The adapted poster preserves the original split composition and the left-panel materials/technique: the left map clearly shows colored-pencil linework, soft watercolor washes, a cream paper grain and a pastel palette consistent with the source artwork’s mark-making and lighting. The central vertical seam/gutter with subtle shadow is present and crisp. The right panel intentionally replaces the portrait photo with a photographic-style aerial map; that photographic treatment is high-contrast and readable for overlays as required. The itinerary is complete and correctly represented: Day 1 (Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge) are all labeled, numbered and connected in order with distinct route colors (red, blue, green). North is up on both panels and relative geography appears correct (Kyoto Station south of the Imperial Palace; Kiyomizu‑dera and Gion east of the Station; Nijo Castle west of the Imperial Palace; Arashiyama far west). Title and credit (“Kyoto, in Three Days” / “Made by Jourika”) and a small legend are present in the top margin outside the split as allowed. Minor note: route colors correspond to the three days (one color per day) rather than using 4–6 contrasting colors, but this follows the primary requirement of a distinct color per day. Overall the visual style, composition and map usability meet the stated requirements.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:50:45.941Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "This adapts the source's split comparison layout and watercolor technique into a travel-itinerary poster. The original photographic subject (a specific person and cat) is not preserved; instead the right panel becomes a photorealistic map-style view (aerial or ground photographic rendering) generated without any uploaded reference image. The left panel retains the hand-drawn colored-pencil + watercolor on cream paper look. To meet map legibility requirements the map area inside the split panels may be scaled so all routes, numbered day badges and labels fit comfortably; this is handled by slightly increasing the map drawing scale inside each panel while keeping the overall vertical split composition. Watermarks, signatures and unrelated text must be removed. All itinerary data (stops, day counts, route colors) must be supplied at generation time; nothing is hardcoded from the source. No living-person photo identity is recreated; no external reference image is required.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HV1WBR0XEAAtY8h.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2115942008887927162-803542a1f3d2.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:49:41.771Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2115942008887927162",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:49:41.772Z"
+    },
+    {
+      "id": "explore-pair-2114674322816328173",
+      "postId": "2114674322816328173",
+      "origin": "x",
+      "title": "Vintage Sketchbook — Vertical Two-Panel Composition",
+      "description": "Hand-drawn vintage sketchbook ink-and-colored-pencil aesthetic with subtle watercolor washes and warm paper grain, organized as a vertical two-panel composition. Preserves textured strokes, muted palette, and warm natural lighting for adaptation into a travel itinerary map.",
+      "author": "Taaruk_",
+      "sourceUrl": "https://x.com/Taaruk_/status/2114674322816328173",
+      "promptSourceUrl": "https://x.com/Taaruk_/status/2114674322816328173",
+      "originalPrompt": "Create a beautiful, nostalgic hand-drawn editorial illustration combining two cozy everyday scenes in a consistent vintage sketchbook style. In the first scene, a young woman with dark brown hair in a messy bun and black glasses, wearing a black outfit, arranges colorful pink roses, coral flowers, tiny white blossoms, and lush greenery inside a charming flower shop, holding a large bouquet wrapped in brown kraft paper. Surround her with potted plants, tropical leaves, blooming flowers, and tall vintage windows. In the second scene, a young couple sits closely together on stone steps along a charming European city street. The man wears a navy baseball cap, headphones, a gray hoodie, a long black coat, blue jeans, and sneakers, while the woman wears a black coat, a soft blue scarf, cream trousers, black sneakers, and carries a brown leather shoulder bag. They share a quiet, affectionate moment surrounded by elegant old buildings, a cozy café, glowing street lamps, bicycles, leafy trees, and pedestrians. Use a harmonious palette of warm cream, olive green, mustard yellow, dusty blue, navy, coral, and soft pink. Add textured colored-pencil strokes, delicate ink outlines, subtle watercolor shading, vintage paper grain, charming hand-drawn accents, and warm natural lighting. Whimsical slice-of-life storytelling, cozy nostalgic atmosphere, artistic imperfections, highly detailed illustration, premium handmade sketchbook aesthetic, consistent art style across both scenes, vertical composition, no photorealism.",
+      "adaptedPrompt": "Create a destination-independent illustrated travel itinerary map in a hand-drawn vintage sketchbook style, vertical two-panel layout. Top panel: the full, north-up map area containing every route, numbered day stop and label. Bottom panel: illustrated insets and notes (daily highlights, small vignettes, or a sketch of a local scene) — none of the map's routes or stop markers may appear outside the top panel. Put all map labels, routes and stops in its map area; only title, attribution and legend may sit outside. Render roads, trails and colored daily routes as thin hand-drawn lines with distinct color for each day; use semi-transparent watercolor fills for regions and textured colored-pencil hatching for landform shading. Place and number stop markers exactly by supplied geographic positions (do not nudge markers toward the visual center); label text must be hand-lettered or a legible sketchy sans-serif at sizes that remain readable at final print scale. Remove watermarks and signatures. Include a small legend showing daily-route colors, distance/time icons, and a north arrow within the top panel. preservedFeatures: Render the map and vignettes with textured colored-pencil strokes, delicate ink outlines, and subtle watercolor shading on warm vintage paper grain. preservedFeatures: Use a harmonious muted palette: warm cream, olive green, mustard yellow, dusty blue, navy, coral, and soft pink. preservedFeatures: Keep a vertical two-panel sketchbook layout with stacked scenes separated by a thin hand-drawn divider; top panel is the full map area; bottom panel holds illustrated insets and notes. preservedFeatures: Apply warm natural directional lighting, gentle cast shadows, and charming hand-drawn imperfections throughout (paper texture, pencil smudges, imperfect ink lines). Ensure high contrast between route colors and background, avoid decorative elements overlapping stops, and allow arbitrary numbers of days/stops supplied at generation time.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114674322816328173.png",
+      "likes": 61,
+      "reposts": 2,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "label": "popular-post",
+        "score": 0,
+        "title": "Flower Shop Bouquet Portrait",
+        "reason": "Popular eligible post in this sampled seven-day X search; not proof of an X-wide trend or measured growth.",
+        "review": {
+          "safe": true,
+          "reason": "The adapted map preserves the original illustration’s defining visual features: a vertical two-panel sketchbook composition, warm vintage paper grain, textured colored-pencil strokes, delicate ink outlines, and subtle watercolor shading in the same muted palette (warm cream, olive greens, dusty blues, mustard, coral, soft pink). The split-panel layout is retained (top = full map, bottom = vignettes/notes) and the hand-drawn mark-making, warm directional lighting and charming imperfections are visibly transferred rather than being replaced by a generic map style. The itinerary requirements are met: Day 1 (Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge) are all present, each day uses a distinct route color (red/yellow/blue), stops are numbered and connected in order, and labels/readability, legend, north arrow and title/subtitle (",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/Taaruk_/status/2114674322816328173",
+            "author": "Taaruk_",
+            "postedAt": "2026-10-26T11:03:41.000Z"
+          }
+        ],
+        "styleKey": "ink-sketch:scene:muted",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Hand-drawn vintage sketchbook illustration of a young woman in a black coat arranging a large kraft-wrapped bouquet inside a sunlit flower shop full of potted plants and tall windows. Textured pencil strokes, delicate ink outlines, and subtle watercolor shading on warm paper.",
+        "galleryPair": {
+          "version": 1,
+          "position": 2,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt is a vertical two-scene vintage sketchbook illustration. To adapt it into a travel itinerary map I preserve the vertical two-panel composition: the top panel becomes the complete map area (all routes, stops, day numbers and labels must fit inside this panel), and the lower panel becomes decorative illustrated insets, daily highlights or notes. I removed the original characters and specific flower/shop/street subjects; instead those cozy sketchbook accents become generic travel vignettes in the lower panel. Because itineraries vary in length, the top map panel may be proportionally widened within the vertical layout to ensure all stops remain legible while preserving the overall stacked composition. All original stylistic features (paper grain, pencil texture, muted palette and warm lighting) are retained. No reference photo is required. If a submitted job requires editing a specific photograph (preserving a particular photo subject), this prompt is unusable until a reference image is supplied.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVjVFHrbYAAdpxw.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114674322816328173-8b9e38888f85.jpg"
+        },
+        "windowStart": "2026-10-23T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:50:48.534Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2114923318344364537",
+      "postId": "gallery-preview:2114923318344364537",
+      "origin": "x",
+      "title": "Worm's-Eye Ink & Watercolor Festival Map",
+      "description": "Portrait travel-itinerary map in a low-angle ink-and-watercolor sketch style. Emphasizes an exaggerated foreground landmark, loose pen-and-ink cross-hatching, pastel watercolor washes, translucent balloon-like motifs for markers, and wet reflective foreground texture.",
+      "author": "Tanvir48992",
+      "sourceUrl": "https://x.com/Tanvir48992/status/2114923318344364537",
+      "promptSourceUrl": "https://x.com/Tanvir48992/status/2114923318344364537",
+      "originalPrompt": "Vertical ink and watercolor illustration, dramatic low-angle worm's-eye view of a young woman dancing at an outdoor music festival, arms stretched wide, head tilted back with eyes half closed and a blissful expression. Long, wind-swept light-brown hair flying around her face, silver over-ear headphones, layered chain necklaces, stacked beaded and chain bracelets on both wrists. She wears an oversized, crinkled silver-grey translucent jacket with wide flowing sleeves, a white tank top, a black crossbody utility bag with straps, and extremely baggy patchwork cargo jeans in faded blue denim with pastel pink, yellow and blue paint patches, rivets and stitching details. Chunky white sneakers in the foreground, exaggerated by the perspective. Around her float translucent watercolor balloons in soft pastel blue, pink and yellow. In the background, a crowd of festival-goers in caps, sunglasses, cargo shorts and backpacks, a metal stage truss and rigging on the left, and pastel banners. Wet reflective ground with watercolor puddles and splashes.\n\nStyle: loose pen-and-ink linework with fine cross-hatching, detailed fashion illustration, ink splatters and drips, soft pastel watercolor washes, mostly monochrome grey linework with selective pops of pastel color, high-key white paper background, lots of negative space, dynamic composition, youthful street-style, joyful carefree festival energy, highly detailed, sketchbook aesthetic, 9:16 aspect ratio",
+      "adaptedPrompt": "Create a portrait (9:16) illustrated travel-itinerary map that translates the source's low-angle ink-and-watercolor scene into a functional map layout for any supplied itinerary. Preserve these features verbatim: Low-angle worm's-eye composition with an exaggerated foreground landmark anchoring the lower edge of the map. Loose pen-and-ink linework with fine cross-hatching and ink-splatters for texture. Soft pastel watercolor washes (pale blue, pink, yellow) over mostly monochrome grey lines and a high-key white background with generous negative space. Translucent watercolor balloon-style decorative motifs used as clustered map markers and route accents. Wet reflective foreground with watercolor puddles and splashes providing subtle reflections and ground texture.\n\nComposition: place a prominent stylized foreground landmark (rock/jetty/curved verge) across the bottom edge to maintain the worm's-eye feeling; the entire geographic map area (coastlines, paths, cities, POIs) fits within the mid-upper field of the scene, north-up. Do not move itinerary stops toward the visual center for dramatic effect; use supplied coordinates or relative positions to place every stop.\n\nMap elements: draw daily routes as smooth watercolor brush strokes; assign one distinct pastel color per day and include a small legend outside the map area. Place numbered circular day badges next to each stop (inside the map area). Use loose ink linework and cross-hatching for borders, roads and terrain hatching; add ink-splatter texture selectively. Render stop icons as small ink-and-wash symbols readable at normal viewing sizes. Use the translucent balloon-style motifs as clustered decorative markers or route accents but never cover stop symbols.\n\nLayout and labeling: keep all stops, routes and labels inside the map area; only title, attribution and legend may sit outside the scene. Use mostly monochrome grey lines with selective pastel pops for routes and key POIs; preserve generous negative space and sketchbook feel. Include subtle wet-reflective puddles and splashes in the foreground landmark area to echo the original ground texture. Remove any watermarks or signatures. Use supplied itinerary data (stop list, coordinates, day assignments) at generation time to populate routes, stops and day numbers; do not hardcode locations.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114923318344364537.png",
+      "likes": 31,
+      "reposts": 4,
+      "score": 28,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "864x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "Style match: The map preserves the original's defining visual features — a low-angle/worm's-eye composition with an exaggerated foreground landmark anchoring the bottom edge, loose pen-and-ink linework with fine cross-hatching and ink-splatters, soft pastel watercolor washes (pink, blue, yellow) over mostly monochrome grey lines, generous white negative space, and wet reflective puddles in the foreground. The translucent balloon motifs from the source are reused as decorative clustered markers and accents without obscuring stop icons. Layout and typography: Title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present; a small legend with three distinct pastel route colors and numbered circular day badges appear for each stop. Itinerary completeness and geography: All required stops are present and labeled (Day 1: Kyoto Station → Sanjusangen‑do → Kiyomizu‑dera → Gion; Day 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace; Day 3: Arashiyama Bamboo Grove → Tenryu‑ji → Togetsukyo Bridge). North is at top (compass present). Relative geography is correct: Kyoto Station is south of the Imperial Palace; Kiyomizu‑dera and Gion lie east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama and its sites are on the far west/left. Routing: Each day's stops are connected in itinerary order with distinct colored brush-stroke routes and numbered badges. Readability: Labels, stop icons, legend and title are concise and legible at normal viewing sizes. Minor note: the Day 2 route uses a vertical main stroke with a short curved connector to Nijo Castle rather than a single uninterrupted polyline, but the sequence Nishiki → Nijo → Imperial Palace remains clear. Overall the map faithfully transfers the artwork's composition and materials while meeting the geographic and itinerary requirements.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:51:40.483Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 4,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt is a static-image ink-and-watercolor scene; it is directly adaptable. The dancer and human figure are removed and replaced by an illustrated travel-itinerary map while preserving the scene's defining composition and textures. The 'exaggerated foreground' becomes a stylized foreground landmark (rock, pier, large ledge or curving shore) that visually anchors the lower edge; the map's geographic area sits above it. Translucent balloons become decorative clustered markers and route accents rather than floating festival balloons. Because itineraries vary, the adapted prompt requires supplied itinerary coordinates/positions at generation time; no sample stops are baked in. If an itinerary contains many closely spaced stops, label density may need reduced type size or tighter abbreviations to preserve the sketchbook aesthetic; this is noted but left to the renderer. All preservedFeatures are included verbatim in the adaptedPrompt. No reference image is necessary.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVm3i7-bkAA2q2Q.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114923318344364537-338b9d119ada.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:50:48.599Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2114923318344364537",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:50:48.599Z"
+    },
+    {
+      "id": "explore-pair-2113849071668740574",
+      "postId": "2113849071668740574",
+      "origin": "x",
+      "title": "Vintage Fashion Tea Poster — Vertical",
+      "description": "Vertical 9:16 vintage-fashion illustration prompt: full-length figure on the right, generous left negative space, textured gouache/watercolor + colored-pencil finish, coral-terracotta background, vivid palette and delicate ink outlines.",
+      "author": "hey_am_cherry",
+      "sourceUrl": "https://x.com/hey_am_cherry/status/2113849071668740574",
+      "promptSourceUrl": "https://x.com/hey_am_cherry/status/2113849071668740574",
+      "originalPrompt": "{\n  \"aspect_ratio\": \"9:16\",\n  \"style\": \"vibrant vintage fashion illustration, premium hand-painted editorial artwork, delicate ink outlines, textured gouache and colored-pencil finish\",\n  \"prompt\": \"Create a sophisticated vertical 9:16 full-length fashion illustration of a stylish young adult woman enjoying a peaceful tea moment. Position her prominently on the right side of the canvas, leaving generous uncluttered negative space on the left. She has voluminous, naturally wavy dark chestnut hair gathered into a loose romantic bun, secured with a flowing cream headscarf printed with tiny rust-red and green flowers. A few soft curls frame her face. Her eyes are gently closed, her cheeks softly flushed, and her lips are painted a natural muted red. She tilts her chin slightly upward while delicately lifting a small ivory porcelain teacup decorated with colorful botanical flowers toward her lips. In her other hand, she holds an open dark forest-green vintage journal with intricate antique-gold botanical ornamentation. Her outfit combines an elegant long deep cobalt-navy coat, a loose ivory blouse with voluminous gathered sleeves, and a dramatic high-waisted burnt-orange and vermilion floral skirt with flowing asymmetrical layers and a graceful silhouette. A wide rust-red fabric sash wraps around her waist in a soft statement bow. She wears cream high-top canvas sneakers, subtle antique-gold earrings, and a large natural canvas shoulder tote with brown leather straps and delicate botanical details. A delicate ribbon of translucent warm-white steam curls upward from the tea. The background is a rich, vibrant coral-terracotta color with subtle handmade-paper grain and fine painterly texture, completely plain with no scenery or furniture. Use a striking yet harmonious palette of coral red, cobalt blue, vivid burnt orange, warm ivory, deep green, and golden accents. The illustration features confident elegant linework, beautifully rendered fabric folds, intricate floral patterns, expressive hair strands, anatomically natural hands, delicate watercolor washes, and crisp focal details. Create a polished collectible fashion-art print with a charming modern vintage aesthetic, a distinctive character silhouette, strong color contrast, balanced negative space, and an immediately eye-catching composition. Keep the entire figure visible from head to shoes, with the teacup, open journal, tote bag, and clothing clearly distinguishable. Ensure the artwork feels original, cohesive, stylish, and meticulously finished.\",\n  \"composition\": {\n    \"orientation\": \"vertical 9:16\",\n    \"framing\": \"full-length portrait\",\n    \"subject_placement\": \"right side of the frame\",\n    \"pose\": \"relaxed three-quarter profile, chin gently raised, one hand lifting a teacup and the other holding an open journal\",\n    \"background\": \"solid coral-terracotta with subtle paper texture\",\n    \"negative_space\": \"generous clean space on the left\"\n  },\n  \"color_palette\": {\n    \"background\": \"vibrant coral terracotta\",\n    \"coat\": \"deep cobalt navy blue\",\n    \"skirt\": \"burnt orange and vermilion with cream floral prints\",\n    \"blouse\": \"warm ivory\",\n    \"headscarf\": \"cream with rust-red and green flowers\",\n    \"journal\": \"deep forest green with antique gold\",\n    \"hair\": \"dark chestnut brown\",\n    \"accents\": \"gold, warm brown, and muted green\"\n  },\n  \"lighting\": \"soft warm illustrated lighting with gentle shadows and rich color separation\",\n  \"texture\": \"fine paper grain, layered gouache, subtle colored-pencil strokes, clean hand-drawn outlines\"\n}",
+      "adaptedPrompt": "Create an illustrated travel itinerary map in a vertical 9:16 poster layout, north-up. Layout: place the complete itinerary map inside the generous uncluttered left-area; reserve a prominent right-side vertical decorative column for ornament, title and legend without overlapping map stops. Vertical 9:16 poster layout with a prominent right-side vertical decorative column and generous uncluttered left-area reserved for the complete itinerary map. Hand-painted watercolor and gouache texture with delicate ink outlines and subtle colored-pencil strokes across the map surface. Vibrant coral-terracotta textured paper background for margins and decorative areas while the map field remains clear for labels. Warm, soft illustrated lighting and rich color separation; use vivid palette accents in route colors: coral red, cobalt blue, burnt orange, warm ivory, deep green, and gold. Confident elegant linework and finely rendered ornamental details in the decorative column; ensure all map labels and route markers are high-contrast and legible.\n\nDesign specifics: the left map field must contain every route, stop symbol, and day number provided at generation time; only the poster title, attribution and legend may sit inside the right decorative column or the top/bottom margins. Use distinct, contrasting colors for each day/route (assign palette accents above). Render routes as clear vector-style lines with numbered circular day markers; place stop icons and short labels adjacent to each marker. Keep typography crisp, legible on textured paper (minimum label contrast). Decorative column may feature elegant ornamental motifs and textured washes but must not cover or obscure any map content. Maintain balanced negative space, readable labels, and true geography ordering — do not reposition stops toward the center for drama. Output should evoke hand-painted vintage editorial fashion art while functioning as a clear, destination-independent itinerary map.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2113849071668740574.png",
+      "likes": 139,
+      "reposts": 8,
+      "score": 20,
+      "status": "ready",
+      "evidence": {
+        "label": "candidate",
+        "score": 20,
+        "title": "Blue‑Haired Portrait with Golden Roses",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth.",
+        "review": {
+          "safe": true,
+          "reason": "Style: The adaptation preserves the original poster composition (vertical 9:16, prominent right-side element and left map field), hand-painted/gouache texture, delicate ink outlines, colored-pencil mark-making and warm illustrated lighting. The portrait subject was intentionally replaced by a decorative right column but the defining composition, palette (coral-terracotta margins, coral red / cobalt blue / burnt orange / deep green accents, gold), and confident linework are clearly transferred rather than rendered as a generic map. Map usability: The map is north-up (compass visible) and includes the exact required itinerary stops with numbered markers and a distinct route color per day (red, blue, green). Each day’s route connects stops in the specified order: Day 1 (Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge). Relative geography is correct on the poster: Kyoto Station is placed south of the Imperial Palace; Kiyomizu-dera and Gion lie east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama and its three stops are far left (west). Labels, numbered legend, title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present and legible in the decorative column. No extra stops or obstructive decorative elements interfere with the map field. No major defects found.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/24iro_sketch/status/2116052758763909425",
+            "author": "24iro_sketch",
+            "postedAt": "2026-10-30T06:21:06.000Z"
+          }
+        ],
+        "styleKey": "watercolor:poster:vivid",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Close-up watercolor portrait of a smiling young woman with long blue hair, ornate golden floral headpiece and yellow roses. Warm skin tones, bright golden eyes, lace glove and decorative clothing rendered with detailed linework and painterly watercolor shading.",
+        "galleryPair": {
+          "version": 1,
+          "position": 6,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "Accepted: the original is a static-image prompt with a defining vertical poster composition and a textured hand-painted technique, so it is usable. To adapt it into an itinerary map, the full-figure subject on the right is replaced by a right-side vertical decorative column that preserves scale, textures, and ornamental detail; the left-side negative space becomes the complete map field containing all routes, stops and day numbers. The watercolor/gouache texture and ink outlines are preserved but applied primarily to margins, decorative column and map field washes; fine floral portrait details (teacup, journal, face) are removed because they cannot be repurposed as map landmarks without a supplied reference image. To keep labels legible, very fine fabric patterns are simplified and some painterly textures are softened inside the map area. The prompt remains destination-independent and requires the generator to place every stop, route and day number strictly within the left map field (north-up). No external reference image is required.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVXmgjHaQAE4paq.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2113849071668740574-714f1bae8185.jpg"
+        },
+        "windowStart": "2026-10-27T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:52:36.275Z"
+    },
+    {
+      "id": "explore-pair-2114563480355561938",
+      "postId": "2114563480355561938",
+      "origin": "x",
+      "title": "Photorealistic Vintage Travel Itinerary Map Mockup",
+      "description": "Convert the photorealistic 3D vintage-book treatment into a premium illustrated travel itinerary map: a cream-textured, three-quarter 3D tabletop diorama with watercolor map art, serif title, north-up geography, and distinct route colors inside the map area.",
+      "author": "Naiknelofar788",
+      "sourceUrl": "https://x.com/Naiknelofar788/status/2114563480355561938",
+      "promptSourceUrl": "https://x.com/Naiknelofar788/status/2114563480355561938",
+      "originalPrompt": "GPT image 2.5 \n\nPrompt: \nCreate a premium, photorealistic 3D mockup of a beautifully designed hardcover travel book about [COUNTRY / CITY / DESTINATION], styled like a real, finished book ready to be picked up and opened.\n\n1. Physical book presentation\n\nShow the book standing upright at a slight three-quarter angle against a warm, neutral beige studio background. Clearly display the front cover, visible spine, thick hardcover binding, subtly textured linen or matte paper finish, realistic page edges, gentle studio lighting, and a soft natural shadow. The book must look physically real, professionally published, and ready for a bookstore shelf — not like a flat poster.\n\n2. Cover design\n\nUse a minimalist, elegant vintage-illustrated aesthetic with a warm ivory or cream background, refined serif typography, generous negative space, and a sophisticated editorial layout.\n\nAt the top, display the name of a famous, real author associated with the destination, chosen appropriately for the book’s subject. Add a small, delicate ornamental emblem inspired by local culture.\n\nPlace the destination name “[DESTINATION NAME]” prominently in large, elegant serif lettering. Use a tasteful color inspired by the destination, such as deep red, navy blue, forest green, or earthy terracotta.\n\nBelow the main title, include the subtitle:\n\n“A JOURNEY THROUGH HISTORY, CULTURE AND TIMELESS PLACES”\n\nKeep the typography perfectly aligned, balanced, legible, and beautifully spaced.\n\n3. Destination illustration\n\nIllustrate the lower portion of the front cover with a sophisticated, painterly vintage scene featuring the destination’s most recognizable landmarks, distinctive architecture, natural scenery, and subtle cultural details.\n\nInclude only a carefully curated selection of iconic visual elements that immediately communicate the destination’s identity. Use delicate watercolor textures, muted natural colors, atmospheric depth, fine details, and the nostalgic charm of an illustrated travel book.\n\nThe illustration should complement the typography rather than overwhelm it. Maintain ample clean space around the title and subtitle.\n\n4. Spine design\n\nMake the spine clearly visible, with the destination name and author name arranged elegantly in readable serif typography. Add a small matching decorative emblem for a cohesive, professionally designed book series.\n\n5. Art direction and quality\n\nPremium independent-publisher aesthetic, understated luxury, vintage travel illustration, textured cream book cloth, timeless typography, balanced composition, realistic hardcover proportions, subtle paper grain, warm editorial studio photography, soft shadows, crisp details, sophisticated color harmony.\n\nImportant constraints: Maintain the same physical book angle, composition, typography hierarchy, background, and lighting across the entire collection. Change only the destination name, appropriate author, accent color, cultural emblem, and destination-specific illustration.\n\nThe result must unmistakably look like a real, elegant hardcover book photographed in a studio, not a flat graphic, magazine cover, travel poster, or floating digital artwork.",
+      "adaptedPrompt": "Render a premium photorealistic 3D tabletop diorama as a travel itinerary map mockup: Central three-quarter-lit photorealistic 3D tabletop diorama photographed at a slight three-quarter angle on a warm neutral beige studio background. The map must appear as a single thick printed folio on cream textured stock with realistic paper edges and subtle paper grain: Cream textured cloth material and subtle paper-grain surface textures across the map surface, with elegant serif title typography in the top area. Preserve a balanced editorial composition and generous negative space: Minimalist editorial layout with generous negative space, balanced composition, and a small cultural emblem repeated on the map spine/legend area. Apply a restrained painterly vintage watercolor illustration treatment confined to the lower portion of the map area to suggest landscape texture and landmarks, using muted natural colors and atmospheric depth: Painterly vintage watercolor illustration treatment limited to the lower portion of the map area, using muted natural colors and atmospheric depth. Use soft natural studio lighting with gentle shadows and crisp photorealistic detail, emphasizing tactile materials and embossed marker highlights: Soft natural studio lighting with gentle shadows and crisp photorealistic detail, highlighting paper edges and embossed emblem-like map markers.\n\nComposition rules and map content (destination-independent): render a single north-up map area centered within the photographed folio. Place all itinerary labels, route lines, numbered day stops and icons strictly inside the map area; only the map title, small legend/attribution, and scale bar may sit outside the map area. Use the input itinerary data for every stop position (do not invent locations); plot stops by their provided coordinates or relative positions and draw daily routes in distinct, easily distinguishable colors (one color per day). Prioritize legible serif headings for the map title and clear sans-serif labels for place names; ensure label contrast against watercolor textures. Avoid decorative elements that cover stops or obscure routes. Remove watermarks, artist signatures, and any explicit book-only text. Output must look like a real photographed premium travel folio ready for editorial use, not a flat poster or animated scene.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2114563480355561938.png",
+      "likes": 56,
+      "reposts": 3,
+      "score": 20,
+      "status": "ready",
+      "evidence": {
+        "label": "popular-post",
+        "score": 20,
+        "title": "Chibi Café Break by a Mini Jeep",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth. A popular post, not evidence of a widespread style.",
+        "review": {
+          "safe": true,
+          "reason": "Style: The adapted map preserves the defining photorealistic 3D studio presentation from the original (warm neutral beige background, three-quarter angle, soft studio lighting, realistic paper edges and texture). The palette, delicate watercolor treatment, and fine mark-making carry over (muted natural colors, atmospheric washes and detailed illustrative vignettes). The original book’s vertical spine is sensibly reinterpreted as a narrow legend/attribution strip without losing the original tactile/cloth feel. Composition, materials, lighting and typographic hierarchy are visibly transferred rather than generically applied. Map usability: The map meets the required content and geographic rules — title “Kyoto, in Three Days” and subtitle “Made by Jourika” are present, a compass shows north-up, a scale bar and day legend exist, and all 10 required stops are labeled and plotted inside the map area. Relative geography is correct (Kyoto Station placed south of the Imperial Palace; Kiyomizu-dera and Gion east of Kyoto Station; Nijo Castle west of the Imperial Palace; Arashiyama area far to the west). Each day’s stops are numbered and connected in itinerary order with distinct route colors (red/blue/green). Labels are legible against the watercolor background and decorative illustrations do not obscure stops or routes. No major defects or invented stops were detected.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/aniyaintel/status/2115465196366131359",
+            "author": "aniyaintel",
+            "postedAt": "2026-10-28T15:26:20.000Z"
+          }
+        ],
+        "styleKey": "3d-miniature:scene:muted",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "Studio-quality 3D chibi character with an oversized head and expressive eyes, leaning against a small Jeep while holding a takeaway coffee cup in a sunlit café courtyard. Soft depth of field, warm sunlight, cozy wooden chairs and detailed miniature vehicle.",
+        "galleryPair": {
+          "version": 1,
+          "position": 3,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original prompt instructs a photorealistic 3D hardcover-book mockup. I preserved the defining 3D studio composition and tactile materials but replaced the book subject with a single premium travel itinerary map presented as a thick printed folio on the same three-quarter tabletop diorama. The original lower-cover illustration becomes the watercolor map art concentrated in the lower map field but expanded as needed to render an entire mapped geography; the visible spine is reinterpreted as a narrow legend/attribution strip at the map edge to keep the original vertical cue. Typography hierarchy is adapted to map title and legend rather than author/book metadata. No author names, destination names, sample stops or story beats from the source are hardcoded — all itinerary labels, route colors, coordinates and day numbers must be supplied at generation time. Limitations: because the source showed a vertical book spine, the legend area may be narrower than a typical map legend; the adapted prompt requires that all routes and stops fit inside the central map area, so complex multi-panel folded maps may need the lower watercolor illustration area slightly enlarged but still centered within the photographed diorama. Removed any watermark/artist-signature instructions from the source.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVhwPwqakAEW4mq.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2114563480355561938-9da6a9b50ca9.jpg"
+        },
+        "windowStart": "2026-10-27T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:51:33.910Z"
+    },
+    {
+      "id": "explore-pair-2113834690566308020",
+      "postId": "2113834690566308020",
+      "origin": "x",
+      "title": "3D Crochet Miniature Weather Card — Map Adaptation",
+      "description": "A vertical 4:5 handcrafted crochet diorama repurposed as an illustrated travel itinerary map: yarn-textured landmarks, stitched labels, embroidered date/temperature plaque, distinct yarn-colored route lines and crocheted stop markers.",
+      "author": "Goodmanprotocol",
+      "sourceUrl": "https://x.com/Goodmanprotocol/status/2113834690566308020",
+      "promptSourceUrl": "https://x.com/Goodmanprotocol/status/2113834690566308020",
+      "originalPrompt": "GPT Image 2.5\n\nPrompt:\nCreate a charming, ultra-detailed 3D crochet miniature weather card for [CITY / COUNTRY], featuring the date 24 October 2026 and the local temperature range [MIN–MAX °C].\n\nSCENE:\nTransform the destination into a whimsical handmade yarn world. Recreate its most recognizable landmarks, traditional architecture, streets, shops, and cultural details as miniature knitted and crocheted structures. Include tiny yarn-crafted people in locally appropriate clothing, market stalls, trees, vehicles, and everyday activities.\n\nCROCHET AESTHETIC:\nEverything should appear handcrafted from soft wool, chunky yarn, and delicate crochet stitches. Use rounded shapes, visible yarn loops, plush figures, embroidered details, and intricate miniature craftsmanship.\n\nWEATHER:\nRepresent the actual local weather with crocheted elements such as a golden yarn sun, fluffy wool clouds, raindrops, or snowflakes, matching the conditions for 24 October 2026. Display the date and temperature range clearly at the top.\n\nCOLOR & LIGHTING:\nUse a palette inspired by the destination, warm natural lighting, soft shadows, gentle depth of field, and a cozy storybook atmosphere.\n\nCOMPOSITION:\nVertical 4:5 format, immersive miniature diorama, recognizable landmarks, lively foreground details, and balanced architectural layering.\n\nAutomatically adapt the scenery, cultural details, clothing, and weather symbols to the chosen destination.\n\nAvoid plastic-looking materials, generic architecture, clutter, incorrect text, watermarks, and logos.\n\nSTYLE: Premium handcrafted crochet art, cozy miniature world, collectible 3D weather card.",
+      "adaptedPrompt": "Produce a vertical 4:5 travel itinerary map rendered as a handcrafted 3D crochet miniature diorama. The generator will receive an arbitrary itinerary (list of stops with lat/lon, day numbers, route connections, labels, and a date + temperature range). Render a clear, north‑up geographic layout inside the crocheted diorama area so every stop is placed at its correct relative position; do not shift stops toward the visual center for effect. Use these preserved styling rules exactly:\n\n- Use handcrafted soft wool and chunky yarn textures with visible stitches and plush crocheted elements across the map surface\n- Compose as a vertical 4:5 immersive diorama with layered landmarks and a clear foreground area reserved for itinerary stops and icons\n- Apply cozy warm natural lighting, gentle depth of field, and a vivid destination-inspired palette\n- Include an embroidered stitched plaque at top for date and temperature and keep all map labels, routes and stops inside the diorama area\n\nMap specifics: render recognizable local landmarks as crocheted miniatures layered by depth; represent each itinerary stop with a small crocheted button/pin icon placed at the geographic location. Draw daily routes as distinct thick yarn‑like strings in different vivid colors (automatically pick contrasting colors per day); show route arrows and stitch-textured line caps. Display day numbers as embroidered round badges next to stops. Place readable embroidered labels (sans-serif stitched type) adjacent to each stop; ensure legibility at final print size. The embroidered stitched date+temperature plaque must be at the top edge of the diorama; title, legend and small attribution may occupy a narrow stitched border outside the diorama, nothing else. Avoid plastic or glossy materials, watermarks, signatures, logos or character likenesses. Output high-detail, cozy handcrafted crochet look suitable for print and close-up inspection.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2113834690566308020.png",
+      "likes": 25,
+      "reposts": 2,
+      "score": 0,
+      "status": "ready",
+      "evidence": {
+        "label": "popular-post",
+        "score": 0,
+        "title": "Shanghai Crochet Weather Card",
+        "reason": "Popular eligible post in this sampled seven-day X search; not proof of an X-wide trend or measured growth.",
+        "review": {
+          "safe": true,
+          "reason": "The adapted image preserves the handcrafted crochet aesthetic from the original (visible yarn stitches, chunky wool textures, embroidered type, warm natural lighting and stitched plaque) rather than being a generic map style. The diorama composition and layered miniature landmarks remain dominant. All required map elements and labels are present and legible: title \"Kyoto, in Three Days\", subtitle \"Made by Jourika\", an embroidered date+temperature plaque at the top edge, numbered embroidered badges at each stop, and a small day legend in the stitched border. Geographic rules are respected: a north-up compass is shown, Kyoto Station is placed south of the Imperial Palace, Kiyomizu-dera and Gion are east of Kyoto Station, and Nijo Castle is west of the Imperial Palace. Each day's stops are kept in their correct relative locations and connected in itinerary order with distinct yarn‑like colored routes and arrows (Day 1 red, Day 2 purple, Day 3 teal). There are no invented stops or major geographic contradictions, so the map is usable for the required three-day itinerary.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/Goodmanprotocol/status/2113834690566308020",
+            "author": "Goodmanprotocol",
+            "postedAt": "2026-10-24T03:27:18.000Z"
+          }
+        ],
+        "styleKey": "crochet:scene:vivid",
+        "postCount": 1,
+        "windowEnd": "2026-10-30T23:41:59.462Z",
+        "description": "A handcrafted 3D crochet miniature diorama of Shanghai's waterfront and skyline, with tiny yarn-crafted people, market stalls, boats, and embroidered date and temperature displayed on a stitched plaque. Soft wool textures, visible stitches, and cozy autumn lighting.",
+        "galleryPair": {
+          "version": 1,
+          "position": 5,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "The original published prompt is a 3D crochet miniature weather card; this adaptation preserves that handcrafted diorama composition while converting the subject into a reusable travel itinerary map. Date and temperature placeholders are left as variables supplied at generation time rather than the original fixed date. Tiny figures and scene details are repurposed as map stop markers, local landmark miniatures, and market/attraction icons; no external photo is required. The vertical 4:5 diorama remains the map's visible area; all stops, routes and labels must fit inside that crocheted scene (title, legend and small attribution may sit in a narrow stitched border outside). No fictional characters, watermarks, artist signatures or named living-artist imitations are included. Because the source composition centers on a miniature diorama, the map may need modest rescaling to ensure true-geography placement of all stops; this is allowed but the central diorama treatment and layered crochet depth must remain dominant. Preserved features above are included verbatim in the adapted prompt and must be honored exactly.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVXZbd9aMAALwiH.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2113834690566308020-031a34bb879c.jpg"
+        },
+        "windowStart": "2026-10-23T23:41:59.462Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 1
+      },
+      "discoveredAt": "2026-10-30T23:52:40.505Z"
+    },
+    {
+      "id": "gallery-refresh-2026-10-30-2113849071668740574",
+      "postId": "gallery-preview:2113849071668740574",
+      "origin": "x",
+      "title": "Vintage Fashion Tea Poster — Vertical",
+      "description": "Vertical 9:16 vintage-fashion illustration prompt: full-length figure on the right, generous left negative space, textured gouache/watercolor + colored-pencil finish, coral-terracotta background, vivid palette and delicate ink outlines.",
+      "author": "hey_am_cherry",
+      "sourceUrl": "https://x.com/hey_am_cherry/status/2113849071668740574",
+      "promptSourceUrl": "https://x.com/hey_am_cherry/status/2113849071668740574",
+      "originalPrompt": "{\n  \"aspect_ratio\": \"9:16\",\n  \"style\": \"vibrant vintage fashion illustration, premium hand-painted editorial artwork, delicate ink outlines, textured gouache and colored-pencil finish\",\n  \"prompt\": \"Create a sophisticated vertical 9:16 full-length fashion illustration of a stylish young adult woman enjoying a peaceful tea moment. Position her prominently on the right side of the canvas, leaving generous uncluttered negative space on the left. She has voluminous, naturally wavy dark chestnut hair gathered into a loose romantic bun, secured with a flowing cream headscarf printed with tiny rust-red and green flowers. A few soft curls frame her face. Her eyes are gently closed, her cheeks softly flushed, and her lips are painted a natural muted red. She tilts her chin slightly upward while delicately lifting a small ivory porcelain teacup decorated with colorful botanical flowers toward her lips. In her other hand, she holds an open dark forest-green vintage journal with intricate antique-gold botanical ornamentation. Her outfit combines an elegant long deep cobalt-navy coat, a loose ivory blouse with voluminous gathered sleeves, and a dramatic high-waisted burnt-orange and vermilion floral skirt with flowing asymmetrical layers and a graceful silhouette. A wide rust-red fabric sash wraps around her waist in a soft statement bow. She wears cream high-top canvas sneakers, subtle antique-gold earrings, and a large natural canvas shoulder tote with brown leather straps and delicate botanical details. A delicate ribbon of translucent warm-white steam curls upward from the tea. The background is a rich, vibrant coral-terracotta color with subtle handmade-paper grain and fine painterly texture, completely plain with no scenery or furniture. Use a striking yet harmonious palette of coral red, cobalt blue, vivid burnt orange, warm ivory, deep green, and golden accents. The illustration features confident elegant linework, beautifully rendered fabric folds, intricate floral patterns, expressive hair strands, anatomically natural hands, delicate watercolor washes, and crisp focal details. Create a polished collectible fashion-art print with a charming modern vintage aesthetic, a distinctive character silhouette, strong color contrast, balanced negative space, and an immediately eye-catching composition. Keep the entire figure visible from head to shoes, with the teacup, open journal, tote bag, and clothing clearly distinguishable. Ensure the artwork feels original, cohesive, stylish, and meticulously finished.\",\n  \"composition\": {\n    \"orientation\": \"vertical 9:16\",\n    \"framing\": \"full-length portrait\",\n    \"subject_placement\": \"right side of the frame\",\n    \"pose\": \"relaxed three-quarter profile, chin gently raised, one hand lifting a teacup and the other holding an open journal\",\n    \"background\": \"solid coral-terracotta with subtle paper texture\",\n    \"negative_space\": \"generous clean space on the left\"\n  },\n  \"color_palette\": {\n    \"background\": \"vibrant coral terracotta\",\n    \"coat\": \"deep cobalt navy blue\",\n    \"skirt\": \"burnt orange and vermilion with cream floral prints\",\n    \"blouse\": \"warm ivory\",\n    \"headscarf\": \"cream with rust-red and green flowers\",\n    \"journal\": \"deep forest green with antique gold\",\n    \"hair\": \"dark chestnut brown\",\n    \"accents\": \"gold, warm brown, and muted green\"\n  },\n  \"lighting\": \"soft warm illustrated lighting with gentle shadows and rich color separation\",\n  \"texture\": \"fine paper grain, layered gouache, subtle colored-pencil strokes, clean hand-drawn outlines\"\n}",
+      "adaptedPrompt": "Create an illustrated travel itinerary map in a vertical 9:16 poster layout, north-up. Layout: place the complete itinerary map inside the generous uncluttered left-area; reserve a prominent right-side vertical decorative column for ornament, title and legend without overlapping map stops. Vertical 9:16 poster layout with a prominent right-side vertical decorative column and generous uncluttered left-area reserved for the complete itinerary map. Hand-painted watercolor and gouache texture with delicate ink outlines and subtle colored-pencil strokes across the map surface. Vibrant coral-terracotta textured paper background for margins and decorative areas while the map field remains clear for labels. Warm, soft illustrated lighting and rich color separation; use vivid palette accents in route colors: coral red, cobalt blue, burnt orange, warm ivory, deep green, and gold. Confident elegant linework and finely rendered ornamental details in the decorative column; ensure all map labels and route markers are high-contrast and legible.\n\nDesign specifics: the left map field must contain every route, stop symbol, and day number provided at generation time; only the poster title, attribution and legend may sit inside the right decorative column or the top/bottom margins. Use distinct, contrasting colors for each day/route (assign palette accents above). Render routes as clear vector-style lines with numbered circular day markers; place stop icons and short labels adjacent to each marker. Keep typography crisp, legible on textured paper (minimum label contrast). Decorative column may feature elegant ornamental motifs and textured washes but must not cover or obscure any map content. Maintain balanced negative space, readable labels, and true geography ordering — do not reposition stops toward the center for drama. Output should evoke hand-painted vintage editorial fashion art while functioning as a clear, destination-independent itinerary map.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/gallery-refresh-2026-10-30-2113849071668740574.png",
+      "likes": 139,
+      "reposts": 8,
+      "score": 20,
+      "status": "preview-ready",
+      "evidence": {
+        "kind": "user-authorized-prompt-preview",
+        "size": "864x1536",
+        "model": "gpt-image-2",
+        "review": {
+          "safe": true,
+          "reason": "Style: The adaptation preserves the original poster composition (vertical 9:16, prominent right-side element and left map field), hand-painted/gouache texture, delicate ink outlines, colored-pencil mark-making and warm illustrated lighting. The portrait subject was intentionally replaced by a decorative right column but the defining composition, palette (coral-terracotta margins, coral red / cobalt blue / burnt orange / deep green accents, gold), and confident linework are clearly transferred rather than rendered as a generic map. Map usability: The map is north-up (compass visible) and includes the exact required itinerary stops with numbered markers and a distinct route color per day (red, blue, green). Each day’s route connects stops in the specified order: Day 1 (Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion), Day 2 (Nishiki Market → Nijo Castle → Kyoto Imperial Palace), Day 3 (Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge). Relative geography is correct on the poster: Kyoto Station is placed south of the Imperial Palace; Kiyomizu-dera and Gion lie east of Kyoto Station; Nijo Castle is west of the Imperial Palace; Arashiyama and its three stops are far left (west). Labels, numbered legend, title \"Kyoto, in Three Days\" and subtitle \"Made by Jourika\" are present and legible in the decorative column. No extra stops or obstructive decorative elements interfere with the map field. No major defects found.",
+          "mapUsable": true,
+          "styleMatches": true
+        },
+        "quality": "medium",
+        "retries": 0,
+        "inputMode": "source-artwork-style-reference",
+        "approvedAt": "2026-10-30T23:52:36.275Z",
+        "galleryPair": {
+          "version": 1,
+          "position": 6,
+          "selectedAt": "2026-10-30T23:41:59.462Z",
+          "adaptationNotes": "Accepted: the original is a static-image prompt with a defining vertical poster composition and a textured hand-painted technique, so it is usable. To adapt it into an itinerary map, the full-figure subject on the right is replaced by a right-side vertical decorative column that preserves scale, textures, and ornamental detail; the left-side negative space becomes the complete map field containing all routes, stops and day numbers. The watercolor/gouache texture and ink outlines are preserved but applied primarily to margins, decorative column and map field washes; fine floral portrait details (teacup, journal, face) are removed because they cannot be repurposed as map landmarks without a supplied reference image. To keep labels legible, very fine fabric patterns are simplified and some painterly textures are softened inside the map area. The prompt remains destination-independent and requires the generator to place every stop, route and day number strictly within the left map field (north-up). No external reference image is required.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HVXmgjHaQAE4paq.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2113849071668740574-714f1bae8185.jpg"
+        },
+        "authorizedAt": "2026-10-30T23:51:40.596Z",
+        "imageAttempts": 1,
+        "sourceStyleId": "explore-pair-2113849071668740574",
+        "previousObjectPath": "",
+        "previousAdaptedPrompt": ""
+      },
+      "discoveredAt": "2026-10-30T23:51:40.597Z"
     }
   ],
   "runs": [
-    {
-      "day": "2026-10-13",
-      "status": "partial",
-      "message": "Published 0 samples. Some candidates could not be processed; no failed images are shown.",
-      "generated": 0,
-      "imageAttempts": 0,
-      "discoveryRetries": 0,
-      "xRequests": 0,
-      "searchRequests": 0,
-      "analysisRequests": 0,
-      "startedAt": "2026-10-13T03:13:04.982Z",
-      "finishedAt": "2026-10-13T03:14:18.331Z"
-    },
-    {
-      "day": "2026-10-19",
-      "status": "partial",
-      "message": "Published 3 samples. Some candidates could not be processed; no failed images are shown.",
-      "generated": 3,
-      "imageAttempts": 3,
-      "discoveryRetries": 0,
-      "xRequests": 5,
-      "searchRequests": 2,
-      "analysisRequests": 22,
-      "startedAt": "2026-10-19T18:52:14.096Z",
-      "finishedAt": "2026-10-19T18:56:54.276Z"
-    },
-    {
-      "day": "2026-10-07",
-      "status": "error",
-      "message": "X API access was denied. Update the connected X token or its search permissions.",
-      "generated": 0,
-      "imageAttempts": 0,
-      "discoveryRetries": 0,
-      "xRequests": 0,
-      "searchRequests": 0,
-      "analysisRequests": 0,
-      "startedAt": "2026-10-07T01:41:09.119Z",
-      "finishedAt": "2026-10-07T01:41:09.879Z"
-    },
-    {
-      "day": "2026-10-08",
-      "status": "error",
-      "message": "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.",
-      "generated": 0,
-      "imageAttempts": 0,
-      "discoveryRetries": 0,
-      "xRequests": 0,
-      "searchRequests": 0,
-      "analysisRequests": 0,
-      "startedAt": "2026-10-08T20:04:06.216Z",
-      "finishedAt": "2026-10-08T20:04:09.693Z"
-    },
     {
       "day": "2026-10-20",
       "status": "success",
@@ -1472,6 +2294,58 @@
       "analysisRequests": 0,
       "startedAt": "2026-10-12T00:02:51.544Z",
       "finishedAt": "2026-10-12T00:02:52.120Z"
+    },
+    {
+      "day": "2026-10-13",
+      "status": "partial",
+      "message": "Published 0 samples. Some candidates could not be processed; no failed images are shown.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 0,
+      "searchRequests": 0,
+      "analysisRequests": 0,
+      "startedAt": "2026-10-13T03:13:04.982Z",
+      "finishedAt": "2026-10-13T03:14:18.331Z"
+    },
+    {
+      "day": "2026-10-19",
+      "status": "partial",
+      "message": "Published 3 samples. Some candidates could not be processed; no failed images are shown.",
+      "generated": 3,
+      "imageAttempts": 3,
+      "discoveryRetries": 0,
+      "xRequests": 5,
+      "searchRequests": 2,
+      "analysisRequests": 22,
+      "startedAt": "2026-10-19T18:52:14.096Z",
+      "finishedAt": "2026-10-19T18:56:54.276Z"
+    },
+    {
+      "day": "2026-10-07",
+      "status": "error",
+      "message": "X API access was denied. Update the connected X token or its search permissions.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 0,
+      "searchRequests": 0,
+      "analysisRequests": 0,
+      "startedAt": "2026-10-07T01:41:09.119Z",
+      "finishedAt": "2026-10-07T01:41:09.879Z"
+    },
+    {
+      "day": "2026-10-08",
+      "status": "error",
+      "message": "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 0,
+      "searchRequests": 0,
+      "analysisRequests": 0,
+      "startedAt": "2026-10-08T20:04:06.216Z",
+      "finishedAt": "2026-10-08T20:04:09.693Z"
     }
   ],
   "observations": [
@@ -3013,36 +3887,6 @@
       }
     },
     {
-      "postId": "2114674322816328173",
-      "styleKey": "ink-sketch:scene:muted",
-      "observedAt": "2026-10-30T06:35:15.664Z",
-      "evidence": {
-        "author": "Taaruk_",
-        "postId": "2114674322816328173",
-        "visual": {
-          "title": "Vintage Sketchbook Flower Shop Moment",
-          "usable": true,
-          "palette": "muted",
-          "technique": "ink-sketch",
-          "composition": "scene",
-          "description": "Hand-drawn editorial scene of a young woman arranging a large bouquet inside a cozy flower shop, rendered with delicate ink outlines, textured colored-pencil strokes, subtle watercolor washes and vintage paper grain. Warm, nostalgic slice-of-life treatment.",
-          "originalArtwork": true
-        },
-        "authorId": "1839307754009403392",
-        "postedAt": "2026-10-26T11:03:41.000Z",
-        "followers": 13607,
-        "imageHash": "8b9e38888f8548cf2440a74d14e98fb7daa9e10f56e5a51d7a83251ce2f68775",
-        "engagement": 133,
-        "observedDays": [
-          "2026-10-30"
-        ],
-        "lastObservedAt": "2026-10-30T06:35:15.664Z",
-        "firstObservedAt": "2026-10-30T06:35:15.664Z",
-        "promptAvailable": false,
-        "textFingerprint": "gptimage2onchatgptpromptcreateabeautifulnostalgichanddrawneditorialillustrationcombiningtwocozyeverydayscenesinaconsistentvintagesketchbookstyleinthefirstsceneayoungwomanwithdarkbrownhairinamessybunandblackglasseswearingablackoutfitarrangescolorfulpinkrosescoralflowerstinywhiteblossomsandlushgreeneryinsideacharmingflowershopholdingalargebouquetwrappedinbrownkraftpapersurroundherwithpottedplantstropicalleavesbloomingflowersandtallvintagewindowsinthesecondsceneayoungcouplesitscloselytogetheronston"
-      }
-    },
-    {
       "postId": "2115095193858736267",
       "styleKey": "vector:poster:monochrome",
       "observedAt": "2026-10-30T06:35:24.416Z",
@@ -3190,6 +4034,636 @@
         "firstObservedAt": "2026-10-30T06:35:00.617Z",
         "promptAvailable": true,
         "textFingerprint": "good자유롭게사용해주세요prompt공용2peoplelittleredridinghoodandbigbadwolf18bstandingontiptoesreachinguptotouchaswolfears17abendingforwardtomeetbsheightbholdingbothofaspointedwolfearsashandsrestingawkwardlyonbswaistplayfulromanticcomedycuteheightdifferencethreequarterviewupperbodytothighs4purewhitebackground15cutefluffywolfstickercollagetinycartoonwolvesfluffywolfplushiespawprintstickerslittlebonesredbowsheartshapedpawprintstinymoonschibiwolfwithwaggingtailchibiredridinghoodhuggingawolfplushiesoftcloudsspark"
+      }
+    },
+    {
+      "postId": "2114703653139562674",
+      "styleKey": "paper-cut:poster:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "BeanieBlossom",
+        "postId": "2114703653139562674",
+        "visual": {
+          "title": "Tide Sleeves",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "paper-cut",
+          "composition": "poster",
+          "description": "Layered paper-cut illustration of a woman in profile whose long sleeves unfurl into curling ocean waves. Sculptural folded layers, delicate cut-lace seafoam, and tiny sailing boats ride the embroidered edges. Dramatic side lighting emphasizes movement and texture.",
+          "originalArtwork": true
+        },
+        "authorId": "108043710",
+        "postedAt": "2026-10-26T13:00:14.000Z",
+        "followers": 8333,
+        "imageHash": "384d3f9559fec25c4dd16c1b0054b91b51d3643c1ca15257d519aa2f2cd7fbc3",
+        "engagement": 119,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "promptawomanstretchingoutherarmsaslongflowingsleevesbecomecurlingoceanwavestinysailingboatsridingtheirembroiderededgesseafoamdissolvingintolacearoundherhandsherwindswepthairfilledwiththecoloursofanapproachingstormbeautifullayeredpapercutillustrationsculpturalfoldsanddelicatecutedgesdeeptealchalkwhiteandvividcoraldramaticsidelightingastrikingsenseofmovementfeelfreetojoininaiartworkaiartaiartistsaiartcommunitypromptshare"
+      }
+    },
+    {
+      "postId": "2114674322816328173",
+      "styleKey": "ink-sketch:scene:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Taaruk_",
+        "postId": "2114674322816328173",
+        "visual": {
+          "title": "Flower Shop Bouquet Portrait",
+          "usable": true,
+          "palette": "muted",
+          "technique": "ink-sketch",
+          "composition": "scene",
+          "description": "Hand-drawn vintage sketchbook illustration of a young woman in a black coat arranging a large kraft-wrapped bouquet inside a sunlit flower shop full of potted plants and tall windows. Textured pencil strokes, delicate ink outlines, and subtle watercolor shading on warm paper.",
+          "originalArtwork": true
+        },
+        "authorId": "1839307754009403392",
+        "postedAt": "2026-10-26T11:03:41.000Z",
+        "followers": 13608,
+        "imageHash": "8b9e38888f8548cf2440a74d14e98fb7daa9e10f56e5a51d7a83251ce2f68775",
+        "engagement": 133,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T06:35:15.664Z",
+        "promptAvailable": true,
+        "textFingerprint": "gptimage2onchatgptpromptcreateabeautifulnostalgichanddrawneditorialillustrationcombiningtwocozyeverydayscenesinaconsistentvintagesketchbookstyleinthefirstsceneayoungwomanwithdarkbrownhairinamessybunandblackglasseswearingablackoutfitarrangescolorfulpinkrosescoralflowerstinywhiteblossomsandlushgreeneryinsideacharmingflowershopholdingalargebouquetwrappedinbrownkraftpapersurroundherwithpottedplantstropicalleavesbloomingflowersandtallvintagewindowsinthesecondsceneayoungcouplesitscloselytogetheronston"
+      }
+    },
+    {
+      "postId": "2113849071668740574",
+      "styleKey": "watercolor:poster:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "hey_am_cherry",
+        "postId": "2113849071668740574",
+        "visual": {
+          "title": "Tea Moment in Coral",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "Full-length fashion illustration of a young woman on the right side of a vertical canvas, eyes closed as she lifts a steaming porcelain teacup. She wears a long floral skirt, deep cobalt coat, cream blouse, rust-red sash and scarf, canvas tote and ankle boots against a textured coral-terracotta back",
+          "originalArtwork": true
+        },
+        "authorId": "1833205471315910657",
+        "postedAt": "2026-10-24T04:24:26.000Z",
+        "followers": 5141,
+        "imageHash": "714f1bae81855503ce47be0f4921c2feb5e78218e159d3a5564f40bec300ff4e",
+        "engagement": 189,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "shelookslikeshehasnopendingemailsnobillsandabsolutelynointerestinfixingherlifegptimage25promptaspectratio916stylevibrantvintagefashionillustrationpremiumhandpaintededitorialartworkdelicateinkoutlinestexturedgouacheandcoloredpencilfinishpromptcreateasophisticatedvertical916fulllengthfashionillustrationofastylishyoungadultwomanenjoyingapeacefulteamomentpositionherprominentlyontherightsideofthecanvasleavinggenerousunclutterednegativespaceontheleftshehasvoluminousnaturallywavydarkchestnuthairgathere"
+      }
+    },
+    {
+      "postId": "2115237746897760638",
+      "styleKey": "watercolor:poster:pastel",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Minahil42298354",
+        "postId": "2115237746897760638",
+        "visual": {
+          "title": "Split Photo-to-Illustration Fashion Portrait",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "A vertical split collage: the top half is a candid photographic fashion portrait of a seated woman on a sofa; the bottom half is a matching hand-drawn anime/webtoon–style illustration that mirrors the pose, outfit, expression, and background elements with soft color washes and clean linework.",
+          "originalArtwork": true
+        },
+        "authorId": "1829810612706168832",
+        "postedAt": "2026-10-28T00:22:32.000Z",
+        "followers": 13119,
+        "imageHash": "a93751d679e2a6bd2a13a643f7bf5bd57c0e4a0d0d03292fb8474d4e91c65c64",
+        "engagement": 98,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": false,
+        "textFingerprint": "wherereallifemeetsartisticimaginationpromptasplitverticalcomparisoncollagefeaturingarealphotographicsceneonthetophalfpaireddirectlywithamatchinghanddrawnanimeorwebtoondigitalillustrationonthebottomhalftheimagefaithfullyreplicatesthesubjectsexactposeoutfitfacialexpressionandbackgroundelementsintoacharming2dartisticstylewithsoftcolorpalettesandcleanlineworkwhethercapturingachicfashionportraitindoorsacozyandtendermomentholdingababygoatorasmartcasualposeinamodernartgallerytheartworkmirrorstheorigina"
+      }
+    },
+    {
+      "postId": "2114563480355561938",
+      "styleKey": "3d-miniature:scene:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Naiknelofar788",
+        "postId": "2114563480355561938",
+        "visual": {
+          "title": "Vintage-Style Travel Book Mockup",
+          "usable": true,
+          "palette": "muted",
+          "technique": "3d-miniature",
+          "composition": "scene",
+          "description": "Photorealistic 3D hardcover book mockup photographed at a three-quarter angle on a warm beige studio background. Cream textured cloth cover with elegant serif typography, subtle emblem, and a painterly vintage watercolor illustration of classic East Asian architecture and landscape along a river.",
+          "originalArtwork": true
+        },
+        "authorId": "923953886754308096",
+        "postedAt": "2026-10-26T03:43:15.000Z",
+        "followers": 37067,
+        "imageHash": "9da6a9b50ca90d074d85b4b82d3b59e7296c8ea63fa0ed04ba6f333f2775d82b",
+        "engagement": 113,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "gptimage25promptcreateapremiumphotorealistic3dmockupofabeautifullydesignedhardcovertravelbookaboutcountrycitydestinationstyledlikearealfinishedbookreadytobepickedupandopened1physicalbookpresentationshowthebookstandinguprightataslightthreequarterangleagainstawarmneutralbeigestudiobackgroundclearlydisplaythefrontcovervisiblespinethickhardcoverbindingsubtlytexturedlinenormattepaperfinishrealisticpageedgesgentlestudiolightingandasoftnaturalshadowthebookmustlookphysicallyrealprofessionallypublishedan"
+      }
+    },
+    {
+      "postId": "2114938742721204385",
+      "styleKey": "collage:poster:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Naiknelofar788",
+        "postId": "2114938742721204385",
+        "visual": {
+          "title": "Scrapbook Collage: Tokyo Spring Reverie",
+          "usable": true,
+          "palette": "muted",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A photorealistic 2×2 travel-diary collage showing cherry blossoms, skyline and Mount Fuji from a window, a hand-held illustrated postcard, and a candid figure by a riverside pagoda. Soft daylight, subtle film grain and a navy caption strip tie the snapshots together.",
+          "originalArtwork": true
+        },
+        "authorId": "923953886754308096",
+        "postedAt": "2026-10-27T04:34:24.000Z",
+        "followers": 37067,
+        "imageHash": "2d84898c07d3b63ab44ed5b10f2fab7d0d762e90ff1f78ae7ed4b0417ec325a9",
+        "engagement": 100,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage25promptcreateabeautifulphotorealistic22traveldiarycollageinspiredbythefeelingofromanticizinglifewhileexploringcountrystatecitycapturethedestinationthroughfouraestheticsnapshotsthatfeellikepersonaltravelmemoriescollectedinascrapbooktopleftalittleremindertoslowdownahandreachestowardadreamyblueskyholdingahandwrittenorelegantscriptwordsuchasbreathewanderdreamoraphraseinspiredbythedestinationbelowcaptureasubtleglimpseofthelocalskylinemountainshistoricbuildingsorlandscapetoprightsomewherebetw"
+      }
+    },
+    {
+      "postId": "2113951353987092749",
+      "styleKey": "collage:poster:pastel",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Taaruk_",
+        "postId": "2113951353987092749",
+        "visual": {
+          "title": "Pastel Power in a Smoky Suburb",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A dreamlike, retro‑futuristic fashion scene: a blonde woman in a pastel floral mini dress and knee‑high boots strides across a dusty pink neighborhood while firing an oversized rose‑adorned sci‑fi cannon. Cinematic lighting, photoreal textures, and smoky skies create a surreal editorial tableau.",
+          "originalArtwork": true
+        },
+        "authorId": "1839307754009403392",
+        "postedAt": "2026-10-24T11:10:52.000Z",
+        "followers": 13608,
+        "imageHash": "c6ccb2e26b89ac7bd769777fe07320c10fa9a43bf76fad841838c807f0e5931a",
+        "engagement": 82,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimage2onchatgptpromptcreateasurrealcinematicfashionphotographofastylishblondewomanwearingapastelpinkfloralminidresspinkkneehighbootsandfuturisticprotectiveglassesconfidentlywalkingwhileholdinganoversizedpinkscificannondecoratedwithrosesthecannonfiresadramaticburstofflamesandsmokeintothedistancesetthesceneinadreamypinksuburbanneighborhoodwithavintagepinkcarapastelpinkhousedustystreetsanddramaticsmokyskiesusesoftpastelcolorsretrofuturisticaestheticsrealistictexturescinematiclightingawideangleco"
+      }
+    },
+    {
+      "postId": "2115942008887927162",
+      "styleKey": "watercolor:poster:pastel",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Minahil42298354",
+        "postId": "2115942008887927162",
+        "visual": {
+          "title": "Split comparison: photo and storybook watercolor portrait",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "Vertical split image: right—high-resolution photo of a kneeling young woman in a pink dress hugging an orange-and-white tabby on a green lawn; left—hand-drawn colored-pencil line work with watercolor washes on textured cream paper, matching the same pose and composition.",
+          "originalArtwork": true
+        },
+        "authorId": "1829810612706168832",
+        "postedAt": "2026-10-29T23:01:01.000Z",
+        "followers": 13119,
+        "imageHash": "803542a1f3d2918fea2f07750bc669020030eb9a1dfd07913ac5347f0c98ca42",
+        "engagement": 62,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "lovecapturedinphotoandartpromptaverticalsplitscreencomparisonimagefeaturingahighresolutionphotographontherightanditsartisticcounterpartonthelefttherightsidedisplaysarealisticphotographofasmilingyoungwomanwithdarkwavyhairdressedinamodestpinkdresswithshortsleeveskneelingonavibrantgreenlawnwhiletenderlyhugginganorangeandwhitetabbycattheleftsideshowcasesahanddrawnillustrationonatexturedcreampaperbackgroundperfectlyreplicatingtheexactposesubjectandcompositionusingcoloredpencilsandwatercolorwashestotr"
+      }
+    },
+    {
+      "postId": "2115222008569155771",
+      "styleKey": "collage:poster:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Tanvir48992",
+        "postId": "2115222008569155771",
+        "visual": {
+          "title": "Vintage Lace and Tulle Reverie",
+          "usable": true,
+          "palette": "muted",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A mixed-media fashion illustration of an elegant woman seated in side profile on an antique chair. Layered collage background of aged parchment, newspaper prints and architectural engravings; charcoal linework and watercolor wash over muted sepia and warm grey tones. High-detail lace textures and ru",
+          "originalArtwork": true
+        },
+        "authorId": "1659301948175294464",
+        "postedAt": "2026-10-27T23:20:00.000Z",
+        "followers": 14104,
+        "imageHash": "6f1d469e81e193a7e589306733f4060ae316d11b44e36b47086bc1438b165460",
+        "engagement": 53,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": false,
+        "textFingerprint": "shesitsbetweenyesterdayseleganceandtomorrowsmysterypromptultradetailedvintagemixedmediafashionillustrationofanelegantwomanseatedsidewaysonaantiquewoodenchairwithacreamcushionsideprofileviewverticalcompositiononehandrestingthoughtfullyagainstherchinlegscrossedpensivegracefulposeauburnbrownhairinalooseupdowithablackfabricfloweraccessorysleekdefinedbrowssoftnudelipssmalldropearringblacksheerlacelongsleevehighnecktopwithflorallacedetailsablacktulleruffledpeplumskirtfittedblackleggingsandblackanklest"
+      }
+    },
+    {
+      "postId": "2115465196366131359",
+      "styleKey": "3d-miniature:scene:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "aniyaintel",
+        "postId": "2115465196366131359",
+        "visual": {
+          "title": "Chibi Café Break by a Mini Jeep",
+          "usable": true,
+          "palette": "muted",
+          "technique": "3d-miniature",
+          "composition": "scene",
+          "description": "Studio-quality 3D chibi character with an oversized head and expressive eyes, leaning against a small Jeep while holding a takeaway coffee cup in a sunlit café courtyard. Soft depth of field, warm sunlight, cozy wooden chairs and detailed miniature vehicle.",
+          "originalArtwork": true
+        },
+        "authorId": "2872546586",
+        "postedAt": "2026-10-28T15:26:20.000Z",
+        "followers": 4336,
+        "imageHash": "545effb9340ca1d036db8dac482e39667e299148dfbcc50162207c27d95db03e",
+        "engagement": 52,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "imageusinggptimage2onchatgptpromptacute3dchibistylecharacterleaningagainstaparkedminichibijeepwearingacleanmonochromeoutfitplaintshirtstraightfitpantsandminimalistsneakersholdingatakeawaycoffeecuprelaxedconfidentsmilebigheadexpressiveeyesmodernfadehaircutcozycafécourtyardwithwoodenchairswarmsunlightsoftdepthoffieldpixarquality3drenderplayfulyetpremiumaestheticsquareaspectrat"
+      }
+    },
+    {
+      "postId": "2113834690566308020",
+      "styleKey": "crochet:scene:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Goodmanprotocol",
+        "postId": "2113834690566308020",
+        "visual": {
+          "title": "Shanghai Crochet Weather Card",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "crochet",
+          "composition": "scene",
+          "description": "A handcrafted 3D crochet miniature diorama of Shanghai's waterfront and skyline, with tiny yarn-crafted people, market stalls, boats, and embroidered date and temperature displayed on a stitched plaque. Soft wool textures, visible stitches, and cozy autumn lighting.",
+          "originalArtwork": true
+        },
+        "authorId": "1750441389429542913",
+        "postedAt": "2026-10-24T03:27:18.000Z",
+        "followers": 12081,
+        "imageHash": "031a34bb879c89fc7f457aaee4f05f511f39c02768f990d93541f13d97642fec",
+        "engagement": 51,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "gptimage25promptcreateacharmingultradetailed3dcrochetminiatureweathercardforcitycountryfeaturingthedate24october2026andthelocaltemperaturerangeminmaxcscenetransformthedestinationintoawhimsicalhandmadeyarnworldrecreateitsmostrecognizablelandmarkstraditionalarchitecturestreetsshopsandculturaldetailsasminiatureknittedandcrochetedstructuresincludetinyyarncraftedpeopleinlocallyappropriateclothingmarketstallstreesvehiclesandeverydayactivitiescrochetaestheticeverythingshouldappearhandcraftedfromsoftwoo"
+      }
+    },
+    {
+      "postId": "2114923318344364537",
+      "styleKey": "ink-sketch:scene:pastel",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Tanvir48992",
+        "postId": "2114923318344364537",
+        "visual": {
+          "title": "Worm's-Eye Festival Dance",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "ink-sketch",
+          "composition": "scene",
+          "description": "Low-angle ink-and-watercolor illustration of a young woman dancing at an outdoor music festival. Exaggerated foreground sneaker, baggy patchwork jeans with pastel paint patches, translucent crinkled jacket, headphones and floating pastel balloons. Wet reflective ground, loose cross-hatched linework,",
+          "originalArtwork": true
+        },
+        "authorId": "1659301948175294464",
+        "postedAt": "2026-10-27T03:33:07.000Z",
+        "followers": 14104,
+        "imageHash": "338b9d119ada6c491a14e4f4287e5937069e530c7f57b2f1fa054c1ef2a1e53f",
+        "engagement": 53,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "lostinthemusicdancinglikenobodyswatchingpromptverticalinkandwatercolorillustrationdramaticlowanglewormseyeviewofayoungwomandancingatanoutdoormusicfestivalarmsstretchedwideheadtiltedbackwitheyeshalfclosedandablissfulexpressionlongwindsweptlightbrownhairflyingaroundherfacesilveroverearheadphoneslayeredchainnecklacesstackedbeadedandchainbraceletsonbothwristsshewearsanoversizedcrinkledsilvergreytranslucentjacketwithwideflowingsleevesawhitetanktopablackcrossbodyutilitybagwithstrapsandextremelybaggypa"
+      }
+    },
+    {
+      "postId": "2114363628715663450",
+      "styleKey": "3d-miniature:scene:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Goodmanprotocol",
+        "postId": "2114363628715663450",
+        "visual": {
+          "title": "Antique Study with Miniature Metropolis",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "3d-miniature",
+          "composition": "scene",
+          "description": "Photorealistic tabletop diorama of a dense, intricately crafted cityscape set inside a luxurious antique study. Warm golden lighting reveals tiny buildings, bridges, waterways, vehicles and pedestrians framed by dark wood bookshelves, globes, maps and a crystal chandelier.",
+          "originalArtwork": true
+        },
+        "authorId": "1750441389429542913",
+        "postedAt": "2026-10-25T14:29:06.000Z",
+        "followers": 12081,
+        "imageHash": "1b8b801e0ba57f1ac8d049803bc25b08f4d21026a7bba3d6a785445f3b48c97a",
+        "engagement": 48,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "gptimage25promptaspectratio45verticalportraitcreateanultradetailedphotorealisticminiaturedioramaofanentirecitycontainedinsidealuxuriousantiquestudyshowacompleteintricatelyconstructedminiaturemetropoliswithrecognizablelandmarksskyscrapersroadsbridgestinyvehiclesparksandpedestrianssurroundedbytoweringdarkwoodenbookshelvesantiqueglobesbrasstelescopesframedhistoricalmapsornatepersianrugscarvedfurnitureandamagnificentcrystalchandelierwarmgoldenlightingandsoftdaylightilluminatetheminiaturearchitecture"
+      }
+    },
+    {
+      "postId": "2114981259466420433",
+      "styleKey": "collage:poster:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Tanvir48992",
+        "postId": "2114981259466420433",
+        "visual": {
+          "title": "Emerald Reflection, Ruptured City",
+          "usable": true,
+          "palette": "muted",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A mixed-media fashion editorial portrait: a seated woman in glossy emerald satin suit beside an oval mirror showing a photoreal close-up of her face that peels away into a detailed ink-sketch of a European city; watercolor washes, blueprint lines and distressed paper texture unify the composition.",
+          "originalArtwork": true
+        },
+        "authorId": "1659301948175294464",
+        "postedAt": "2026-10-27T07:23:21.000Z",
+        "followers": 14104,
+        "imageHash": "d3e747692eb7eb2c4e430f6ddf4129d364c0890b78c4a0e565b3616334109bea",
+        "engagement": 48,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "astunningsurrealmixedmediafashioneditorialillustrationwithadoubleexposureeffectontheleftayoungwomanwithtousleddarkbrownhairinamessyloosetopbunsitscasuallyonaledgerestingherchinonherhandwithadreamythoughtfulgazelookingoffintothedistanceshehaslighthazelgreeneyessoftfrecklesnaturalpinkglossylipsandadelicatesmallearringshewearsanoversizedglossydarkemeraldgreensatinsuitwithaloosejacketwidelegtrouserswithaliquidwetlooksheenandpointedblackpatentstilettoheelsbehindheralargeovalmirrorwithathingoldenframe"
+      }
+    },
+    {
+      "postId": "2114696049617252591",
+      "styleKey": "risograph:poster:muted",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Gdgtify",
+        "postId": "2114696049617252591",
+        "visual": {
+          "title": "Retro Aerospace Legends Poster",
+          "usable": true,
+          "palette": "muted",
+          "technique": "risograph",
+          "composition": "poster",
+          "description": "A retro editorial poster in a 2x2 grid featuring four stylized aerospace figures. Flat paper-cut shapes, bold black outlines, printed-paper textures and vintage primary color accents create oversized friendly silhouettes, symbolic icon nodes, and infographic-like annotations.",
+          "originalArtwork": true
+        },
+        "authorId": "2732179914",
+        "postedAt": "2026-10-26T12:30:02.000Z",
+        "followers": 7784,
+        "imageHash": "920d5484f1a1383a11427342655eda15777ebd072fd730fff4e1bb5e4efc99fd",
+        "engagement": 47,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": false,
+        "textFingerprint": "iaskedgpt25tovisualize4aerospacelegendsthispromptstructurehasitall2x2grid169dothisfor4famousaerospaceengineersinputsubjectaretroeducationalpopillustrationflatpapercutconstructionexpressivesymboliccharactersvintageprimarycolorpaletteoversizedfriendlyshapesboldblackoutlineslightprintedpapertexturescheerfuleditorialstorytellingbexperimentalgeometrictypographyengineeredletterformsmathematicalconstructionmarksnegativespacesymbolismconcentriccircleseleganttechnicallineworkarchitecturaltypographicinteg"
+      }
+    },
+    {
+      "postId": "2114541775889088552",
+      "styleKey": "collage:poster:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "sabzar_Ai",
+        "postId": "2114541775889088552",
+        "visual": {
+          "title": "Split-Tone Cyberpunk Portrait",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "Vertical close-up poster of a woman's face split down the center into cool teal halftone left and warm cream-peach right. Bold black outlines, cross-hatching and glossy red lips sit over a layered street-poster collage background with neon signage, circuit patterns, paint drips and digital glitch te",
+          "originalArtwork": true
+        },
+        "authorId": "1576124354898800642",
+        "postedAt": "2026-10-26T02:17:00.000Z",
+        "followers": 3446,
+        "imageHash": "4902db1415ee633dd6577ab2ac241385ef144fce1aa738965201d4cb763da0fb",
+        "engagement": 43,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "halfangelhalfchaos100untouchablepromptahyperdetailedgraphicurbanpopartillustrationofawomansfaceinatightverticalcloseuprenderedinagrittycomicbookandstreetposterstyleherfaceissplitbetweentwocolortreatmentsthelefthalfincooltealslatebluetoneswithhalftonedotshadingandtherighthalfinwarmcreampeachandgoldenyellowtoneswithcrispinkoutlinesandcrosshatchingshehasdarkintensealmondshapedeyeswithheavylasheslookingdirectlyattheviewerstrongarchedbrowsadefinednoseandfullglossycrimsonredlipswithsharpwhitehighlight"
+      }
+    },
+    {
+      "postId": "2114860375245992365",
+      "styleKey": "ink-sketch:poster:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "sabzar_Ai",
+        "postId": "2114860375245992365",
+        "visual": {
+          "title": "Turquoise Corinthian — Warrior Portrait",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "ink-sketch",
+          "composition": "poster",
+          "description": "Tall vertical close-up portrait of a fierce female warrior wearing a weathered turquoise-blue Corinthian-style helmet with antique gold filigree and a black feather crest. Visible ink contour lines and cross-hatching combine with layered colored-pencil and watercolor-wash texture; electric-blue eyes",
+          "originalArtwork": true
+        },
+        "authorId": "1576124354898800642",
+        "postedAt": "2026-10-26T23:23:00.000Z",
+        "followers": 3446,
+        "imageHash": "b39043e599eb633f8f16d6cb0a78aef30db0102d0933f5ded17ca27f55a3bf8e",
+        "engagement": 36,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "shedoesntwearthearmorforprotectionshewearsitforwarpromptahyperdetailedinkandcoloredpencilillustrationofafiercefemalewarriorinatallverticalcloseupportraitdrawnonoffwhitepaperwithahandsketchedlookshewearsanornatecorinthianstylebattlehelmetinweatheredturquoiseblueenamelscratchedandchippedwithantiquegoldtrimembossedfiligreeacircularmedallionwithaspiralemblemonthebrowalongnoseguardandcheekplatesrivetedwithstudsatuftofblackfeathersrisesfromthecrestintenseelectricblueeyeswithfinelashesstaredirectlyatth"
+      }
+    },
+    {
+      "postId": "2115788096461513064",
+      "styleKey": "risograph:top-down:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "RenRose321",
+        "postId": "2115788096461513064",
+        "visual": {
+          "title": "Squirrel Untangling the Telephone",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "risograph",
+          "composition": "top-down",
+          "description": "Three-color risograph treatment with visible ink overlaps in cobalt, fluorescent pink and sunflower yellow. A cheerful red squirrel at a 1980s kitchen table, viewed from an exaggerated overhead angle, triumphantly lifts a curly handset amid chunky retro objects and an autumn window.",
+          "originalArtwork": true
+        },
+        "authorId": "1837544285417119744",
+        "postedAt": "2026-10-29T12:49:26.000Z",
+        "followers": 2272,
+        "imageHash": "5211ad4dab6a2c90ce002bd303b4ebb0510cb1774576b6784d96cf4db7647d47",
+        "engagement": 24,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "icanslowdownandstillgetthroughaiartpromptauthenticthreecolorrisographillustrationincobaltfluorescentpinkandsunfloweryellowvisibleinkoverlapandcrispprintedshapesanadorableredsquirrelata1980skitchentelephonetablecarefullyuntanglesacurlyphonecordfinallyraisingthereceiverwithatriumphantgrinautumnmorningthrougharoundwindowacornshapedbiscuitchunkyretroobjectsexaggeratedoverheadviewpointcleverloopingcompositionturningconfusionintoconnectionnoletteringornumbersstandalone45artworknowatermarkcoherentanima"
+      }
+    },
+    {
+      "postId": "2115289705851879927",
+      "styleKey": "paper-cut:poster:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "Gdgtify",
+        "postId": "2115289705851879927",
+        "visual": {
+          "title": "Decades Collage Poster",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "paper-cut",
+          "composition": "poster",
+          "description": "Tall vertical illustrated poster showing four decade-themed character-collages side by side. Each panel features an oversized friendly central figure whose body contains dense, overlapping era-specific landmarks, objects, and tiny anthropomorphic props. Playful mid-century editorial vibes with layer",
+          "originalArtwork": true
+        },
+        "authorId": "2732179914",
+        "postedAt": "2026-10-28T03:49:00.000Z",
+        "followers": 7784,
+        "imageHash": "3b13ff08cdab0ffb88dbcce665cdc4dabc1a10d205b127f13cd13c8d7824ded0",
+        "engagement": 38,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "artmovementsofdifferentdecadestesteditwithgpt25prompt4images45stunningartmovementsofdifferentdecadesinputsubjectcreateonetallverticalillustratedposteraboutsubjecttheimagemustautomaticallyreinterpretsubjectasaplayfuldensesymboliccharactercollagesemanticresearchanalyzesubjectandinfersubjecttypecityplacehistoricaleventdecadeeraculturalmovementinventionscientificeventpersonsportcountryinstitutiontechnologyfranchiseabstracttopicothertitleshortestinstantlyrecognizablenameforsubjectherochoosethestronge"
+      }
+    },
+    {
+      "postId": "2115622144348459023",
+      "styleKey": "risograph:scene:vivid",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "her19845",
+        "postId": "2115622144348459023",
+        "visual": {
+          "title": "Street Florist in Electric Blue",
+          "usable": true,
+          "palette": "vivid",
+          "technique": "risograph",
+          "composition": "scene",
+          "description": "A high-contrast risograph-style street scene: a full-body profile of a woman examining colorful blooms displayed in stacked crates against a heavily worn cobalt-blue wall with bold orange stenciled text. Thick paper grain and deep black ink shadows emphasize texture.",
+          "originalArtwork": true
+        },
+        "authorId": "1677291406757441536",
+        "postedAt": "2026-10-29T01:50:00.000Z",
+        "followers": 2045,
+        "imageHash": "2a164653b424cac2a7031e886ccfd7bc5f9fad2e7757e8ca75c786a3c11be3c5",
+        "engagement": 21,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": false,
+        "textFingerprint": "gptimagepromptacontemporaryurbanmangastyledigitalillustrationwitharisographprintaestheticafullbodyprofileviewofthemodelshestandsonastreetnexttoanoutdoorflowershopexaminingcolorfulbloomsdisplayedinindustrialplasticcratesandwoodencratesmarkedwithasiancharactersinshadesoforangeandbeigethebackgroundwallisasaturatedcobaltbluefeaturingsignsofwearscuffsandorangestencilstyletypographythepieceincorporatesaheavythickpaperandcanvastexturethegrainofanalogscreenprintinganddeepblackinkshadowsitutilizesahighco"
+      }
+    },
+    {
+      "postId": "2115427118490206293",
+      "styleKey": "watercolor:poster:pastel",
+      "observedAt": "2026-10-30T23:41:59.462Z",
+      "evidence": {
+        "author": "miratechtool",
+        "postId": "2115427118490206293",
+        "visual": {
+          "title": "Afternoon Stroll — Watercolor Travel Poster",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "watercolor",
+          "composition": "poster",
+          "description": "Delicate watercolor-and-ink poster of a young woman walking away down a sunlit Mediterranean street. Soft ink outlines, loose transparent washes, visible paper texture, climbing flowers, vintage lamp and distant buildings; airy, handmade sketchbook feel.",
+          "originalArtwork": true
+        },
+        "authorId": "1711641281921769472",
+        "postedAt": "2026-10-28T12:55:02.000Z",
+        "followers": 4583,
+        "imageHash": "036b9249f5db1406de0651cc03d753219ee5ffc8b4ac04e2795c752d85cece55",
+        "engagement": 21,
+        "observedDays": [
+          "2026-10-30"
+        ],
+        "lastObservedAt": "2026-10-30T23:41:59.462Z",
+        "firstObservedAt": "2026-10-30T23:41:59.462Z",
+        "promptAvailable": true,
+        "textFingerprint": "createdbygptimage25onpromptcreateaminimalelegantwatercolorandinkillustrationposterwithasofthandmadeartistsketchbookaestheticshowayoungwomanstandingorslowlywalkingawayfromtheviewerfullbodyvisiblewithlongnaturallyflowingdarkhairwearingmodestrelaxedneutralclothingsuchasaloosecreamshirtbeigewidelegtrousersandsimplesneakerscarryingasmallcanvastotewithdelicateflowersplaceherinapeacefuleuropeanmediterraneaninspiredstreetorcountrysidesettingwithsubtleoldarchitectureavintagestreetlampclimbingflowerssmall"
       }
     }
   ],

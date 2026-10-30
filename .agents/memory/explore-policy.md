@@ -42,7 +42,7 @@ Source-style fidelity is a product requirement, not satisfied merely by a valid 
 
 **Why:** The user flagged the earlier three X-based samples as visually unrelated to the source prompts. Subject-specific, video-only, and reference-photo-dependent prompts cannot be mechanically turned into generic maps and called faithful adaptations.
 
-**How to apply:** Preserve defining materials and composition, reject unsuitable sources, and do not invent itinerary days or stops. Compare against the actual source visual treatment before claiming fidelity. Keep older unverified samples explicitly experimental.
+**How to apply:** Preserve defining materials and composition, reject unsuitable sources, and do not invent itinerary days or stops. Prefer the original artwork as a style-only visual reference for gallery renders; replace its subject rather than copying it, and preserve native canvas proportions. Compare against the actual source visual treatment before claiming fidelity. Keep older unverified samples explicitly experimental.
 
 Keep text-only prompt revisions separate from published sample/prompt pairs until a replacement image is approved.
 
@@ -56,8 +56,8 @@ For torn-paper maps, an enlarged central horizontal reveal containing the full i
 
 **How to apply:** Preserve the prominent central reveal rather than reducing the motif to a distressed border. Disclose the enlarged opening; do not claim it preserves the original portrait proportions.
 
-Show only eight source-to-map pairs in the homepage gallery and Explore, each with the actual original X artwork and its corresponding generated itinerary image.
+Show only eight source-to-map pairs on the homepage, with fresh ranked selections first. Keep earlier approved pairs in the full Explore gallery.
 
-**Why:** The user said the other old samples were unrelated to their original prompts, wanted fewer styles, and explicitly requested eight visual before/after comparisons rather than a larger catalogue.
+**Why:** The user requested eight current styles on the homepage, then clarified that the old ones can stay in the full gallery. Each comparison must still show actual source artwork and the corresponding generated itinerary image.
 
-**How to apply:** Preserve original image attribution and save both images durably. Do not fill the eight slots with legacy unpaired samples or unrelated source art. Compare the actual source image with the generated map, not only prompt text. Keep default generator presets separate and unchanged.
+**How to apply:** Preserve original image attribution and save both images durably. Limit only the homepage selection, not the full gallery. Do not fill slots with legacy unpaired samples or unrelated source art. Compare actual source and generated images, not only prompt text. Keep default presets separate and unchanged.
