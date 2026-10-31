@@ -117,3 +117,10 @@ mtime_ms = 1792862173677
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:2ebf5738-58e8-483b-96f4-d7a4a91e5dc2/3627ecd3-c315-4444-8adb-7e776a9dd99e/83850bb5-6a9a-4bf7-9eac-ebb3acfd90fe"
 storage_version_token = "1792862196596473"
 content_type = "image/png"
+
+[[outputs]]
+id = "R01NELUWWIzRJ18K0SARM"
+uri = "file://artifacts/jourika-demo/public/audio/bg_music.mp3"
+type = "audio"
+title = "bg music"
+description = "Generated music: Cute playful indie-pop instrumental for a whimsical travel-map app demo. Pizzicato strings, glockenspiel, ukulele, soft claps, warm bass, 104 BPM. Bouncy short intro, a fun lift at 1…"

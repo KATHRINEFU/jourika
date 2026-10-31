@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/jourika-demo/"
+title = "Jourika — Product Demo"
+description = "A 30-second animated Jourika product demo featuring multiple illustrated map styles, location calibration, an animated itinerary route, and shareable map formats."
+version = "1.0.0"
+id = "artifacts/jourika-demo"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/jourika-demo/" ]
+localPort = 25274
+
+[services.development]
+run = "pnpm --filter @workspace/jourika-demo run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jourika-demo", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/jourika-demo/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25274"
+BASE_PATH = "/jourika-demo/"
