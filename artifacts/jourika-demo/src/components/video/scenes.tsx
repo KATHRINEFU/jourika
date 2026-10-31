@@ -1,4 +1,6 @@
-import { motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { motion, type TargetAndTransition } from 'framer-motion';
+import { useSceneTimer } from '@/lib/video';
 
 const B = import.meta.env.BASE_URL;
 export const MAP = (id: string) => `${B}maps/jourika-video-explore-pair-${id}.webp`;
@@ -18,6 +20,9 @@ const INK = '#3b3632';
 const FOREST = '#3d6153';
 const DAY = ['#d6402f', '#7b4bb3', '#2a9d8f'];
 const spring = { type: 'spring' as const, stiffness: 320, damping: 18 };
+const EASE_IN_OUT: [number, number, number, number] = [0.7, 0, 0.3, 1];
+// Scene exit targets carry their own transition; this framer-motion build's Target typing omits it.
+const exitTo = (t: Record<string, unknown>) => t as TargetAndTransition;
 const display = { fontFamily: 'var(--font-display)' };
 
 const DAYS = [
@@ -31,7 +36,7 @@ export function ItineraryScene() {
   let n = 0;
   return (
     <motion.div className="absolute inset-0 paper-bg grain overflow-hidden"
-      initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }}>
+      initial={{ opacity: 1 }} exit={exitTo({ opacity: 0, transition: { duration: 0.35 } })}>
       <div className="absolute" style={{ left: '7vw', top: '24vh', ...display, color: INK }}>
         {['One trip.', 'Any style.'].map((w, i) => (
           <motion.div key={w} style={{ fontSize: '10vmin', lineHeight: 1.05, fontWeight: 700, fontStyle: i ? 'italic' : 'normal', color: i ? RUST : INK }}
@@ -81,7 +86,7 @@ export function CalibrationScene() {
   return (
     <motion.div className="absolute inset-0 overflow-hidden" style={{ background: '#f3ece0' }}
       initial={{ clipPath: 'circle(0% at 70% 40%)' }} animate={{ clipPath: 'circle(150% at 70% 40%)' }}
-      exit={{ clipPath: 'circle(0% at 50% 50%)', transition: { duration: 0.55, ease: [0.7, 0, 0.3, 1] } }}
+      exit={exitTo({ clipPath: 'circle(0% at 50% 50%)', transition: { duration: 0.55, ease: EASE_IN_OUT } })}
       transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}>
       <motion.svg viewBox="0 0 100 56.25" className="absolute inset-0 w-full h-full"
         initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: 'easeOut' }}>
@@ -130,58 +135,117 @@ export function CalibrationScene() {
   );
 }
 
-/* ---------- Shot 3: style morphs ---------- */
-const STYLES: [keyof typeof IDS, string, string][] = [
-  ['crochet', 'Crochet miniature', '#d6402f'],
-  ['watercolor', 'Ink & watercolor', '#2a6f8f'],
-  ['paper', 'Paper-cut waves', '#1f5f5b'],
-  ['sketch', 'Vintage sketchbook', '#b5852a'],
-  ['poster', 'Fashion poster', '#7b4bb3'],
-  ['antique', 'Antique study', '#6b4f3a'],
+/* ---------- Shot 3: X feed (right) -> generated itineraries (left) ---------- */
+const SRC = (id: string) => `${B}sources/${id}.webp`;
+const STYLES: [keyof typeof IDS, string, string, string, number, number][] = [
+  ["crochet", "Crochet miniature", "#d6402f", "Goodmanprotocol", 25, 2],
+  ["watercolor", "Ink & watercolor", "#2a6f8f", "Tanvir48992", 31, 4],
+  ["paper", "Paper-cut waves", "#1f5f5b", "BeanieBlossom", 69, 8],
+  ["sketch", "Vintage sketchbook", "#b5852a", "Taaruk_", 61, 2],
+  ["poster", "Fashion poster", "#7b4bb3", "hey_am_cherry", 139, 8],
+  ["antique", "Antique study", "#6b4f3a", "Goodmanprotocol", 21, 1],
 ];
 const STEP = 1.05;
+// Single shared phase: style i is "active" from AT(i). Feed scroll settles, ring + tag, arrow,
+// map iris (+0.15) and label (+0.5) all derive from this one function and the same STYLES index.
+const AT = (i: number) => i * STEP;
+const POST = 46; // vh per post in feed
+
+function XGlyph({ size, color }: { size: string; color: string }) {
+  return <span style={{ display: "inline-block", width: size, height: size, background: color, WebkitMask: `url(${B}social/jourika-social-x.svg) center/contain no-repeat`, mask: `url(${B}social/jourika-social-x.svg) center/contain no-repeat` }} />;
+}
+
+const PHASE_EVENTS_KEYS = STYLES.map((_, i) => i).slice(1);
 
 export function StylesScene() {
+  // ONE shared active-style phase drives both halves: the feed scroll + spotted ring (right),
+  // the connector arrow, the tint, and the generated map + label (left).
+  const [phase, setPhase] = useState(0);
+  const events = useMemo(() => PHASE_EVENTS_KEYS.map((i) => ({ time: AT(i) * 1000, callback: () => setPhase(i) })), []);
+  useSceneTimer(events);
+  const on = (i: number) => phase >= i;
   return (
-    <motion.div className="absolute inset-0 overflow-hidden" style={{ background: '#f6d9c9' }}
-      initial={{ clipPath: 'circle(0% at 50% 50%)' }} animate={{ clipPath: 'circle(120% at 50% 50%)' }}
-      exit={{ opacity: 0, transition: { duration: 0.3 } }} transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}>
+    <motion.div className="absolute inset-0 overflow-hidden" style={{ background: "#f6d9c9" }}
+      initial={{ clipPath: "circle(0% at 50% 50%)" }} animate={{ clipPath: "circle(120% at 50% 50%)" }}
+      exit={exitTo({ opacity: 0, transition: { duration: 0.3 } })} transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}>
       {STYLES.map(([, , c], i) => (
-        <motion.div key={c} className="absolute inset-0" style={{ background: c }}
-          initial={{ opacity: 0 }} animate={{ opacity: i === 0 ? 0.18 : [0, 0.18] }} transition={{ delay: i * STEP, duration: 0.3 }} />
+        <motion.div key={c} className="absolute inset-y-0 left-0" style={{ background: c, width: "50vw" }}
+          initial={{ opacity: i === 0 ? 0.2 : 0 }} animate={{ opacity: on(i) ? 0.2 : 0 }} transition={{ duration: 0.3 }} />
       ))}
-      <div className="absolute paper-bg" style={{ inset: 0, opacity: 0.25 }} />
-      {/* fanned polaroids on the left */}
-      {STYLES.slice(0, 5).map(([k], i) => (
-        <motion.img key={'fan' + k} src={MAP(IDS[k])} className="absolute rounded-[1vmin] object-cover"
-          style={{ left: `${5 + i * 3.2}vw`, top: '30vh', width: '15vh', height: '20vh', border: '0.8vmin solid #fffdf8', boxShadow: '0 1vmin 2.5vmin rgba(60,30,20,.25)' }}
-          initial={{ opacity: 0, scale: 2.4, x: '30vw', rotate: 0 }}
-          animate={{ opacity: 1, scale: 1, x: 0, rotate: -14 + i * 7, y: i % 2 ? '3vh' : 0 }}
-          transition={{ ...spring, delay: (i + 1) * STEP + 0.1 }} />
-      ))}
-      {/* center stage: each map irises in over the last */}
-      <div className="absolute" style={{ left: '50%', top: '50%', width: '64vh', height: '86vh', transform: 'translate(-50%,-50%)' }}>
+      <div className="absolute inset-y-0 right-0 paper-bg" style={{ width: "50vw", background: "#efe6d8" }} />
+      <div className="absolute paper-bg" style={{ inset: 0, opacity: 0.2 }} />
+
+      {/* LEFT HALF: generated itineraries iris in, synced to the post spotted on the right */}
+      <div className="absolute" style={{ left: "25vw", top: "52%", width: "60vh", height: "80vh", transform: "translate(-50%,-50%)" }}>
         {STYLES.map(([k, label, c], i) => (
           <motion.div key={k} className="absolute inset-0"
-            initial={{ clipPath: i ? 'circle(0% at 50% 50%)' : 'circle(80% at 50% 50%)', rotate: i ? -8 : 0, scale: i ? 0.9 : 1 }}
-            animate={{ clipPath: 'circle(80% at 50% 50%)', rotate: i % 2 ? 1.5 : -1.5, scale: 1 }}
-            transition={{ delay: i * STEP, duration: 0.6, ease: [0.3, 1.3, 0.4, 1] }}>
-            <img src={MAP(IDS[k])} className="w-full h-full object-cover rounded-[2vmin]" style={{ border: '1vmin solid #fffdf8', boxShadow: '0 2vmin 5vmin rgba(60,30,20,.3)' }} />
-            <motion.div className="absolute rounded-full" style={{ left: '-4vmin', bottom: '8vh', background: c, color: '#fffdf8', fontSize: '2.8vmin', fontWeight: 700, padding: '1.2vmin 2.6vmin', boxShadow: '0 0.6vmin 0 rgba(0,0,0,.2)' }}
-              initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: -6 }} transition={{ ...spring, delay: i * STEP + 0.35 }}>
+            initial={{ clipPath: i ? "circle(0% at 100% 50%)" : "circle(80% at 50% 50%)", rotate: i ? -6 : 0, scale: i ? 0.9 : 1 }}
+            animate={on(i) ? { clipPath: "circle(150% at 100% 50%)", rotate: i % 2 ? 1.5 : -1.5, scale: 1 } : undefined}
+            transition={{ delay: 0.15, duration: 0.6, ease: [0.3, 1.3, 0.4, 1] }}>
+            <img src={MAP(IDS[k])} className="w-full h-full object-cover rounded-[2vmin]" style={{ border: "1vmin solid #fffdf8", boxShadow: "0 2vmin 5vmin rgba(60,30,20,.3)" }} />
+            <motion.div className="absolute rounded-full" style={{ left: "-3vmin", bottom: "7vh", background: c, color: "#fffdf8", fontSize: "2.8vmin", fontWeight: 700, padding: "1.2vmin 2.6vmin", boxShadow: "0 0.6vmin 0 rgba(0,0,0,.2)", whiteSpace: "nowrap" }}
+              initial={{ scale: 0, rotate: -20 }} animate={on(i) ? { scale: 1, rotate: -6 } : undefined} transition={{ ...spring, delay: 0.5 }}>
               {label}
             </motion.div>
           </motion.div>
         ))}
       </div>
-      <motion.div className="absolute" style={{ right: '5vw', top: '26vh', width: '24vw', color: INK }}
+      <motion.div className="absolute" style={{ left: "4vw", top: "5vh", color: INK }}
+        initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <div style={{ fontSize: "2vmin", letterSpacing: "0.3em", fontWeight: 700, color: FOREST }}>YOUR KYOTO, RESTYLED</div>
+      </motion.div>
+
+      {/* connector arrow between halves, re-fires on each phase */}
+      <motion.div key={"arr" + phase} className="absolute rounded-full flex items-center justify-center"
+        style={{ left: "47.2vw", top: "48vh", width: "5.6vmin", height: "5.6vmin", background: STYLES[phase][2], color: "#fffdf8", fontSize: "3.2vmin", fontWeight: 700, boxShadow: "0 0.6vmin 1.4vmin rgba(0,0,0,.2)" }}
+        initial={{ scale: 0, x: "6vw" }} animate={{ scale: [0, 1.2, 1, 1, 0], x: ["6vw", "0vw", "-1vw", "-1vw", "-2vw"] }}
+        transition={{ duration: STEP, times: [0, 0.25, 0.4, 0.85, 1] }}>&larr;</motion.div>
+
+      {/* RIGHT HALF: phone scrolling X */}
+      <motion.div className="absolute" style={{ left: "54vw", top: "6vh", width: "44vh", height: "88vh" }}
+        initial={{ y: "20vh", rotate: 6, opacity: 0 }} animate={{ y: 0, rotate: 2, opacity: 1 }} transition={{ ...spring, stiffness: 240, delay: 0.1 }}>
+        <div className="absolute inset-0 rounded-[5vh]" style={{ background: "#1d1b1a", boxShadow: "0 3vmin 6vmin rgba(40,25,15,.35)" }} />
+        <div className="absolute overflow-hidden rounded-[4vh]" style={{ inset: "1.4vh", background: "#fbf8f3" }}>
+          <div className="absolute left-0 right-0 top-0 flex items-center justify-between" style={{ height: "7vh", padding: "0 2.4vh", background: "#fbf8f3", zIndex: 2, borderBottom: "0.15vh solid #e8dfd2" }}>
+            <span style={{ fontSize: "1.6vh", color: "#8a7a68", fontWeight: 600 }}>For you</span>
+            <XGlyph size="2.8vh" color={INK} />
+            <span style={{ fontSize: "1.6vh", color: "#8a7a68", fontWeight: 600 }}>Trending</span>
+          </div>
+          <motion.div className="absolute left-0 right-0" style={{ top: "7vh" }}
+            initial={{ y: "0vh" }} animate={{ y: `${-phase * POST}vh` }} transition={{ duration: 0.45, ease: EASE_IN_OUT }}>
+            {[...STYLES, STYLES[0]].map(([k, , c, handle, likes, reposts], i) => (
+              <div key={i} className="relative" style={{ height: `${POST}vh`, padding: "1.8vh 2.2vh", borderBottom: "0.15vh solid #e8dfd2" }}>
+                <div className="flex items-center" style={{ gap: "1vh" }}>
+                  <div className="rounded-full flex items-center justify-center" style={{ width: "4vh", height: "4vh", background: c, color: "#fffdf8", fontWeight: 700, fontSize: "1.8vh" }}>{handle[0].toUpperCase()}</div>
+                  <div style={{ fontSize: "1.7vh", fontWeight: 700, color: INK }}>@{handle}</div>
+                </div>
+                <div className="relative" style={{ marginTop: "1.2vh", height: "31vh" }}>
+                  <img src={SRC(IDS[k])} className="w-full h-full object-cover rounded-[1.6vh]" />
+                  {i < STYLES.length && (
+                    <motion.div className="absolute rounded-[1.6vh]" style={{ inset: "-0.6vh", border: `0.6vh solid ${c}` }}
+                      initial={{ opacity: 0, scale: 1.08 }} animate={on(i) ? { opacity: 1, scale: 1 } : undefined} transition={{ ...spring, delay: i ? 0.4 : 0 }} />
+                  )}
+                  {i < STYLES.length && (
+                    <motion.div className="absolute rounded-full" style={{ right: "1vh", top: "1vh", background: c, color: "#fffdf8", fontSize: "1.5vh", fontWeight: 700, padding: "0.5vh 1.2vh" }}
+                      initial={{ scale: 0 }} animate={on(i) ? { scale: 1 } : undefined} transition={{ ...spring, delay: i ? 0.5 : 0.1 }}>spotted</motion.div>
+                  )}
+                </div>
+                <div className="flex" style={{ gap: "2.4vh", marginTop: "1.2vh", fontSize: "1.6vh", color: "#7a6d63", fontFamily: "JetBrains Mono" }}>
+                  <span>&#9825; {likes}</span><span>&#8634; {reposts}</span>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </motion.div>
+      <motion.div className="absolute" style={{ left: "81vw", top: "22vh", width: "16vw", color: INK }}
         initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4, ...spring }}>
-        <div style={{ fontSize: '2vmin', letterSpacing: '0.3em', fontWeight: 700, color: FOREST }}>TRENDING ON X</div>
-        <div style={{ ...display, fontSize: '6.6vmin', fontWeight: 700, lineHeight: 1.02, marginTop: '1vmin' }}>Same Kyoto.<br /><span style={{ color: RUST, fontStyle: 'italic' }}>New look.</span></div>
-        <div style={{ fontSize: '2.4vmin', marginTop: '2vmin', color: '#6d5f55' }}>Styles spotted in public posts, adapted to your itinerary.</div>
-        <div className="flex" style={{ gap: '1vmin', marginTop: '2.4vmin' }}>
-          {['emerging', 'popular post', 'candidate'].map((t, i) => (
-            <motion.span key={t} className="rounded-full" style={{ border: `0.25vmin solid ${FOREST}`, fontSize: '1.9vmin', padding: '0.5vmin 1.4vmin', color: FOREST, fontWeight: 600 }}
+        <div style={{ fontSize: "2vmin", letterSpacing: "0.3em", fontWeight: 700, color: FOREST }}>TRENDING ON X</div>
+        <div style={{ ...display, fontSize: "5.4vmin", fontWeight: 700, lineHeight: 1.02, marginTop: "1vmin" }}>Scroll.<br />Spot.<br /><span style={{ color: RUST, fontStyle: "italic" }}>Restyle.</span></div>
+        <div style={{ fontSize: "2.1vmin", marginTop: "2vmin", color: "#6d5f55" }}>Styles from public posts, redrawn for your trip.</div>
+        <div className="flex flex-wrap" style={{ gap: "0.8vmin", marginTop: "2vmin" }}>
+          {["emerging", "popular post", "candidate"].map((t, i) => (
+            <motion.span key={t} className="rounded-full" style={{ border: `0.25vmin solid ${FOREST}`, fontSize: "1.7vmin", padding: "0.4vmin 1.2vmin", color: FOREST, fontWeight: 600 }}
               initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, delay: 1.6 + i * 0.3 }}>{t}</motion.span>
           ))}
         </div>
@@ -204,7 +268,7 @@ const pathOf = (pts: [number, number][]) => 'M' + pts.map(([x, y]) => `${x},${(y
 export function RouteScene() {
   return (
     <motion.div className="absolute inset-0 paper-bg overflow-hidden"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.4 } }} transition={{ duration: 0.25 }}>
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={exitTo({ opacity: 0, scale: 0.9, transition: { duration: 0.4 } })} transition={{ duration: 0.25 }}>
       <motion.div className="absolute" style={{ left: '50%', top: '50%', width: '67vh', height: '89vh', x: '-50%', y: '-50%' }}
         initial={{ scale: 1.25, rotate: -4 }} animate={{ scale: [1.25, 1, 1.06], rotate: [-4, 0, 0] }} transition={{ duration: 6.9, times: [0, 0.12, 1] }}>
         <img src={MAP(IDS.crochet)} className="w-full h-full object-cover rounded-[2vmin]" style={{ border: '1vmin solid #fffdf8', boxShadow: '0 2vmin 5vmin rgba(60,30,20,.3)' }} />
@@ -253,17 +317,33 @@ export function RouteScene() {
 const FRAMES: [string, number, number, number][] = [
   ['1:1', 34, 34, -6], ['3:4', 33, 44, 2], ['4:3', 44, 33, 7],
 ];
+const SOCIAL: [string, string, string][] = [
+  ['jourika-social-wechat.svg', 'WeChat', '#07c160'],
+  ['jourika-social-x.svg', 'X', '#14171a'],
+  ['jourika-social-instagram.svg', 'Instagram', 'linear-gradient(45deg,#f9a03f,#e1306c 55%,#833ab4)'],
+];
 export function ShareScene() {
   return (
     <motion.div className="absolute inset-0 overflow-hidden" style={{ background: '#24343a' }}
       initial={{ clipPath: 'inset(50% 0 50% 0)' }} animate={{ clipPath: 'inset(0% 0 0% 0)' }} transition={{ duration: 0.5, ease: [0.7, 0, 0.2, 1] }}
-      exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+      exit={exitTo({ opacity: 0, transition: { duration: 0.3 } })}>
       <motion.div className="absolute inset-0"
         animate={{ y: [0, 0, '-100vh'] }} transition={{ duration: 3.6, times: [0, 0.8, 1], ease: [0.7, 0, 0.3, 1] }}>
         <motion.div className="absolute w-full text-center" style={{ top: '7vh', ...display, fontSize: '7.5vmin', fontWeight: 700, color: '#faf6ef' }}
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, ...spring }}>
           Ready to <span style={{ color: '#f2a07f', fontStyle: 'italic' }}>share.</span>
         </motion.div>
+        <div className="absolute w-full flex items-center justify-center" style={{ top: "20vh", gap: "2.4vw" }}>
+          {SOCIAL.map(([f, name, bg], i) => (
+            <motion.div key={f} className="flex items-center rounded-full" style={{ gap: "1.2vmin", background: "#fffdf8", padding: "1vmin 2.4vmin 1vmin 1vmin", boxShadow: "0 1vmin 2vmin rgba(0,0,0,.3)" }}
+              initial={{ scale: 0, rotate: -14, y: "4vh" }} animate={{ scale: 1, rotate: [-6, 4, -3][i], y: 0 }} transition={{ ...spring, delay: 1.5 + i * 0.22 }}>
+              <span className="rounded-full flex items-center justify-center" style={{ width: "6vmin", height: "6vmin", background: bg }}>
+                <span style={{ width: "3.4vmin", height: "3.4vmin", background: "#fffdf8", WebkitMask: `url(${B}social/${f}) center/contain no-repeat`, mask: `url(${B}social/${f}) center/contain no-repeat` }} />
+              </span>
+              <span style={{ fontWeight: 700, fontSize: "2.6vmin", color: INK }}>{name}</span>
+            </motion.div>
+          ))}
+        </div>
         <div className="absolute flex items-end justify-center w-full" style={{ bottom: '9vh', gap: '4vw' }}>
           {FRAMES.map(([label, w, h, r], i) => (
             <motion.div key={label} className="relative" initial={{ y: '60vh', rotate: r * 3 }} animate={{ y: 0, rotate: r }} transition={{ ...spring, stiffness: 200, delay: 0.2 + i * 0.25 }}>
