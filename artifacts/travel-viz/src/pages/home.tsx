@@ -1169,7 +1169,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background pb-20">
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/40">
-        <div className="container max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="container max-w-5xl mx-auto px-4 py-4 flex flex-wrap gap-y-3 justify-between items-center">
           <div className="flex items-center gap-2">
             <Compass className="w-7 h-7 text-primary animate-jourika-compass" />
             <img
@@ -1180,7 +1180,7 @@ export default function Home() {
               data-testid="img-header-logo"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="order-3 flex w-full flex-wrap items-center justify-end gap-2 sm:order-none sm:ml-auto sm:mr-2 sm:w-auto">
             <Link
               href="/explore"
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
@@ -1189,13 +1189,13 @@ export default function Home() {
               <Compass className="w-4 h-4" />
               Explore
             </Link>
-            <Languages className="w-4 h-4 text-muted-foreground" />
+            <Languages className="hidden sm:block w-4 h-4 text-muted-foreground" />
             <Select
               value={language}
               onValueChange={(val) => setLanguage(val as LanguageCode)}
             >
               <SelectTrigger
-                className="h-9 w-[140px]"
+                className="h-9 w-[100px] sm:w-[140px]"
                 data-testid="select-language"
               >
                 <SelectValue />
@@ -1212,18 +1212,19 @@ export default function Home() {
                 ))}
               </SelectContent>
             </Select>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setFeedbackOpen(true)}
-              aria-label={language === "zh" ? "发送反馈" : "Send feedback"}
-              title={language === "zh" ? "发送反馈" : "Send feedback"}
-              data-testid="button-open-feedback"
-              className="h-9 w-9"
-            >
-              <MessageSquare className="w-4 h-4" />
-            </Button>
           </div>
+            <Button
+              variant="default"
+              size="default"
+              onClick={() => setFeedbackOpen(true)}
+              aria-label={language === "zh" ? "意见反馈" : "Give feedback"}
+              title={language === "zh" ? "意见反馈" : "Give feedback"}
+              data-testid="button-open-feedback"
+              className="order-2 min-h-10 shrink-0 gap-2 rounded-full px-3 font-semibold shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-offset-2 sm:order-none"
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden="true" />
+              <span>{language === "zh" ? "意见反馈" : "Give feedback"}</span>
+            </Button>
         </div>
       </header>
 
