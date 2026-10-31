@@ -64,7 +64,7 @@ export async function seedCuratedGallery() {
       logger.info({ style: style.slug }, "Generating curated itinerary sample");
       const image = await generateImageBuffer(
         `${SAMPLE_LAYOUT}\n\nSAMPLE ITINERARY:\n${SAMPLE_ITINERARY}\n\n${claim.adaptedPrompt}`,
-        "1536x1024", "medium", { maxRetries: 0, timeout: 300000 },
+        "1536x1152", "medium", { maxRetries: 0, timeout: 300000 },
       );
       if (!image.length) throw new Error("Image generation returned no image.");
       const objectPath = await storeSample(id, image);

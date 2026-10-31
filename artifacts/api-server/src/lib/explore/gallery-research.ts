@@ -112,7 +112,7 @@ export async function prepareFreshGalleryRound(): Promise<GalleryDraft[]> {
             author: candidate.author, postedAt: candidate.post.created_at! }],
         } satisfies TrendEvidence;
         const draft: GalleryDraft = { postId, candidate, adapted, originalPath, sourceHash: photo.hash,
-          originalPhotoUrl: candidate.imageUrl!, size: "1536x1024", evidence, selectedAt };
+          originalPhotoUrl: candidate.imageUrl!, size: "1536x1152", evidence, selectedAt };
         await writeFile(cache, JSON.stringify(draft, null, 2));
         drafts.push(draft);
         logger.info({ postId, title: adapted.title, engagement: candidate.score }, "Fresh source adaptation prepared");

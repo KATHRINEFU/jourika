@@ -739,7 +739,7 @@ export default function Home() {
     saveItineraryDraft({ itinerary, source: itinerarySource });
   }, [itinerary, itinerarySource]);
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
-  const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1024");
+  const [imageSize, setImageSize] = useState<GenerateItineraryRequestImageSize>("1536x1152");
 
   const [currentResult, setCurrentResult] = useState<{ imageBase64: string; styleId?: string; styleName: string; title?: string | null; createdAt: string; id: string; itinerary: string } | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{ base64: string; alt: string } | null>(null);
@@ -1370,25 +1370,17 @@ export default function Home() {
                     className="justify-start flex-wrap"
                     data-testid="toggle-image-size"
                   >
-                    <ToggleGroupItem value="1536x1024" aria-label="Landscape" className="px-4 flex items-center gap-1.5">
+                    <ToggleGroupItem value="1536x1152" aria-label="Landscape 4:3" className="px-4 flex items-center gap-1.5">
                       <span>{t.landscape}</span>
-                      <span className="text-[10px] opacity-60 font-mono">3:2</span>
+                      <span className="text-[10px] opacity-60 font-mono">4:3</span>
                     </ToggleGroupItem>
                     <ToggleGroupItem value="1024x1024" aria-label="Square" className="px-4 flex items-center gap-1.5">
                       <span>{t.square}</span>
                       <span className="text-[10px] opacity-60 font-mono">1:1</span>
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="1024x1536" aria-label="Portrait" className="px-4 flex items-center gap-1.5">
-                      <span>{t.portrait}</span>
-                      <span className="text-[10px] opacity-60 font-mono">2:3</span>
-                    </ToggleGroupItem>
                     <ToggleGroupItem value="1152x1536" aria-label="Portrait 3:4" className="px-4 flex items-center gap-1.5">
                       <span>{t.portrait}</span>
                       <span className="text-[10px] opacity-60 font-mono">3:4</span>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="864x1536" aria-label="Portrait 9:16" className="px-4 flex items-center gap-1.5">
-                      <span>{t.portrait}</span>
-                      <span className="text-[10px] opacity-60 font-mono">9:16</span>
                     </ToggleGroupItem>
                   </ToggleGroup>
                 </div>

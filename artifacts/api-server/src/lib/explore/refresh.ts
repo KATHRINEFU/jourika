@@ -88,7 +88,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
           await updateRun({ imageAttempts: attempts });
           const image = await generateImageBuffer(
             `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${adapted.adaptedPrompt}\n\nFINAL CHECK: Draw a complete itinerary map, not the unrelated source subject. Geography and legibility override decoration.`,
-            "1536x1024", "medium", { maxRetries: 0, timeout: 300000 },
+            "1536x1152", "medium", { maxRetries: 0, timeout: 300000 },
           );
           if (!image.length) throw new Error("Image generation returned no image.");
           const quality = await reviewGeneratedMap(image,

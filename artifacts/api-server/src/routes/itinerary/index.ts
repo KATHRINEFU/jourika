@@ -72,7 +72,7 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
     return;
   }
 
-  const { itinerary, styleId, language = "en", imageSize = "1536x1024", source } = parsed.data;
+  const { itinerary, styleId, language = "en", imageSize = "1536x1152", source } = parsed.data;
 
   let style: Style | undefined;
   try {

@@ -286,17 +286,15 @@ export const GenerateItineraryRequestLanguage = {
 } as const;
 
 /**
- * Output image size (default 1536x1024 landscape)
+ * Output image size — square 1:1, portrait 3:4, or landscape 4:3 (default 1536x1152 landscape)
  */
 export type GenerateItineraryRequestImageSize =
   (typeof GenerateItineraryRequestImageSize)[keyof typeof GenerateItineraryRequestImageSize];
 
 export const GenerateItineraryRequestImageSize = {
   "1024x1024": "1024x1024",
-  "1536x1024": "1536x1024",
-  "1024x1536": "1024x1536",
   "1152x1536": "1152x1536",
-  "864x1536": "864x1536",
+  "1536x1152": "1536x1152",
 } as const;
 
 /**
@@ -317,7 +315,7 @@ export interface GenerateItineraryRequest {
   styleId: string;
   /** UI language preference */
   language?: GenerateItineraryRequestLanguage;
-  /** Output image size (default 1536x1024 landscape) */
+  /** Output image size — square 1:1, portrait 3:4, or landscape 4:3 (default 1536x1152 landscape) */
   imageSize?: GenerateItineraryRequestImageSize;
   /** How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed/edited it themselves. Optional; defaults to `manual` server-side. */
   source?: GenerateItineraryRequestSource;

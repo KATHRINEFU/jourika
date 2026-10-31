@@ -52,9 +52,9 @@ import { RevealScreen, type RevealLabels } from "@/components/RevealScreen";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const IMAGE_SIZES = [
-  { id: "1536x1024", label: "Landscape", labelCn: "横版", icon: "📐" },
+  { id: "1536x1152", label: "Landscape 4:3", labelCn: "横版 4:3", icon: "📐" },
   { id: "1024x1024", label: "Square", labelCn: "方形", icon: "⬛" },
-  { id: "1024x1536", label: "Portrait", labelCn: "竖版", icon: "📱" },
+  { id: "1152x1536", label: "Portrait 3:4", labelCn: "竖版 3:4", icon: "📱" },
 ] as const;
 
 const LOADING_MESSAGES_EN = [
@@ -84,7 +84,7 @@ export default function HomeScreen() {
 
   const [itinerary, setItinerary] = useState("");
   const [selectedStyleId, setSelectedStyleId] = useState<string>("");
-  const [selectedSize, setSelectedSize] = useState<string>("1536x1024");
+  const [selectedSize, setSelectedSize] = useState<string>("1536x1152");
   const [resultImage, setResultImage] = useState<{ base64: string; id: string; styleId: string; styleName: string; title?: string | null; prompt: string; itinerary: string } | null>(null);
   const [fullScreenVisible, setFullScreenVisible] = useState(false);
   const [revealVisible, setRevealVisible] = useState(false);
@@ -149,7 +149,7 @@ export default function HomeScreen() {
           itinerary: itinerary.trim(),
           styleId: selectedStyleId,
           language,
-          imageSize: selectedSize as "1024x1024" | "1536x1024" | "1024x1536",
+          imageSize: selectedSize as "1024x1024" | "1536x1152" | "1152x1536",
         },
       });
 
@@ -910,7 +910,7 @@ export default function HomeScreen() {
                 width: SCREEN_WIDTH - 0,
                 height: undefined,
                 aspectRatio: (() => {
-                  const [w, h] = (resultImage.id ? "1536x1024" : "1024x1024").split("x").map(Number);
+                  const [w, h] = selectedSize.split("x").map(Number);
                   return w / h;
                 })(),
                 maxHeight: Dimensions.get("window").height * 0.8,

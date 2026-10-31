@@ -30,7 +30,7 @@ type Adaptation = NonNullable<Awaited<ReturnType<typeof adaptPrompt>>>;
 export type GalleryDraft = {
   postId: string; candidate: Candidate; adapted: Adaptation;
   originalPath: string; sourceHash: string; originalPhotoUrl: string;
-  size: "1536x1024" | "864x1536" | "1152x1536";
+  size: "1024x1024" | "1536x1152" | "1152x1536" | "1536x1024" | "864x1536";
   reuseId?: string;
   evidence?: TrendEvidence;
   selectedAt?: string;
@@ -233,9 +233,12 @@ async function generate(alternateOnly = false, freshRound = false) {
           bytes: (await getSampleFile(draft.originalPath).download())[0],
           mime: (await getSampleFile(draft.originalPath).getMetadata())[0].contentType || "image/jpeg",
         } : undefined;
+        // Preserve historical manifest hashes, but never generate a retired ratio.
+        const outputSize = draft.size === "1024x1024" ? "1024x1024"
+          : draft.size === "1536x1024" || draft.size === "1536x1152" ? "1536x1152" : "1152x1536";
         const image = await generateImageBuffer(
           `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${draft.adapted.adaptedPrompt}\n\nPreserve the specified composition and visual materials. All itinerary stops must appear; no invented stops. Use the supplied canvas proportions.${freshRound ? "\nThe supplied artwork is a visual STYLE reference only, not itinerary data. Replace its subject completely with the required map, preserving its defining materials, composition, palette and marks. Do not copy people, source text, signatures or watermarks. Make the full itinerary fit naturally within the composition." : ""}`,
-          draft.size, "medium", { maxRetries: 0, timeout: 300000, referenceImage });
+          outputSize, "medium", { maxRetries: 0, timeout: 300000, referenceImage });
         if (!image.length) throw new Error("Empty generated image");
         await writeFile(`${workDir}/map-${draft.postId}.png`, image);
         objectPath = await storeSample(claimId, image);

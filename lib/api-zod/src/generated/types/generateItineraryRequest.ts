@@ -16,7 +16,7 @@ export interface GenerateItineraryRequest {
   styleId: string;
   /** UI language preference */
   language?: GenerateItineraryRequestLanguage;
-  /** Output image size (default 1536x1024 landscape) */
+  /** Output image size — square 1:1, portrait 3:4, or landscape 4:3 (default 1536x1152 landscape) */
   imageSize?: GenerateItineraryRequestImageSize;
   /** How the itinerary was authored — `quick_start` if the onboarding wizard auto-drafted it, `manual` if the user typed/edited it themselves. Optional; defaults to `manual` server-side. */
   source?: GenerateItineraryRequestSource;

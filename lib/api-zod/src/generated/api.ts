@@ -295,9 +295,11 @@ export const GenerateItineraryImageBody = zod.object({
     .optional()
     .describe("UI language preference"),
   imageSize: zod
-    .enum(["1024x1024", "1536x1024", "1024x1536", "1152x1536", "864x1536"])
+    .enum(["1024x1024", "1152x1536", "1536x1152"])
     .optional()
-    .describe("Output image size (default 1536x1024 landscape)"),
+    .describe(
+      "Output image size — square 1:1, portrait 3:4, or landscape 4:3 (default 1536x1152 landscape)",
+    ),
   source: zod
     .enum(["quick_start", "manual"])
     .optional()
