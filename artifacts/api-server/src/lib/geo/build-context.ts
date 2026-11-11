@@ -412,11 +412,10 @@ export function buildGeoContext(
       lines.push(`- Bounding box: ${extremes.join("; ")}`);
     }
 
-    // Named left/right/top/bottom anchors. Image models (including
-    // gpt-image-2) reliably mirror east↔west when given only abstract
-    // compass words, so we pin the actual extreme PLACES to concrete image
-    // edges. Naming a real place ("X must be on the left edge") is far more
-    // robust than "west is on the left". This is the strongest single guard
+    // Named left/right/top/bottom anchors. Image models can mirror east↔west
+    // when given only abstract compass words, so pin actual extreme places to
+    // concrete image edges. Naming a real place ("X must be on the left
+    // edge") is more robust than "west is on the left". This helps guard
     // against the map being flipped horizontally.
     const anchors: string[] = [];
     if (westStop !== eastStop) {

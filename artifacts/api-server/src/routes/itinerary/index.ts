@@ -87,9 +87,9 @@ itineraryRouter.post("/itinerary/generate", async (req, res) => {
     return;
   }
 
-  // gpt-image-2 generations regularly take 100-250s, which exceeds the
-  // ~90s idle-timeout on the public-facing reverse proxy. Flush 200 OK
-  // headers immediately and trickle a whitespace byte every 20s to keep the
+  // Image generations can exceed the ~90s idle-timeout on the public-facing
+  // reverse proxy. Flush 200 OK headers immediately and trickle a whitespace
+  // byte every 20s to keep the
   // connection alive. Leading whitespace is valid JSON, so the final body
   // still parses cleanly on the client. Errors after headers are flushed
   // are returned as a 200 body containing an `{ error, message }` envelope

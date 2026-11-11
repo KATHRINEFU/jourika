@@ -212,7 +212,7 @@ async function generate(alternateOnly = false, freshRound = false) {
     };
     const evidence = { kind: "user-authorized-prompt-preview", authorizedAt: new Date().toISOString(),
       sourceStyleId: existing?.id || id, imageAttempts: draft.reuseId ? 0 : 1, retries: 0,
-      model: "gpt-image-2", size: draft.size, quality: "medium", galleryPair,
+      model: "gpt-image-2.6-sunburst", size: draft.size, quality: "medium", galleryPair,
       ...(freshRound ? { inputMode: "source-artwork-style-reference" } : {}),
       previousObjectPath: existing?.objectPath || "", previousAdaptedPrompt: existing?.adaptedPrompt || "" };
     // Durable per-source claim BEFORE any paid image call. Failed/interrupted calls never retry.
@@ -228,7 +228,7 @@ async function generate(alternateOnly = false, freshRound = false) {
         objectPath = existing.objectPath;
         review = { humanApproved: true, note: "Previously approved torn-paper sample, reused without regeneration." };
       } else {
-        if (!process.env.OPENAI_API_KEY) throw new Error("Direct GPT Image 2 connection required");
+        if (!process.env.OPENAI_API_KEY) throw new Error("Direct GPT Image 2.6 connection required");
         const referenceImage = freshRound ? {
           bytes: (await getSampleFile(draft.originalPath).download())[0],
           mime: (await getSampleFile(draft.originalPath).getMetadata())[0].contentType || "image/jpeg",

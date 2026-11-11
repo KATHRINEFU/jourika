@@ -25,19 +25,21 @@ export const openai = new OpenAI({
 });
 
 /**
- * `imageClient` is used specifically for image generation. When a
- * user-provided `OPENAI_API_KEY` is present we call OpenAI directly with
- * `gpt-image-2` via the Images endpoint; otherwise we fall back to the
- * Replit AI Integrations proxy with `gpt-image-1`, since the proxy does
- * not allowlist gpt-image-2.
+ * GPT Image 2.6 is called directly via the Images endpoint. The Replit AI
+ * Integrations proxy does not list this model, so image requests must not
+ * silently fall back to a different model.
  */
-const useDirectOpenAI = Boolean(process.env.OPENAI_API_KEY);
-const imageClient = useDirectOpenAI
+const directImageClient = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : openai;
-const directImageModel = "gpt-image-2";
-const proxyImageModel = "gpt-image-1";
-const imageModel = useDirectOpenAI ? directImageModel : proxyImageModel;
+  : null;
+const imageModel = "gpt-image-2.6-sunburst";
+
+function getImageClient(): OpenAI {
+  if (!directImageClient) {
+    throw new Error("GPT Image 2.6 generation requires the direct OpenAI connection.");
+  }
+  return directImageClient;
+}
 
 export type ImageSize = "1024x1024" | "1152x1536" | "1536x1152";
 export type ImageQuality = "low" | "medium" | "high" | "auto";
@@ -48,21 +50,15 @@ export async function generateImageBuffer(
   quality: ImageQuality = "medium",
   options?: { maxRetries?: number; timeout?: number; referenceImage?: { bytes: Buffer; mime: string } }
 ): Promise<Buffer> {
-  // Default `quality` is "medium" — the model's `auto` setting biases toward
-  // "high", which makes a single image take 100–250 s on gpt-image-2.
-  // "medium" typically returns in 30–60 s with only modest detail loss for
-  // poster-style illustrations like ours; "low" is ~5× faster than "high".
+  const imageClient = getImageClient();
   if (!["1024x1024", "1152x1536", "1536x1152"].includes(size)) {
     throw new Error("Only 1:1, 3:4, and 4:3 image sizes are supported.");
-  }
-  if (!useDirectOpenAI && size !== "1024x1024") {
-    throw new Error("3:4 and 4:3 generation requires the direct GPT Image 2 connection.");
   }
   const { referenceImage, ...requestOptions } = options ?? {};
   const parameters = {
     model: imageModel,
     prompt,
-    // GPT Image 2 accepts custom dimensions; this SDK predates those sizes.
+    // GPT Image 2.6 accepts custom dimensions; this SDK predates those sizes.
     size: size as OpenAI.Images.ImageGenerateParams["size"],
     quality,
   };
@@ -82,6 +78,7 @@ export async function editImages(
   prompt: string,
   outputPath?: string
 ): Promise<Buffer> {
+  const imageClient = getImageClient();
   const images = await Promise.all(
     imageFiles.map((file) =>
       toFile(fs.createReadStream(file), file, {
@@ -91,7 +88,7 @@ export async function editImages(
   );
 
   const response = await imageClient.images.edit({
-    model: useDirectOpenAI ? directImageModel : proxyImageModel,
+    model: imageModel,
     image: images,
     prompt,
   });
