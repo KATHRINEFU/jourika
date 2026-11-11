@@ -19,7 +19,8 @@ function load(relative, imports, globals = {}) {
   return context.exports;
 }
 
-function worker({ imageFails = false, noPrompts = false, searchFails = false, qualityFails = false, sameStyle = false } = {}) {
+function worker({ imageFails = false, noPrompts = false, searchFails = false, qualityFails = false, sameStyle = false,
+  terminalWriteFailures = 0, beforeResearch, clock = Date } = {}) {
   const runs = [], styles = [], manualRuns = [];
   const table = (name) => Object.assign({ table: name }, Object.fromEntries([
     "day", "status", "startedAt", "discoveryRetries", "imageAttempts", "generated", "postId", "id", "score", "discoveredAt",
@@ -33,7 +34,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     and: (...p) => (row) => p.every((fn) => fn(row)),
     or: (...p) => (row) => p.some((fn) => fn(row)),
     desc: (key) => key,
-    sql: () => (row) => row.discoveryRetries + 1,
+    sql: (_text, key) => (row) => row[key] + 1,
   };
   const db = {
     insert: (t) => ({
@@ -56,13 +57,16 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
           let updated;
           const apply = () => {
             if (updated) return updated;
+            if (changes.finishedAt && terminalWriteFailures-- > 0) {
+              throw Object.assign(new Error("terminating connection due to administrator command"), { code: "57P01" });
+            }
             updated = rows(t).filter(predicate);
             for (const row of updated) {
               for (const [key, value] of Object.entries(changes)) row[key] = typeof value === "function" ? value(row) : value;
             }
             return updated;
           };
-          return { then: (resolve) => Promise.resolve(apply()).then(resolve), returning: async () => apply() };
+          return { then: (resolve, reject) => Promise.resolve().then(apply).then(resolve, reject), returning: async () => apply() };
         },
       }),
     }),
@@ -84,6 +88,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   const ranking = load("trend-ranking.ts", {});
   const refresh = load("refresh.ts", {
     "./gallery-pairs": load("gallery-pairs.ts", {}),
+    "./run-recovery": load("run-recovery.ts", { "node:timers/promises": { setTimeout: async () => {} } }),
     "./sample-image-url": load("sample-image-url.ts", {}),
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
     "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable, exploreManualRunsTable: manualTable },
@@ -107,6 +112,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     "./sample-storage": { storeSample: async (id) => `/test/${id}.png` },
     "./research": {
       collectStyleResearch: async () => {
+        await beforeResearch?.(runs);
         if (searchFails) throw new x.XAccessError(403, "client-not-enrolled");
         return { published: [], eligible: Array.from({ length: 8 }, (_, i) => ({
           candidate: { post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i },
@@ -121,7 +127,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     "./research-budget": { RESEARCH_LIMITS: { imageAttempts: 3 }, reserveResearchCall: async () => {},
       ResearchBudgetError: class ResearchBudgetError extends Error {} },
     "./visual-review": { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async () => ({ pass: !qualityFails }) },
-  });
+  }, { Date: clock });
   return { refresh, runs, styles, manualRuns, get imageCalls() { return imageCalls; }, get sourceCalls() { return sourceCalls; } };
 }
 
@@ -133,6 +139,96 @@ test("hard limit: three image attempts; concurrent daily claims do not duplicate
   assert.equal(w.styles.filter((s) => s.status === "ready").length, 3);
   assert.equal(await w.refresh.refreshExplore(true, true), "already-attempted");
   assert.equal(w.imageCalls, 3);
+});
+
+test("interrupted zero-image claims become errors, preserve counters, and permit only an explicit retry", async () => {
+  const w = worker({ noPrompts: true });
+  w.runs.push({ day: w.refresh.utcDay(), status: "running", imageAttempts: 0, generated: 0,
+    discoveryRetries: 0, searchRequests: 1, xRequests: 1,
+    startedAt: new Date(Date.now() - 46 * 60 * 1000) });
+  assert.equal(await w.refresh.refreshExplore(true), "already-attempted");
+  assert.equal(w.runs[0].status, "error");
+  assert.equal(w.runs[0].xRequests, 1);
+  assert.equal(w.runs[0].searchRequests, 1);
+  assert.equal(w.imageCalls, 0);
+  assert.equal(await w.refresh.refreshExplore(true, true), "started");
+  assert.equal(w.runs[0].discoveryRetries, 1);
+  assert.equal(w.runs[0].status, "success");
+});
+
+test("interrupted paid runs keep their budget and cannot be retried", async () => {
+  const w = worker();
+  w.runs.push({ day: w.refresh.utcDay(), status: "running", imageAttempts: 1, generated: 1,
+    discoveryRetries: 0, startedAt: new Date(Date.now() - 46 * 60 * 1000) });
+  assert.equal(await w.refresh.refreshExplore(true, true), "already-attempted");
+  assert.equal(w.runs[0].status, "partial");
+  assert.equal(w.runs[0].imageAttempts, 1);
+  assert.equal(w.runs[0].generated, 1);
+  assert.equal(w.imageCalls, 0);
+});
+
+test("an expired worker cannot reserve an image or overwrite a replacement claim", async () => {
+  const w = worker({ beforeResearch: (runs) => {
+    runs[0].startedAt = new Date(Date.now() + 1000);
+  } });
+  await w.refresh.refreshExplore(true);
+  assert.equal(w.imageCalls, 0);
+  assert.equal(w.runs[0].imageAttempts, 0);
+  assert.equal(w.runs[0].status, "running");
+});
+
+test("a worker reaching its deadline cannot spend an image attempt", async () => {
+  const RealDate = Date;
+  let now = Date.now();
+  class Clock extends RealDate {
+    constructor(value) { super(value === undefined ? now : value); }
+    static now() { return now; }
+  }
+  const w = worker({ clock: Clock, beforeResearch: () => { now += 46 * 60 * 1000; } });
+  await w.refresh.refreshExplore(true);
+  assert.equal(w.imageCalls, 0);
+  assert.equal(w.runs[0].imageAttempts, 0);
+  assert.equal(await w.refresh.refreshExplore(true), "already-attempted");
+  assert.equal(w.runs[0].status, "error");
+});
+
+test("transient database disconnects retry only the status write, not discovery or images", async () => {
+  const w = worker({ searchFails: true, terminalWriteFailures: 1 });
+  await w.refresh.refreshExplore(true);
+  assert.equal(w.runs[0].status, "error");
+  assert.ok(w.runs[0].finishedAt);
+  assert.equal(w.imageCalls, 0);
+  assert.equal(w.runs[0].discoveryRetries, 0);
+});
+
+test("the direct X path uses a bounded request and never falls back after an X error", async () => {
+  let calls = 0;
+  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {
+    ReplitConnectors: class { constructor() { throw new Error("must not use connector fallback"); } },
+  } }, {
+    process: { env: { X_BEARER_TOKEN: "unit-test-placeholder" } },
+    fetch: async (url, init) => {
+      calls++;
+      assert.equal(new URL(url).origin, "https://api.x.com");
+      assert.ok(init.signal instanceof AbortSignal);
+      assert.equal(init.headers.Authorization, "Bearer unit-test-placeholder");
+      return { ok: false, status: 402, json: async () => ({}) };
+    },
+  });
+  await assert.rejects(x.xRequest("/2/tweets/search/recent?query=art"), (e) => e instanceof x.XAccessError && e.status === 402);
+  assert.equal(calls, 1);
+});
+
+test("deployment identity failure produces an actionable error without leaking internal credentials", async () => {
+  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {
+    ReplitConnectors: class { async proxy() { throw new Error("Could not mint an audience-scoped deployment identity."); } },
+  } });
+  await assert.rejects(x.xRequest("/2/tweets/search/recent?query=art"), (e) => {
+    assert.ok(e instanceof x.XConnectionError);
+    assert.equal(e.reason, "identity");
+    assert.match(x.publicFailure(e), /production X connector/);
+    return true;
+  });
 });
 
 test("failed images consume the limit, are unpublished, and cannot be retried by admin", async () => {

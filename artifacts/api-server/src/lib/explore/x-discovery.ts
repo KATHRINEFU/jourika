@@ -41,15 +41,40 @@ export class XAccessError extends Error {
   }
 }
 
+export class XConnectionError extends Error {
+  constructor(public readonly reason: "identity" | "timeout" | "unavailable", cause: unknown) {
+    super(`X connection failed (${reason})`, { cause });
+    this.name = "XConnectionError";
+  }
+}
+
 export async function xRequest(path: string, beforeRequest?: () => Promise<void>): Promise<XResponse> {
   await beforeRequest?.();
-  const connectors = new ReplitConnectors();
-  const response = await connectors.proxy("x", path, { method: "GET" });
-  if (!response.ok) {
-    const problem = await response.json().catch(() => null) as { reason?: string } | null;
-    throw new XAccessError(response.status, problem?.reason);
+  if (!path.startsWith("/2/") || path.includes("\\")) throw new Error("Invalid X API path");
+  const signal = AbortSignal.timeout(30_000);
+  try {
+    // A direct server-side connection avoids the deployment identity mint
+    // required by legacy Replit connectors. Never expose this key to clients,
+    // and never retry through another connection after a provider rejection.
+    const response = process.env.X_BEARER_TOKEN
+      ? await fetch(`https://api.x.com${path}`, {
+        method: "GET", signal,
+        headers: { Authorization: `Bearer ${process.env.X_BEARER_TOKEN}` },
+      })
+      : await new ReplitConnectors().proxy("x", path, { method: "GET", signal });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null) as { reason?: string } | null;
+      throw new XAccessError(response.status, problem?.reason);
+    }
+    return await response.json() as XResponse;
+  } catch (error) {
+    if (error instanceof XAccessError) throw error;
+    const message = error && typeof error === "object" && "message" in error ? String(error.message) : "";
+    const reason = signal.aborted ? "timeout"
+      : /audience-scoped deployment identity|Replit identity token not found/.test(message) ? "identity"
+      : "unavailable";
+    throw new XConnectionError(reason, error);
   }
-  return await response.json() as XResponse;
 }
 
 export function postText(post: XPost): string {
@@ -134,6 +159,13 @@ export async function promptSources(candidate: Candidate, beforeRequest?: () => 
 }
 
 export function publicFailure(error: unknown): string {
+  if (error instanceof XConnectionError) {
+    if (error.reason === "identity")
+      return "The production X connector could not authenticate with Replit. Configure a direct X API connection or restore the deployment connector identity. Existing samples are kept.";
+    if (error.reason === "timeout")
+      return "The X request timed out. Existing samples are kept; an admin can retry discovery if no image was attempted.";
+    return "The X connection is temporarily unavailable. Existing samples are kept.";
+  }
   if (error instanceof XAccessError) {
     if (error.reason === "client-not-enrolled")
       return "X denied the App's API enrollment/access. Check the App's connected Project, API access and saved connection; token regeneration alone may not fix it.";

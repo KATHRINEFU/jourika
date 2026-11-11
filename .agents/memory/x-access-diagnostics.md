@@ -19,3 +19,9 @@ When X's Project Access UI offers moving an existing App and explicitly says its
 **Why:** Moving the App to Pay Per Use with the same saved credential changed the rejection from enrollment/access denial to `402 credits depleted`. Token regeneration was not necessary to reach the new Project's billing check.
 
 **How to apply:** Treat `402 credits depleted` as the current billing blocker, not as another callback or token setup failure. Obtain the user's funding decision; do not add credits or make repeated paid requests automatically.
+
+Distinguish deployment identity failures from X credential failures, and do not assume a newer connector client inherits existing connections.
+
+**Why:** The legacy X connection was visible through the v2 SDK but not through v3 discovery. Production failed while minting a Replit deployment identity, before reaching X; the newer SDK retained that legacy identity path. Neither token regeneration nor a package upgrade alone establishes that production authentication works.
+
+**How to apply:** Check safe connection metadata and the production error stage. Never forward raw renewal credentials or copy connector tokens into app code to bypass identity checks. If a direct X API connection is needed, obtain its bearer token through the secure Secrets flow and verify it separately before claiming production is fixed.

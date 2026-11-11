@@ -5,7 +5,7 @@ import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/im
 import { batchProcess } from "@workspace/integrations-openai-ai-server/batch";
 import { logger } from "../logger";
 import { adaptPrompt, SAMPLE_ITINERARY, SAMPLE_LAYOUT } from "./adapt-prompt";
-import { promptSources, publicFailure, XAccessError } from "./x-discovery";
+import { promptSources, publicFailure, XAccessError, XConnectionError } from "./x-discovery";
 import { storeSample } from "./sample-storage";
 import { collectStyleResearch, readObservations, storeObservation } from "./research";
 import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
@@ -13,6 +13,7 @@ import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./res
 import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
 import { sampleImageUrl } from "./sample-image-url";
 import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
+import { RUN_STALE_MS, persistRunResult } from "./run-recovery";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
@@ -27,19 +28,49 @@ export function nextRefreshDate(now = new Date()) {
   return next;
 }
 
-async function processRun(day: string, manual = false, recoveryPostIds?: string[]) {
+class RunOwnershipLostError extends Error {}
+
+// Expire abandoned claims in the database, not just in the public response.
+// Never clear spent counters or automatically restart interrupted paid work.
+async function recoverInterruptedRuns() {
+  const cutoff = new Date(Date.now() - RUN_STALE_MS);
+  const stale = await db.select().from(exploreRunsTable)
+    .where(and(eq(exploreRunsTable.status, "running"), lt(exploreRunsTable.startedAt, cutoff)));
+  for (const run of stale) {
+    await persistRunResult(() => db.update(exploreRunsTable).set({
+      status: run.generated ? "partial" : "error",
+      message: "The refresh was interrupted. Existing samples and spent budgets are kept. An admin may retry discovery only if no image was attempted.",
+      finishedAt: new Date(),
+    }).where(and(eq(exploreRunsTable.day, run.day), eq(exploreRunsTable.status, "running"),
+      lt(exploreRunsTable.startedAt, cutoff))));
+  }
+}
+
+async function processRun(day: string, manual = false, recoveryPostIds?: string[], startedAt = new Date()) {
   const imageLimit = manual ? 1 : DAILY_LIMIT;
   type RunUpdate = Partial<Pick<typeof exploreRunsTable.$inferInsert,
     "status" | "message" | "generated" | "imageAttempts" | "finishedAt">>;
-  const updateRun = (values: RunUpdate) => manual
-    ? db.update(exploreManualRunsTable).set(values).where(eq(exploreManualRunsTable.day, day))
-    : db.update(exploreRunsTable).set(values).where(eq(exploreRunsTable.day, day));
+  const table = manual ? exploreManualRunsTable : exploreRunsTable;
+  const owned = () => and(eq(table.day, day), eq(table.status, "running"), eq(table.startedAt, startedAt));
+  const updateRun = (values: RunUpdate) => persistRunResult(() =>
+    db.update(table).set(values).where(owned()));
+  const reserveImageAttempt = async () => {
+    // Fencing the claim by its start timestamp prevents an old worker resuming
+    // after recovery from spending or overwriting a newer worker's result.
+    const [claim] = await db.update(table).set({
+      imageAttempts: sql`${table.imageAttempts} + 1`,
+    }).where(and(owned(), lt(table.imageAttempts, imageLimit),
+      gt(table.startedAt, new Date(Date.now() - RUN_STALE_MS))))
+      .returning({ imageAttempts: table.imageAttempts });
+    if (!claim) throw new RunOwnershipLostError("Refresh expired or image budget exhausted");
+    return claim.imageAttempts;
+  };
   let generated = 0;
   let attempts = 0;
   let failed = 0;
   let stopped = false;
   try {
-    if (!process.env.OPENAI_API_KEY) throw new Error("Explore requires the existing direct GPT Image 2 connection.");
+    if (!process.env.OPENAI_API_KEY) throw new Error("Explore requires the existing direct GPT Image 2.6 connection.");
     const research = await collectStyleResearch(day, manual ? {
       recoveryPostIds,
       onSelected: recoveryPostIds ? undefined : async (ids) => {
@@ -84,8 +115,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         try {
           // Reserve the QA slot before spending on an image.
           await reserveResearchCall(day, "analysis");
-          attempts++;
-          await updateRun({ imageAttempts: attempts });
+          attempts = await reserveImageAttempt();
           const image = await generateImageBuffer(
             `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${adapted.adaptedPrompt}\n\nFINAL CHECK: Draw a complete itinerary map, not the unrelated source subject. Geography and legibility override decoration.`,
             "1536x1152", "medium", { maxRetries: 0, timeout: 300000 },
@@ -116,7 +146,8 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         logger.warn({ err: error, postId: candidate.post.id }, "Explore candidate failed");
         // Stop external calls after an access/rate-limit failure instead of
         // repeatedly hitting the same broken provider for later candidates.
-        if (error instanceof XAccessError || error instanceof ResearchBudgetError) {
+        if (error instanceof XAccessError || error instanceof XConnectionError ||
+          error instanceof ResearchBudgetError || error instanceof RunOwnershipLostError) {
           stopped = true;
           throw error;
         }
@@ -133,6 +164,10 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
       finishedAt: new Date(),
     });
   } catch (error) {
+    if (error instanceof RunOwnershipLostError) {
+      logger.warn({ day, manual }, "Explore worker stopped after its claim expired");
+      return;
+    }
     logger.error({ err: error }, "Explore daily refresh failed");
     await updateRun({
       status: generated ? "partial" : "error",
@@ -147,6 +182,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
 // this, after operator authorization. Daily search/analysis limits still apply.
 export async function runOneTimeExploreTest(recoveryPostIds?: string[]) {
   const day = utcDay();
+  const startedAt = new Date();
   await db.insert(exploreRunsTable).values({ day, status: "success",
     message: "Daily budget ledger initialized by an authorized manual test." }).onConflictDoNothing();
   const [daily] = await db.select().from(exploreRunsTable).where(eq(exploreRunsTable.day, day));
@@ -158,24 +194,28 @@ export async function runOneTimeExploreTest(recoveryPostIds?: string[]) {
       throw new Error("Recovery must use at most four sources from this completed test.");
     }
     const [claim] = await db.update(exploreManualRunsTable).set({
-      status: "running", recoveryAttempts: sql`${exploreManualRunsTable.recoveryAttempts} + 1`,
+      status: "running", startedAt, recoveryAttempts: sql`${exploreManualRunsTable.recoveryAttempts} + 1`,
     }).where(and(eq(exploreManualRunsTable.day, day), eq(exploreManualRunsTable.status, existing.status),
       eq(exploreManualRunsTable.imageAttempts, 0), lt(exploreManualRunsTable.recoveryAttempts, 1))).returning();
     if (!claim) throw new Error("Recovery was already used, or an image was already attempted; no further calls allowed.");
   } else {
-    const [claim] = await db.insert(exploreManualRunsTable).values({ day }).onConflictDoNothing().returning();
+    const [claim] = await db.insert(exploreManualRunsTable).values({ day, startedAt }).onConflictDoNothing().returning();
     if (!claim) throw new Error("The authorized one-image test was already claimed today; it will not be repeated.");
   }
-  await processRun(day, true, recoveryPostIds);
+  await processRun(day, true, recoveryPostIds, startedAt);
   const [result] = await db.select().from(exploreManualRunsTable).where(eq(exploreManualRunsTable.day, day));
   return result;
 }
 
 export async function refreshExplore(wait = false, retryDiscovery = false): Promise<"started" | "running" | "already-attempted"> {
   const day = utcDay();
+  await recoverInterruptedRuns();
+  // Explicit millisecond precision is important: JS Date cannot round-trip a
+  // PostgreSQL default timestamp's microseconds for the fencing comparison.
+  const startedAt = new Date();
   // A unique calendar-day row is also the cross-instance lock. Never repeat a
   // paid run after a restart or concurrent request.
-  const [claim] = await db.insert(exploreRunsTable).values({ day })
+  const [claim] = await db.insert(exploreRunsTable).values({ day, startedAt })
     .onConflictDoNothing().returning();
   if (!claim) {
     const [existing] = await db.select().from(exploreRunsTable).where(eq(exploreRunsTable.day, day));
@@ -185,7 +225,7 @@ export async function refreshExplore(wait = false, retryDiscovery = false): Prom
     // Only before ANY image attempts; bounded to 2 discovery retries/day and
     // a 60s cooldown. Atomic compare/update prevents concurrent retries.
     const [retry] = await db.update(exploreRunsTable).set({
-      status: "running", message: null, finishedAt: null, startedAt: new Date(),
+      status: "running", message: null, finishedAt: null, startedAt,
       discoveryRetries: sql`${exploreRunsTable.discoveryRetries} + 1`,
     }).where(and(
       eq(exploreRunsTable.day, day), eq(exploreRunsTable.status, "error"),
@@ -194,7 +234,7 @@ export async function refreshExplore(wait = false, retryDiscovery = false): Prom
     )).returning();
     if (!retry) return "already-attempted";
   }
-  const work = processRun(day);
+  const work = processRun(day, false, undefined, startedAt);
   if (wait) await work;
   else void work.catch((err) => logger.error({ err }, "Explore worker could not persist its result"));
   return "started";
@@ -212,7 +252,7 @@ export async function getExploreFeed() {
   ))
     .orderBy(desc(exploreRunsTable.day)).limit(1);
   const interrupted = latest?.status === "running" &&
-    Date.now() - latest.startedAt.getTime() > 45 * 60 * 1000;
+    Date.now() - latest.startedAt.getTime() > RUN_STALE_MS;
   const publishedKeys = new Set(styles.flatMap((style) => {
     const evidence = style.evidence as { styleKey?: string } | null;
     return evidence?.styleKey ? [evidence.styleKey] : [];
