@@ -14,11 +14,11 @@ An explicitly requested one-time starter-gallery generation batch or manual disc
 
 **How to apply:** Require explicit bounded authorization for extra manual image attempts. Preserve evidence, object-storage references, and spent-call ledgers when transferring results. Import Explore data additively, except for explicitly approved replacements matching the exact old image/prompt revision; never overwrite newer production edits or lower counters. Schema synchronization belongs to Publish, not custom production DDL.
 
-Autonomous sample generation must cap paid attempts, including failures, and use a durable cross-instance claim. Recovery from a provider-access failure may retry discovery only before any paid image attempts.
+Autonomous sample generation must cap paid attempts, including failures, and use a durable cross-instance claim. Admin-only discovery recovery may retry failed or incomplete runs only before any paid image attempts, within existing retry/cooldown limits, and while daily research budget remains; never reset spent counters.
 
 **Why:** Public traffic, restarts, and multiple server instances must not multiply a once-daily generation budget.
 
-**How to apply:** Do not replace the daily database claim with an in-memory flag or enable automatic image retries when expanding Explore.
+**How to apply:** Do not replace the daily database claim with an in-memory flag or enable automatic image retries when expanding Explore. A malformed AI adaptation response may get one explicitly budgeted repair request; if it remains invalid, skip that candidate without starting image generation.
 
 Do not silently change the main website's publishing compute type to guarantee background scheduling.
 

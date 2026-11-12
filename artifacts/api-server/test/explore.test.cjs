@@ -23,7 +23,8 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   terminalWriteFailures = 0, beforeResearch, clock = Date } = {}) {
   const runs = [], styles = [], manualRuns = [];
   const table = (name) => Object.assign({ table: name }, Object.fromEntries([
-    "day", "status", "startedAt", "discoveryRetries", "imageAttempts", "generated", "postId", "id", "score", "discoveredAt",
+    "day", "status", "startedAt", "discoveryRetries", "imageAttempts", "generated", "searchRequests", "xRequests",
+    "analysisRequests", "postId", "id", "score", "discoveredAt",
   ].map((key) => [key, key])));
   const runTable = table("runs"), styleTable = table("styles"), manualTable = table("manual");
   const rows = (t) => t.table === "runs" ? runs : t.table === "manual" ? manualRuns : styles;
@@ -44,6 +45,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
             const data = rows(t);
             if (data.some((r) => t !== styleTable ? r.day === v.day : r.postId === v.postId)) return [];
             const row = { status: t !== styleTable ? "running" : "pending", imageAttempts: 0, discoveryRetries: 0,
+              generated: 0, searchRequests: 0, xRequests: 0, analysisRequests: 0,
               startedAt: new Date(), discoveredAt: new Date(), ...v };
             data.push(row);
             return [row];
@@ -124,7 +126,9 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
       readObservations: async () => [],
     },
     "./trend-ranking": ranking,
-    "./research-budget": { RESEARCH_LIMITS: { imageAttempts: 3 }, reserveResearchCall: async () => {},
+    "./research-budget": { RESEARCH_LIMITS: {
+      imageAttempts: 3, searchRequests: 2, totalXRequests: 12, analysisCalls: 28,
+    }, reserveResearchCall: async () => {},
       ResearchBudgetError: class ResearchBudgetError extends Error {} },
     "./visual-review": { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async () => ({ pass: !qualityFails }) },
   }, { Date: clock });
@@ -144,7 +148,7 @@ test("hard limit: three image attempts; concurrent daily claims do not duplicate
 test("interrupted zero-image claims become errors, preserve counters, and permit only an explicit retry", async () => {
   const w = worker({ noPrompts: true });
   w.runs.push({ day: w.refresh.utcDay(), status: "running", imageAttempts: 0, generated: 0,
-    discoveryRetries: 0, searchRequests: 1, xRequests: 1,
+    discoveryRetries: 0, searchRequests: 1, xRequests: 1, analysisRequests: 0,
     startedAt: new Date(Date.now() - 46 * 60 * 1000) });
   assert.equal(await w.refresh.refreshExplore(true), "already-attempted");
   assert.equal(w.runs[0].status, "error");
@@ -165,6 +169,25 @@ test("interrupted paid runs keep their budget and cannot be retried", async () =
   assert.equal(w.runs[0].imageAttempts, 1);
   assert.equal(w.runs[0].generated, 1);
   assert.equal(w.imageCalls, 0);
+});
+
+test("an incomplete zero-image run can retry only when daily search budget remains", async () => {
+  const w = worker();
+  w.runs.push({ day: w.refresh.utcDay(), status: "partial", imageAttempts: 0, generated: 0,
+    discoveryRetries: 0, searchRequests: 1, xRequests: 1, analysisRequests: 1,
+    startedAt: new Date(Date.now() - 120000) });
+  assert.equal(await w.refresh.refreshExplore(true, true), "started");
+  assert.equal(w.runs[0].discoveryRetries, 1);
+  assert.equal(w.runs[0].imageAttempts, 3);
+  assert.equal(w.imageCalls, 3);
+
+  const exhausted = worker();
+  exhausted.runs.push({ day: exhausted.refresh.utcDay(), status: "partial", imageAttempts: 0, generated: 0,
+    discoveryRetries: 0, searchRequests: 2, xRequests: 9, analysisRequests: 23,
+    startedAt: new Date(Date.now() - 120000) });
+  assert.equal(await exhausted.refresh.refreshExplore(true, true), "already-attempted");
+  assert.equal(exhausted.runs[0].discoveryRetries, 0);
+  assert.equal(exhausted.imageCalls, 0);
 });
 
 test("an expired worker cannot reserve an image or overwrite a replacement claim", async () => {
@@ -267,7 +290,7 @@ test("prompt adaptation rejects invented original prompts", async () => {
   const sources = [{ id: "123", text: "Here is a published prompt with enough words for an actual illustration technique." }];
   const make = (originalPrompt, metadata = {}) => load("adapt-prompt.ts", {
     "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
-      create: async () => ({ choices: [{ message: { content: JSON.stringify({
+      create: async (_request) => ({ choices: [{ message: { content: JSON.stringify({
         usable: true, sourceId: "123", originalPrompt, title: "Paper", description: "Layered paper map",
          sourceMedium: "static-image", requiresReferenceImage: false,
          preservedFeatures: ["Layered paper", "Soft lighting"], adaptationNotes: "Transfer the treatment, not the subject.",
@@ -275,6 +298,7 @@ test("prompt adaptation rejects invented original prompts", async () => {
         ...metadata,
       }) } }] }),
     } } } },
+    "../logger": { logger: { warn() {} } },
   });
   assert.equal(await make("A fabricated prompt that is definitely not present in the source post.").adaptPrompt(sources), null);
   assert.ok(await make(sources[0].text).adaptPrompt(sources));
@@ -286,6 +310,46 @@ test("prompt adaptation rejects invented original prompts", async () => {
   assert.equal(await make(sources[0].text, { requiresReferenceImage: true }).adaptPrompt(sources), null);
   assert.equal(await make(sources[0].text, { preservedFeatures: [] }).adaptPrompt(sources), null);
   assert.equal(await make(sources[0].text, { preservedFeatures: ["Lost central torn-paper composition", "Soft lighting"] }).adaptPrompt(sources), null);
+});
+
+test("missing adaptation fields get one budgeted schema-repair attempt, then reject cleanly", async () => {
+  const sources = [{ id: "123", text: "Here is a published prompt with enough words for an actual illustration technique." }];
+  const valid = {
+    usable: true, sourceId: "123", originalPrompt: sources[0].text, title: "Paper", description: "Layered paper map",
+    sourceMedium: "static-image", requiresReferenceImage: false,
+    preservedFeatures: ["Layered paper", "Soft lighting"],
+    adaptationNotes: "Transfer the treatment, not the subject.",
+    adaptedPrompt: "Layered paper. Soft lighting. " + "Adapted illustrated travel itinerary map styling with readable labels and every stop included. ".repeat(2),
+  };
+  let calls = 0, budgetClaims = 0;
+  const api = load("adapt-prompt.ts", {
+    "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
+      create: async (request) => {
+        calls++;
+        assert.equal(request.response_format.type, "json_schema");
+        assert.equal(request.response_format.json_schema.strict, true);
+        return { choices: [{ message: { content: JSON.stringify(calls === 1
+          ? Object.fromEntries(Object.entries(valid).filter(([key]) => key !== "adaptedPrompt"))
+          : valid) } }] };
+      },
+    } } } },
+    "../logger": { logger: { warn() {} } },
+  });
+  const adapted = await api.adaptPrompt(sources, undefined, async () => { budgetClaims++; });
+  assert.equal(adapted.adaptedPrompt, valid.adaptedPrompt);
+  assert.equal(calls, 2);
+  assert.equal(budgetClaims, 2, "each model attempt reserves its own analysis slot");
+
+  calls = 0; budgetClaims = 0;
+  const invalid = load("adapt-prompt.ts", {
+    "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
+      create: async () => { calls++; return { choices: [{ message: { content: "{\"usable\":true}" } }] }; },
+    } } } },
+    "../logger": { logger: { warn() {} } },
+  });
+  assert.equal(await invalid.adaptPrompt(sources, undefined, async () => { budgetClaims++; }), null);
+  assert.equal(calls, 2);
+  assert.equal(budgetClaims, 2);
 });
 
 test("release snapshot imports are additive and cannot lower budgets or overwrite production content", async () => {

@@ -86,8 +86,8 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
       if (attemptedKeys.has(evidence.styleKey)) return;
       try {
         const sources = await promptSources(candidate, () => reserveResearchCall(day, "x"));
-        await reserveResearchCall(day, "analysis");
-        const adapted = await adaptPrompt(sources, observation.visual);
+        const adapted = await adaptPrompt(sources, observation.visual,
+          () => reserveResearchCall(day, "analysis"));
         if (!adapted) return;
         observation.promptAvailable = true;
         await storeObservation(observation);
@@ -221,15 +221,22 @@ export async function refreshExplore(wait = false, retryDiscovery = false): Prom
     const [existing] = await db.select().from(exploreRunsTable).where(eq(exploreRunsTable.day, day));
     if (existing?.status === "running") return "running";
     if (!retryDiscovery) return "already-attempted";
-    // Admin can recover from an access failure without waiting a full day.
-    // Only before ANY image attempts; bounded to 2 discovery retries/day and
-    // a 60s cooldown. Atomic compare/update prevents concurrent retries.
+    // Admin can recover from a failed or incomplete discovery without waiting
+    // a full day, but only before image generation and when at least one search
+    // slot remains. All spent research counters stay in place.
     const [retry] = await db.update(exploreRunsTable).set({
       status: "running", message: null, finishedAt: null, startedAt,
       discoveryRetries: sql`${exploreRunsTable.discoveryRetries} + 1`,
     }).where(and(
-      eq(exploreRunsTable.day, day), eq(exploreRunsTable.status, "error"),
+      eq(exploreRunsTable.day, day),
+      or(
+        eq(exploreRunsTable.status, "error"),
+        and(eq(exploreRunsTable.status, "partial"), eq(exploreRunsTable.generated, 0)),
+      ),
       eq(exploreRunsTable.imageAttempts, 0), lt(exploreRunsTable.discoveryRetries, 2),
+      lt(exploreRunsTable.searchRequests, RESEARCH_LIMITS.searchRequests),
+      lt(exploreRunsTable.xRequests, RESEARCH_LIMITS.totalXRequests),
+      lt(exploreRunsTable.analysisRequests, RESEARCH_LIMITS.analysisCalls),
       lt(exploreRunsTable.startedAt, new Date(Date.now() - 60000)),
     )).returning();
     if (!retry) return "already-attempted";

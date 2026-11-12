@@ -86,7 +86,7 @@ router.post("/admin/explore/refresh", basicAuth, async (req, res) => {
   try {
     const result = await refreshExplore(false, true);
     if (result === "already-attempted") {
-      res.status(429).json({ error: "Today's run is complete, the discovery retry limit was reached, or the 60-second retry cooldown is active. Only access failures with zero image attempts may be retried." });
+      res.status(429).json({ error: "Today's run is complete, the retry limit or cooldown is active, or no research budget remains. Only failed or incomplete runs with zero image attempts can be retried." });
       return;
     }
     res.status(202).json({ message: result === "running" ? "Daily refresh is already running." : "Daily refresh started." });
@@ -105,12 +105,12 @@ router.get("/admin/explore", basicAuth, async (req, res) => {
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore Admin · Jourika</title>
 <style>body{font:16px system-ui;background:#faf7f0;color:#302d26;max-width:800px;margin:40px auto;padding:20px}a{color:#934834}button{padding:12px 18px;font:inherit;background:#934834;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;background:white;padding:20px;border-radius:12px}p{line-height:1.6}</style></head>
 <body><a href="/api/admin">Back to admin</a> · <a href="/explore">Public Explore page</a>
-<h1>Explore daily discovery</h1><p>Up to 3 image attempts per UTC day, no automatic image retries. Search checks up to 100 recent posts and up to 8 creators' prompt threads. Posts without a published usable prompt are skipped. Access failures with zero image attempts can be retried here twice per day, with a 60-second cooldown.</p>
+<h1>Explore daily discovery</h1><p>Up to 3 image attempts per UTC day, no automatic image retries. Search checks up to 100 recent posts and up to 8 creators' prompt threads. Posts without a published usable prompt are skipped. Failed or incomplete runs with zero image attempts can be retried here twice per day, with a 60-second cooldown, only while research budget remains.</p>
 <p>Refresh runs once each UTC day while the server is awake and catches up when Explore is opened. For daily runs even with no visitors, use an always-on server or schedule the daily worker command.</p>
 <button id="refresh">Run today's refresh</button><pre id="status"></pre>
 <script>let feed=${feed};const status=document.getElementById('status');const button=document.getElementById('refresh');
-function render(){status.textContent=JSON.stringify({status:feed.status,message:feed.message,lastAttemptAt:feed.lastAttemptAt,lastSuccessAt:feed.lastSuccessAt,nextRefreshAt:feed.nextRefreshAt,publishedSamples:feed.styles.length},null,2);button.disabled=feed.status==='running'||(feed.status!=='error'&&!!feed.lastAttemptAt&&new Date(feed.lastAttemptAt).toISOString().slice(0,10)===new Date().toISOString().slice(0,10));button.textContent=feed.status==='error'?'Retry discovery after fixing X access':"Run today's refresh"}render();
-button.onclick=async()=>{button.disabled=true;try{const r=await fetch('/api/admin/explore/refresh',{method:'POST',headers:{'X-Jourika-Admin':'explore-refresh'}});const data=await r.json();status.textContent=data.message||data.error;await update()}catch(e){status.textContent='Could not contact server';button.disabled=false}};
+function render(){const retryable=feed.status==='error'||feed.status==='partial';status.textContent=JSON.stringify({status:feed.status,message:feed.message,lastAttemptAt:feed.lastAttemptAt,lastSuccessAt:feed.lastSuccessAt,nextRefreshAt:feed.nextRefreshAt,publishedSamples:feed.styles.length},null,2);button.disabled=feed.status==='running'||(!retryable&&!!feed.lastAttemptAt&&new Date(feed.lastAttemptAt).toISOString().slice(0,10)===new Date().toISOString().slice(0,10));button.textContent=retryable?'Retry discovery (if budget remains)':"Run today's refresh"}render();
+button.onclick=async()=>{button.disabled=true;try{const r=await fetch('/api/admin/explore/refresh',{method:'POST',headers:{'X-Jourika-Admin':'explore-refresh'}});const data=await r.json();status.textContent=data.message||data.error;if(!r.ok){button.disabled=r.status===429;return}await update()}catch(e){status.textContent='Could not contact server';button.disabled=false}};
 async function update(){try{const r=await fetch('/api/explore');if(r.ok){feed=await r.json();render()}}catch(e){}}
 setInterval(update,15000);</script></body></html>`);
   } catch (err) {
