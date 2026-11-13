@@ -95,6 +95,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
     "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable, exploreManualRunsTable: manualTable },
     "drizzle-orm": drizzle,
+    "./validation-diagnostics": load("validation-diagnostics.ts", {}),
     "@workspace/integrations-openai-ai-server/image": { generateImageBuffer: async (_p, _s, _q, options) => {
       imageCalls++; assert.equal(options.maxRetries, 0);
       if (imageFails) throw new Error("Generation failed");
@@ -103,10 +104,14 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     "@workspace/integrations-openai-ai-server/batch": { batchProcess: async (items, fn) => {
       for (const item of items) await fn(item);
     } },
-    "../logger": { logger: { warn() {}, error() {} } },
+    "../logger": { logger: { info() {}, warn() {}, error() {} } },
     "./adapt-prompt": { SAMPLE_ITINERARY: "Example", SAMPLE_LAYOUT: "North up",
-      adaptPrompt: async () => noPrompts ? null : { title: "Style", description: "Style description", sourceId: "reply",
-        originalPrompt: "Published prompt", adaptedPrompt: "Map prompt" } },
+      adaptPrompt: async (_sources, _visual, _beforeRequest, onReject) => {
+        if (noPrompts) { onReject?.("model_marked_unusable"); return null; }
+        return { title: "Style", description: "Style description", sourceId: "reply",
+          originalPrompt: "Published prompt", adaptedPrompt: "Map prompt" };
+      },
+    },
     "./x-discovery": { ...x, discoverCandidates: async () => {
       if (searchFails) throw new x.XAccessError(403, "client-not-enrolled");
       return Array.from({ length: 20 }, (_, i) => ({ post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i }));
@@ -269,6 +274,7 @@ test("no usable published prompts means no image calls and at most eight source 
   assert.equal(w.imageCalls, 0);
   assert.equal(w.sourceCalls, 8);
   assert.equal(w.runs[0].status, "success");
+  assert.match(w.runs[0].message, /prompt\.reason\.model_marked_unusable=8/);
 });
 
 test("X access failure is explicit; recovery retries are admin-only and bounded", async () => {
@@ -300,7 +306,10 @@ test("prompt adaptation rejects invented original prompts", async () => {
     } } } },
     "../logger": { logger: { warn() {} } },
   });
-  assert.equal(await make("A fabricated prompt that is definitely not present in the source post.").adaptPrompt(sources), null);
+  const rejectionReasons = [];
+  assert.equal(await make("A fabricated prompt that is definitely not present in the source post.")
+    .adaptPrompt(sources, undefined, undefined, reason => rejectionReasons.push(reason)), null);
+  assert.deepEqual(rejectionReasons, ["original_prompt_not_in_public_post"]);
   assert.ok(await make(sources[0].text).adaptPrompt(sources));
   const normalized = await make(sources[0].text, { title: "T".repeat(100), description: "D".repeat(500) }).adaptPrompt(sources);
   assert.equal(normalized.title.length, 80);
@@ -347,9 +356,60 @@ test("missing adaptation fields get one budgeted schema-repair attempt, then rej
     } } } },
     "../logger": { logger: { warn() {} } },
   });
-  assert.equal(await invalid.adaptPrompt(sources, undefined, async () => { budgetClaims++; }), null);
+  const rejectionReasons = [];
+  assert.equal(await invalid.adaptPrompt(sources, undefined, async () => { budgetClaims++; },
+    reason => rejectionReasons.push(reason)), null);
   assert.equal(calls, 2);
   assert.equal(budgetClaims, 2);
+  assert.match(rejectionReasons[0], /^invalid_schema_after_repair_.*adaptedPrompt/);
+});
+
+test("visual review records the exact response field that failed its schema", async () => {
+  const visual = load("visual-review.ts", {
+    "node:crypto": { createHash: () => ({ update() { return this; }, digest: () => "hash" }) },
+    "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
+      create: async () => ({ choices: [{ message: { content: JSON.stringify({
+        usable: true, originalArtwork: true, title: "Illustration", description: "A visual style",
+        technique: "digital illustration", composition: "scene", palette: "muted",
+      }) } }] }),
+    } } } },
+    "./adapt-prompt": { SAMPLE_ITINERARY: "Example", SAMPLE_LAYOUT: "North up" },
+  }, {
+    fetch: async () => ({
+      ok: true,
+      headers: { get: () => "image/png" },
+      body: { async *[Symbol.asyncIterator]() { yield Buffer.from("image"); } },
+    }),
+  });
+  const reasons = [];
+  const result = await visual.reviewSourceVisual({
+    imageUrl: "https://pbs.twimg.com/media/example.png",
+    post: { id: "post-1", text: "A sufficiently long source caption for review.", author_id: "author-1" },
+  }, reason => reasons.push(reason));
+  assert.equal(result, null);
+  assert.deepEqual(reasons, ["invalid_schema_technique"]);
+});
+
+test("visual selection records per-author and review-cap rejections", () => {
+  const research = load("research.ts", {
+    "@workspace/db": { db: {}, exploreObservationsTable: {}, exploreStylesTable: {} },
+    "drizzle-orm": { desc() {}, eq() {}, gt() {} },
+    "../logger": { logger: { warn() {} } },
+    "./x-discovery": { discoverCandidates() {}, lookupReviewCandidates() {}, XAccessError: class XAccessError extends Error {} },
+    "./visual-review": { reviewSourceVisual: async () => null },
+    "./research-budget": { RESEARCH_LIMITS: { visuallyReviewedPosts: 16 },
+      reserveResearchCall: async () => {}, ResearchBudgetError: class ResearchBudgetError extends Error {} },
+    "./trend-ranking": { rankStyleEvidence() {}, styleKey() {}, textFingerprint() {} },
+  });
+  const diagnostics = new (load("validation-diagnostics.ts", {}).ExploreValidationDiagnostics)();
+  const candidates = Array.from({ length: 20 }, (_, i) => ({
+    post: { id: `${i}`, author_id: `author-${i}`, created_at: new Date().toISOString() },
+    imageUrl: `https://pbs.twimg.com/${i}`, score: 20 - i, author: `author-${i}`,
+  }));
+  const selected = research.selectVisualCandidates(candidates, diagnostics);
+  assert.equal(selected.length, 16);
+  assert.equal(diagnostics.snapshot()["selection.selected_for_visual_review"], 16);
+  assert.equal(diagnostics.snapshot()["selection.reason.visual_review_limit"], 4);
 });
 
 test("release snapshot imports are additive and cannot lower budgets or overwrite production content", async () => {
@@ -615,7 +675,8 @@ test("discovery uses two bounded searches with different ordering and deduplicat
       }) };
     }
   } } });
-  const candidates = await api.discoverCandidates(async () => { claims++; });
+  const diagnostics = new (load("validation-diagnostics.ts", {}).ExploreValidationDiagnostics)();
+  const candidates = await api.discoverCandidates(async () => { claims++; }, diagnostics);
   assert.equal(claims, 2);
   assert.equal(requests.length, 2);
   assert.ok(requests[0].includes("sort_order=recency"));
@@ -623,6 +684,8 @@ test("discovery uses two bounded searches with different ordering and deduplicat
   assert.ok(requests.every(r => r.includes("max_results=50")));
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].followers, 10);
+  assert.equal(diagnostics.snapshot()["discovery.posts_received"], 2);
+  assert.equal(diagnostics.snapshot()["discovery.reason.duplicate_search_result"], 1);
   const recovery = await api.discoverCandidates(async () => {
     if (++claims > 3) {
       const error = new Error("No search slots remain");

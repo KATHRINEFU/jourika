@@ -14,6 +14,7 @@ import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
 import { sampleImageUrl } from "./sample-image-url";
 import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
 import { RUN_STALE_MS, persistRunResult } from "./run-recovery";
+import { ExploreValidationDiagnostics } from "./validation-diagnostics";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
@@ -47,6 +48,7 @@ async function recoverInterruptedRuns() {
 }
 
 async function processRun(day: string, manual = false, recoveryPostIds?: string[], startedAt = new Date()) {
+  const diagnostics = new ExploreValidationDiagnostics();
   const imageLimit = manual ? 1 : DAILY_LIMIT;
   type RunUpdate = Partial<Pick<typeof exploreRunsTable.$inferInsert,
     "status" | "message" | "generated" | "imageAttempts" | "finishedAt">>;
@@ -69,6 +71,11 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
   let attempts = 0;
   let failed = 0;
   let stopped = false;
+  const recordSummary = () => {
+    const validation = diagnostics.snapshot();
+    logger.info({ day, manual, generated, imageAttempts: attempts, validation }, "Explore validation summary");
+    return diagnostics.format();
+  };
   try {
     if (!process.env.OPENAI_API_KEY) throw new Error("Explore requires the existing direct GPT Image 2.6 connection.");
     const research = await collectStyleResearch(day, manual ? {
@@ -76,22 +83,37 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
       onSelected: recoveryPostIds ? undefined : async (ids) => {
         await db.update(exploreManualRunsTable).set({ sourcePostIds: ids }).where(eq(exploreManualRunsTable.day, day));
       },
-    } : undefined);
+    } : undefined, diagnostics);
+    diagnostics.count("eligibility", "prompt_candidates", research.eligible.length);
     const attemptedKeys = new Set<string>();
     const catalogue = research.published.map((s) => `${s.title}: ${s.description}`);
     // Serial execution keeps paid generation bounded. The batch helper has no
     // retries here: one failed image still consumes a daily image attempt.
     await batchProcess(research.eligible, async ({ candidate, observation, evidence }) => {
-      if (stopped || attempts >= imageLimit) return;
-      if (attemptedKeys.has(evidence.styleKey)) return;
+      if (stopped || attempts >= imageLimit) {
+        diagnostics.reject("eligibility", stopped ? "not_processed_after_run_error" : "image_attempt_limit");
+        return;
+      }
+      if (attemptedKeys.has(evidence.styleKey)) {
+        diagnostics.reject("eligibility", "duplicate_style_in_run");
+        return;
+      }
+      let failureStage: "prompt_lookup" | "prompt" | "style_insert" | "image_generation" |
+        "image_quality" | "sample_storage" = "prompt_lookup";
       try {
-        const sources = await promptSources(candidate, () => reserveResearchCall(day, "x"));
+        const sources = await promptSources(candidate, () => reserveResearchCall(day, "x"), diagnostics);
+        diagnostics.count("prompt_lookup", "completed");
+        failureStage = "prompt";
         const adapted = await adaptPrompt(sources, observation.visual,
-          () => reserveResearchCall(day, "analysis"));
+          () => reserveResearchCall(day, "analysis"),
+          (reason) => diagnostics.reject("prompt", reason),
+          (reason) => diagnostics.count("prompt", `repair.${reason}`));
         if (!adapted) return;
+        diagnostics.count("prompt", "accepted");
         observation.promptAvailable = true;
         await storeObservation(observation);
         const id = randomUUID();
+        failureStage = "style_insert";
         const [inserted] = await db.insert(exploreStylesTable).values({
           id,
           postId: candidate.post.id,
@@ -110,32 +132,46 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
           score: evidence.score,
           evidence: { ...evidence, promptAvailable: true },
         }).onConflictDoNothing().returning({ id: exploreStylesTable.id });
-        if (!inserted) return;
+        if (!inserted) {
+          diagnostics.reject("style_insert", "post_already_exists");
+          return;
+        }
         attemptedKeys.add(evidence.styleKey);
         try {
           // Reserve the QA slot before spending on an image.
+          failureStage = "image_generation";
           await reserveResearchCall(day, "analysis");
           attempts = await reserveImageAttempt();
+          diagnostics.count("image_generation", "attempts");
           const image = await generateImageBuffer(
             `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${adapted.adaptedPrompt}\n\nFINAL CHECK: Draw a complete itinerary map, not the unrelated source subject. Geography and legibility override decoration.`,
             "1536x1152", "medium", { maxRetries: 0, timeout: 300000 },
           );
           if (!image.length) throw new Error("Image generation returned no image.");
+          failureStage = "image_quality";
           const quality = await reviewGeneratedMap(image,
             JSON.stringify({ adaptedPrompt: adapted.adaptedPrompt, observedVisualStyle: observation.visual }), catalogue);
           if (!passesMapQuality(quality)) {
+            diagnostics.reject("image_quality", "map_rejected");
+            for (const [check, passed] of Object.entries(quality)) {
+              if (check !== "reason" && passed === false) {
+                diagnostics.count("image_quality", `failed_check.${check}`);
+              }
+            }
             await db.update(exploreStylesTable).set({
               status: "rejected", evidence: { ...evidence, promptAvailable: true, qualityChecked: false, quality },
             }).where(eq(exploreStylesTable.id, id));
             failed++;
             return;
           }
+          failureStage = "sample_storage";
           const objectPath = await storeSample(id, image);
           await db.update(exploreStylesTable).set({
             objectPath, status: "ready", evidence: { ...evidence, promptAvailable: true, qualityChecked: true, quality },
           }).where(eq(exploreStylesTable.id, id));
           catalogue.push(`${adapted.title}: ${adapted.description}`);
           generated++;
+          diagnostics.count("image_quality", "map_accepted");
           await updateRun({ generated });
         } catch (error) {
           await db.update(exploreStylesTable).set({ status: "failed" }).where(eq(exploreStylesTable.id, id));
@@ -143,6 +179,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         }
       } catch (error) {
         failed++;
+        diagnostics.reject(failureStage, error instanceof Error ? error.name || "unknown_error" : "unknown_error");
         logger.warn({ err: error, postId: candidate.post.id }, "Explore candidate failed");
         // Stop external calls after an access/rate-limit failure instead of
         // repeatedly hitting the same broken provider for later candidates.
@@ -153,25 +190,28 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         }
       }
     }, { concurrency: 1, retries: 0 });
+    const validationSummary = recordSummary();
     await updateRun({
       status: failed ? "partial" : "success",
       message: failed
-        ? `Published ${generated} samples. Some candidates could not be processed; no failed images are shown.`
+        ? `Published ${generated} samples. Some candidates could not be processed; no failed images are shown. ${validationSummary}`
         : generated
-          ? `Published ${generated} new travel-map samples.`
-          : "Research saved. No new style passed both the published-prompt and map-quality gates. Existing samples are kept.",
+          ? `Published ${generated} new travel-map samples. ${validationSummary}`
+          : `Research saved. No candidate passed every validation stage; existing samples are kept. ${validationSummary}`,
       generated,
       finishedAt: new Date(),
     });
   } catch (error) {
     if (error instanceof RunOwnershipLostError) {
+      recordSummary();
       logger.warn({ day, manual }, "Explore worker stopped after its claim expired");
       return;
     }
     logger.error({ err: error }, "Explore daily refresh failed");
+    const validationSummary = recordSummary();
     await updateRun({
       status: generated ? "partial" : "error",
-      message: error instanceof ResearchBudgetError ? error.message : publicFailure(error),
+      message: `${error instanceof ResearchBudgetError ? error.message : publicFailure(error)} ${validationSummary}`,
       generated,
       finishedAt: new Date(),
     });

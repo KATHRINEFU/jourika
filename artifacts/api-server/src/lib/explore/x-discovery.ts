@@ -1,4 +1,5 @@
 import { ReplitConnectors } from "@replit/connectors-sdk";
+import type { ExploreValidationDiagnostics } from "./validation-diagnostics";
 
 export interface XPost {
   id: string;
@@ -87,21 +88,41 @@ export function engagementScore(post: XPost): number {
     2 * (metrics?.quote_count || 0) + 2 * (metrics?.bookmark_count || 0);
 }
 
-function imageCandidates(result: XResponse): Candidate[] {
+function imageCandidates(result: XResponse, diagnostics?: ExploreValidationDiagnostics): Candidate[] {
   const users = new Map(result.includes?.users?.map((u) => [u.id, u]) || []);
   const media = new Map(result.includes?.media?.map((m) => [m.media_key, m]) || []);
-  return (result.data ?? []).flatMap((post) => {
+  const posts = result.data ?? [];
+  diagnostics?.count("discovery", "posts_received", posts.length);
+  return posts.flatMap((post) => {
     const user = users.get(post.author_id || "");
     const photo = post.attachments?.media_keys?.map((key) => media.get(key))
       .find((m) => m?.type === "photo" && m.url);
-    return !user || !photo?.url || postText(post).length < 40 ? [] : [{
+    const text = postText(post);
+    if (!user) {
+      diagnostics?.reject("discovery", "missing_author");
+      return [];
+    }
+    if (!photo?.url) {
+      diagnostics?.reject("discovery", "missing_photo");
+      return [];
+    }
+    if (text.length < 40) {
+      diagnostics?.reject("discovery", "text_under_40_characters");
+      return [];
+    }
+    diagnostics?.count("discovery", "candidates_with_photo");
+    return [{
       post, author: user.username, score: engagementScore(post),
       followers: user.public_metrics?.followers_count ?? 0, imageUrl: photo.url,
     }];
   });
 }
 
-export async function lookupReviewCandidates(ids: string[], beforeRequest: () => Promise<void>) {
+export async function lookupReviewCandidates(
+  ids: string[],
+  beforeRequest: () => Promise<void>,
+  diagnostics?: ExploreValidationDiagnostics,
+) {
   if (!ids.length || ids.length > 4 || ids.some((id) => !/^\d{1,30}$/.test(id))) {
     throw new Error("Format recovery accepts at most four previously reviewed post IDs.");
   }
@@ -109,10 +130,13 @@ export async function lookupReviewCandidates(ids: string[], beforeRequest: () =>
     ids: ids.join(","), "tweet.fields": "author_id,conversation_id,created_at,public_metrics,note_tweet,attachments",
     expansions: "author_id,attachments.media_keys", "user.fields": "username,public_metrics", "media.fields": "url,type",
   });
-  return imageCandidates(await xRequest(`/2/tweets?${params}`, beforeRequest));
+  return imageCandidates(await xRequest(`/2/tweets?${params}`, beforeRequest), diagnostics);
 }
 
-export async function discoverCandidates(beforeRequest?: () => Promise<void>): Promise<Candidate[]> {
+export async function discoverCandidates(
+  beforeRequest?: () => Promise<void>,
+  diagnostics?: ExploreValidationDiagnostics,
+): Promise<Candidate[]> {
   const candidates = new Map<string, Candidate>();
   for (const [index, query] of DISCOVERY_QUERIES.entries()) {
     const params = new URLSearchParams({
@@ -133,14 +157,22 @@ export async function discoverCandidates(beforeRequest?: () => Promise<void>): P
     if (result.errors?.length && !result.data?.length) {
       throw new Error("X search returned errors without usable results.");
     }
-    for (const candidate of imageCandidates({ ...result, data: (result.data ?? []).slice(0, 50) })) {
+    for (const candidate of imageCandidates({ ...result, data: (result.data ?? []).slice(0, 50) }, diagnostics)) {
+      if (candidates.has(candidate.post.id)) {
+        diagnostics?.reject("discovery", "duplicate_search_result");
+        continue;
+      }
       candidates.set(candidate.post.id, candidate);
     }
   }
   return [...candidates.values()];
 }
 
-export async function promptSources(candidate: Candidate, beforeRequest?: () => Promise<void>): Promise<{ id: string; text: string }[]> {
+export async function promptSources(
+  candidate: Candidate,
+  beforeRequest?: () => Promise<void>,
+  diagnostics?: ExploreValidationDiagnostics,
+): Promise<{ id: string; text: string }[]> {
   const sources = [{ id: candidate.post.id, text: postText(candidate.post) }];
   // Prompts are often posted as an author's reply. Never pull other users'
   // guesses into the creator's prompt or fetch arbitrary links supplied by X.
@@ -153,8 +185,11 @@ export async function promptSources(candidate: Candidate, beforeRequest?: () => 
   for (const post of result.data || []) {
     if (post.author_id === candidate.post.author_id && post.id !== candidate.post.id) {
       sources.push({ id: post.id, text: postText(post) });
+    } else if (post.author_id !== candidate.post.author_id) {
+      diagnostics?.reject("prompt", "reply_by_different_author");
     }
   }
+  diagnostics?.count("prompt", "source_posts", sources.length);
   return sources;
 }
 

@@ -1,3 +1,5 @@
+import type { ExploreValidationDiagnostics } from "./validation-diagnostics";
+
 export type VisualStyle = {
   title: string;
   description: string;
@@ -48,12 +50,29 @@ export function textFingerprint(text: string) {
 
 const HOUR = 3_600_000;
 
-export function rankStyleEvidence(observations: Observation[], now = new Date()): TrendEvidence[] {
+export function rankStyleEvidence(
+  observations: Observation[],
+  now = new Date(),
+  diagnostics?: ExploreValidationDiagnostics,
+): TrendEvidence[] {
   const clock = now.getTime();
   const valid = observations.filter((o) => {
     const age = clock - Date.parse(o.postedAt);
-    return Number.isFinite(age) && age >= 0 && age <= 7 * 24 * HOUR &&
-      Date.parse(o.lastObservedAt) >= clock - 7 * 24 * HOUR;
+    if (!Number.isFinite(age) || age < 0) {
+      diagnostics?.reject("ranking", "invalid_or_future_post_date");
+      return false;
+    }
+    if (age > 7 * 24 * HOUR) {
+      diagnostics?.reject("ranking", "post_older_than_7_days");
+      return false;
+    }
+    const observedAt = Date.parse(o.lastObservedAt);
+    if (!Number.isFinite(observedAt) || observedAt < clock - 7 * 24 * HOUR) {
+      diagnostics?.reject("ranking", "observation_older_than_7_days");
+      return false;
+    }
+    diagnostics?.count("ranking", "observations_within_7_days");
+    return true;
   });
   // Require actual collection on multiple days, not dates inferred from old posts.
   const groups = new Map<string, Observation[]>();
@@ -68,13 +87,26 @@ export function rankStyleEvidence(observations: Observation[], now = new Date())
     // Identical artwork and copied captions do not create evidence of adoption.
     const hashes = new Set<string>(), captions = new Set<string>(), posts = new Set<string>();
     const unique = raw.filter((o) => {
-      if (posts.has(o.postId) || hashes.has(o.imageHash) ||
-        (o.textFingerprint.length >= 40 && captions.has(o.textFingerprint))) return false;
+      if (posts.has(o.postId)) {
+        diagnostics?.reject("ranking", "duplicate_post");
+        return false;
+      }
+      if (hashes.has(o.imageHash)) {
+        diagnostics?.reject("ranking", "duplicate_artwork");
+        return false;
+      }
+      if (o.textFingerprint.length >= 40 && captions.has(o.textFingerprint)) {
+        diagnostics?.reject("ranking", "duplicate_caption");
+        return false;
+      }
       posts.add(o.postId); hashes.add(o.imageHash); captions.add(o.textFingerprint);
       return true;
     });
     const recent = unique.filter((o) => Date.parse(o.postedAt) >= clock - 72 * HOUR);
-    if (!recent.length) return [];
+    if (!recent.length) {
+      diagnostics?.reject("ranking", "no_post_within_72_hours");
+      return [];
+    }
     const authors = new Set(recent.map((o) => o.authorId)).size;
     const current = new Set(unique.filter((o) => Date.parse(o.postedAt) >= clock - 48 * HOUR).map((o) => o.authorId)).size;
     const previous = new Set(unique.filter((o) => {

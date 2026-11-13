@@ -54,6 +54,8 @@ export async function adaptPrompt(
   sources: { id: string; text: string }[],
   visualEvidence?: VisualStyle,
   beforeRequest?: () => Promise<void>,
+  onReject?: (reason: string) => void,
+  onRepair?: (reason: string) => void,
 ) {
   let remaining = 24_000;
   const boundedSources = sources.slice(0, 11).flatMap((source) => {
@@ -108,29 +110,73 @@ Do not bake Kyoto or the source picture's subject into the reusable adapted prom
       decoded = JSON.parse(response.choices[0]?.message?.content || "{}");
     } catch {
       logger.warn({ attempt: attempt + 1 }, "Explore prompt adaptation returned invalid JSON");
-      if (attempt === 0) continue;
+      if (attempt === 0) {
+        onRepair?.("invalid_json");
+        continue;
+      }
+      onReject?.("invalid_json_after_repair");
       return null;
     }
     const parsed = adaptationSchema.safeParse(decoded);
     if (!parsed.success) {
+      const fields = [...new Set(parsed.error.issues.map((issue) =>
+        typeof issue.path[0] === "string" ? issue.path[0] : "unknown"))].sort();
       logger.warn({
         attempt: attempt + 1,
+        fields,
         issues: parsed.error.issues.map((issue) => ({ path: issue.path.join("."), code: issue.code })),
       }, "Explore prompt adaptation response did not match its schema");
-      if (attempt === 0) continue;
+      if (attempt === 0) {
+        onRepair?.(`invalid_schema_${fields.join("_") || "unknown"}`);
+        continue;
+      }
+      onReject?.(`invalid_schema_after_repair_${fields.join("_") || "unknown"}`);
       return null;
     }
     output = parsed.data;
     break;
   }
-  if (!output) return null;
-  if (!output.usable) return null;
-  if (output.sourceMedium !== "static-image" || output.requiresReferenceImage ||
-      output.preservedFeatures.length < 2 ||
-      output.preservedFeatures.some((feature) => !output.adaptedPrompt.includes(feature))) return null;
+  if (!output) {
+    onReject?.("no_valid_response");
+    return null;
+  }
+  if (!output.usable) {
+    onReject?.("model_marked_unusable");
+    return null;
+  }
+  if (output.sourceMedium !== "static-image") {
+    onReject?.("source_is_not_static_image");
+    return null;
+  }
+  if (output.requiresReferenceImage) {
+    onReject?.("requires_reference_image");
+    return null;
+  }
+  if (output.preservedFeatures.length < 2) {
+    onReject?.("fewer_than_two_preserved_features");
+    return null;
+  }
+  if (output.preservedFeatures.some((feature) => !output.adaptedPrompt.includes(feature))) {
+    onReject?.("preserved_feature_missing_from_adapted_prompt");
+    return null;
+  }
   const source = boundedSources.find((s) => s.id === output.sourceId);
   // The public original must actually exist, not be an LLM reconstruction.
-  if (!source?.text.includes(output.originalPrompt) || output.originalPrompt.length < 40 ||
-      output.adaptedPrompt.length < 100) return null;
+  if (!source) {
+    onReject?.("source_id_not_found");
+    return null;
+  }
+  if (!source.text.includes(output.originalPrompt)) {
+    onReject?.("original_prompt_not_in_public_post");
+    return null;
+  }
+  if (output.originalPrompt.length < 40) {
+    onReject?.("published_prompt_under_40_characters");
+    return null;
+  }
+  if (output.adaptedPrompt.length < 100) {
+    onReject?.("adapted_prompt_under_100_characters");
+    return null;
+  }
   return output;
 }
