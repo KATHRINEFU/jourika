@@ -31,8 +31,8 @@ export interface Candidate {
 // This is a sampled recent-search ranking, not an X-wide trends leaderboard.
 export const SEARCH_QUERY = '("gpt-image-2" OR "gpt image 2" OR "gptimage2") (prompt OR style) -is:retweet';
 export const DISCOVERY_QUERIES = [
-  '(watercolor OR pixelart OR "paper cut" OR diorama OR woodblock OR collage OR "水彩" OR "像素") (prompt OR style OR workflow OR illustration OR "提示词") has:images -is:retweet',
-  '("gpt-image-2" OR "gpt image 2" OR Midjourney OR "Stable Diffusion" OR Flux OR "AI art") (prompt OR style OR workflow OR "提示词") has:images -is:retweet',
+  '(watercolor OR pixelart OR "paper cut" OR diorama OR woodblock OR collage OR "line art" OR architectural OR pastel OR sketchbook OR "travel poster" OR "水彩" OR "像素") (prompt OR style OR workflow OR illustration OR "提示词") has:images -is:retweet',
+  '("gpt-image-2" OR "gpt image 2" OR "gpt image 2.6" OR Midjourney OR "Stable Diffusion" OR Flux OR "AI art") (prompt OR style OR workflow OR "提示词") has:images -is:retweet',
 ];
 
 export class XAccessError extends Error {

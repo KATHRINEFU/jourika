@@ -124,3 +124,18 @@ uri = "file://artifacts/jourika-demo/public/audio/bg_music.mp3"
 type = "audio"
 title = "bg music"
 description = "Generated music: Cute playful indie-pop instrumental for a whimsical travel-map app demo. Pizzicato strings, glockenspiel, ukulele, soft claps, warm bass, 104 BPM. Bouncy short intro, a fun lift at 1…"
+logical_id = "e345934c-3d3e-4635-a51d-b4b80d5b052a"
+
+[[outputs]]
+id = "glHVlgPeBBytGn6G2u6DH"
+uri = "file://generated-artifacts/explore-authorized-once/oahu-hawaii-five-days.png"
+type = "image"
+title = "Oʻahu, Hawaiʻi — Five-Day Itinerary Map"
+description = "AI-screened north-up five-day Oʻahu itinerary in the delicate pastel line-art poster style from the X example."
+logical_id = "ae77348f-286e-452a-b45e-3cb62bc274fc"
+content_hash = "sha256:fe1df4c3369634f2d857866fe4feea954c84e69147172d7ee750baae86f601ec"
+size = 2832983
+mtime_ms = 1794556076807
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:2ebf5738-58e8-483b-96f4-d7a4a91e5dc2/ae77348f-286e-452a-b45e-3cb62bc274fc/e9e84d8c-f5f9-47ed-94df-769b2dd9260c"
+storage_version_token = "1794556174221301"
+content_type = "image/png"

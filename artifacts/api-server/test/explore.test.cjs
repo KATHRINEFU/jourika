@@ -913,6 +913,12 @@ test("discovery uses two bounded searches with different ordering and deduplicat
   assert.ok(requests[0].includes("sort_order=recency"));
   assert.ok(requests[1].includes("sort_order=relevancy"));
   assert.ok(requests.every(r => r.includes("max_results=50")));
+  const firstQuery = new URL(requests[0], "https://x.test").searchParams.get("query");
+  const secondQuery = new URL(requests[1], "https://x.test").searchParams.get("query");
+  assert.match(firstQuery, /line art/);
+  assert.match(firstQuery, /architectural/);
+  assert.match(firstQuery, /pastel/);
+  assert.match(secondQuery, /gpt image 2\.6/);
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].followers, 10);
   assert.equal(diagnostics.snapshot()["discovery.posts_received"], 2);

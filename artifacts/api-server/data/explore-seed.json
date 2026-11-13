@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-13T06:57:47.632Z",
+  "generatedAt": "2026-11-13T07:48:27.879Z",
   "styles": [
     {
       "id": "explore-curated-watercolor",
@@ -203,38 +203,6 @@
       "discoveredAt": "2026-10-19T18:55:09.028Z"
     },
     {
-      "id": "16f65905-d7a9-406f-be7c-035a774e35fa",
-      "postId": "2111277074023641432",
-      "origin": "x",
-      "title": "Torn-Paper Reveal Travel Itinerary Map",
-      "description": "An illustrated travel-itinerary map fully contained inside a central horizontal torn-paper reveal, using semi-thick painting texture, a dreamy pastel palette, soft upper-left lighting, and a small decorative paper-tab at the torn edge for the title/legend.",
-      "author": "AizaAi12",
-      "sourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
-      "promptSourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
-      "originalPrompt": "A character peeking through a torn-paper effect. A sheet of white paper is ripped horizontally across the center, creating a narrow opening that reveals the character's eyes. One delicate hand emerges slightly from behind the paper, resting lightly on the torn edge.\n\nExtreme close-up focused on the eyes and fingers. Deep, captivating pupils convey a dreamy, languid, mysterious gaze with a subtle hint of flirtation. Thick, individually defined eyelashes and refined eye makeup enhance the character's expressive features. Slender, elegant fingers with neatly trimmed nails gently touch the torn paper.\n\nSemi-thick-painting illustration style, soft and natural skin coloring with realistic dimensionality, smooth shadow transitions, and delicate skin texture without heavy brushstrokes. Harmonious colors create a dreamy, romantic, slightly ambiguous atmosphere.\n\nSoft directional lighting from the upper left, glossy highlights in the eyes, and finely rendered shadows along the torn paper edges enhance depth and realism. The intimate peek-through composition feels secretive and alluring.\n\nEmphasize the eyes and fingertips while keeping the hand subtly understated. Preserve generous areas of blank white paper around the narrow opening. Refined composition, delicate details, soft luminous lighting, elegant visual storytelling.",
-      "adaptedPrompt": "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures.",
-      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
-      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
-      "likes": 134,
-      "reposts": 15,
-      "score": 304,
-      "status": "ready",
-      "evidence": {
-        "review": {
-          "note": "Previously approved torn-paper sample, reused without regeneration.",
-          "humanApproved": true
-        },
-        "galleryPair": {
-          "version": 1,
-          "position": 1,
-          "adaptationNotes": "This original portrait prompt is adapted by replacing the revealed character with a complete travel-itinerary map while preserving the central torn-paper composition and stylistic treatment. To accommodate routes, stops and readable labels the narrow opening is allowed a slight vertical enlargement while maintaining realistic torn fibers and cast shadows; enlargement is the minimal amount required so all itinerary content fits inside the reveal. The delicate hand is preserved only as a small decorative paper-tab/anchor for title and legend, not as a portrait element. Because the source specified an extreme close-up, the adapted map must respect proportions: if the supplied itinerary contains many stops or a wide geographic extent, a taller/wider torn opening may be necessary — this is disclosed and applied conservatively. No characters, copyrighted logos, or artist signatures are reproduced. The map must render true north-up geography and must not reposition stops toward the visual center for drama.",
-          "originalPhotoUrl": "https://pbs.twimg.com/media/HUzDTb3b0AAX9f3.jpg",
-          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2111277074023641432-b8984c778770.jpg"
-        }
-      },
-      "discoveredAt": "2026-10-19T18:56:17.963Z"
-    },
-    {
       "id": "abfee770-17ad-4416-85b6-a2e5796e5a1e",
       "postId": "2113418858920829383",
       "origin": "x",
@@ -384,6 +352,38 @@
         "previousAdaptedPrompt": ""
       },
       "discoveredAt": "2026-10-30T23:52:40.542Z"
+    },
+    {
+      "id": "16f65905-d7a9-406f-be7c-035a774e35fa",
+      "postId": "2111277074023641432",
+      "origin": "x",
+      "title": "Torn-Paper Reveal Travel Itinerary Map",
+      "description": "An illustrated travel-itinerary map fully contained inside a central horizontal torn-paper reveal, using semi-thick painting texture, a dreamy pastel palette, soft upper-left lighting, and a small decorative paper-tab at the torn edge for the title/legend.",
+      "author": "AizaAi12",
+      "sourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "promptSourceUrl": "https://x.com/AizaAi12/status/2111277074023641432",
+      "originalPrompt": "A character peeking through a torn-paper effect. A sheet of white paper is ripped horizontally across the center, creating a narrow opening that reveals the character's eyes. One delicate hand emerges slightly from behind the paper, resting lightly on the torn edge.\n\nExtreme close-up focused on the eyes and fingers. Deep, captivating pupils convey a dreamy, languid, mysterious gaze with a subtle hint of flirtation. Thick, individually defined eyelashes and refined eye makeup enhance the character's expressive features. Slender, elegant fingers with neatly trimmed nails gently touch the torn paper.\n\nSemi-thick-painting illustration style, soft and natural skin coloring with realistic dimensionality, smooth shadow transitions, and delicate skin texture without heavy brushstrokes. Harmonious colors create a dreamy, romantic, slightly ambiguous atmosphere.\n\nSoft directional lighting from the upper left, glossy highlights in the eyes, and finely rendered shadows along the torn paper edges enhance depth and realism. The intimate peek-through composition feels secretive and alluring.\n\nEmphasize the eyes and fingertips while keeping the hand subtly understated. Preserve generous areas of blank white paper around the narrow opening. Refined composition, delicate details, soft luminous lighting, elegant visual storytelling.",
+      "adaptedPrompt": "Central horizontal torn-paper reveal across the center with visible torn fibers and soft cast shadows; place the entire map area (routes, stops, labels) fully inside this opening. Generous blank white paper margins above and below the opening, keep the torn opening narrow but enlarge slightly if needed so all itinerary content fits. Semi-thick-painting illustration texture with a harmonious pastel/dreamy palette and smooth shadow transitions for terrain, icons and labels. Soft directional lighting from upper-left, casting subtle glossy highlights and gentle shadows on torn edges and on map elements within the reveal. Small delicate illustrative paper-tab or hand resting lightly on the torn edge to anchor the map title and legend (decorative only).\n\nProduce a north-up illustrated travel itinerary map entirely contained inside the torn-paper opening. At render time ingest the supplied itinerary data (ordered days, stops with coordinates or relative positions, and route sequences). Draw each day's route as a continuous colored path (one distinct, high-contrast color per day) with numbered day badges placed beside the first stop of that day. Place all stop markers, icons and labels inside the revealed map area only; title, legend and small attribution may sit on the paper margin or on the decorative tab. Use legible sans-serif labels at sizes that remain readable at publication scale; avoid decorative elements that cover or obscure stops. Use semi-thick painterly brush texture for terrain fills and icons, harmonious pastel tones, and smooth shadow transitions. Keep contrast high enough for accessibility between route colors and background. Do not hardcode any destinations or sample stops; render exactly the supplied itinerary and maintain geographic relationships without shifting stops toward the visual center for composition. Remove any watermarks or artist signatures.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/explore-prompt-preview-d2a8fd6a3e651eca51cf.png",
+      "likes": 134,
+      "reposts": 15,
+      "score": 304,
+      "status": "ready",
+      "evidence": {
+        "review": {
+          "note": "Previously approved torn-paper sample, reused without regeneration.",
+          "humanApproved": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "adaptationNotes": "This original portrait prompt is adapted by replacing the revealed character with a complete travel-itinerary map while preserving the central torn-paper composition and stylistic treatment. To accommodate routes, stops and readable labels the narrow opening is allowed a slight vertical enlargement while maintaining realistic torn fibers and cast shadows; enlargement is the minimal amount required so all itinerary content fits inside the reveal. The delicate hand is preserved only as a small decorative paper-tab/anchor for title and legend, not as a portrait element. Because the source specified an extreme close-up, the adapted map must respect proportions: if the supplied itinerary contains many stops or a wide geographic extent, a taller/wider torn opening may be necessary — this is disclosed and applied conservatively. No characters, copyrighted logos, or artist signatures are reproduced. The map must render true north-up geography and must not reposition stops toward the visual center for drama.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HUzDTb3b0AAX9f3.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2111277074023641432-b8984c778770.jpg"
+        }
+      },
+      "discoveredAt": "2026-10-19T18:56:17.963Z"
     },
     {
       "id": "8933c1ce-59f7-4d3f-b031-df61066dba9e",
@@ -2721,9 +2721,163 @@
         "independentAuthors": 2
       },
       "discoveredAt": "2026-11-13T06:56:55.602Z"
+    },
+    {
+      "id": "8f4a5714-7774-4002-85ec-025d64b55fe8",
+      "postId": "2120728394036105371",
+      "origin": "x",
+      "title": "Delicate Minimalist Landmark Poster",
+      "description": "Delicate hand-drawn architectural line art of Mt. Fuji and surrounding landmarks rendered with thin, slightly imperfect continuous strokes. Floating travel motifs (plane, stamp, clouds, birds) and a ribboned typographic block sit on a warm ivory textured background, keeping generous negative space f",
+      "author": "Naiknelofar788",
+      "sourceUrl": "https://x.com/Naiknelofar788/status/2120728394036105371",
+      "promptSourceUrl": "https://x.com/Naiknelofar788/status/2120728394036105371",
+      "originalPrompt": "GPT image 2.6\n\nprompt:\nCreate an elegant, minimalist architectural travel poster featuring [LANDMARK NAME], [CITY], [COUNTRY].\n\n1. MAIN ARCHITECTURAL ILLUSTRATION\n\nFeature the selected landmark as the central subject, illustrated entirely with delicate, continuous-looking hand-drawn outline strokes.\n\nPreserve the landmark’s distinctive architectural silhouette and recognisable proportions.\nUse clean, thin, slightly imperfect hand-drawn lines.\nAvoid solid fills, heavy shading and excessive details.\nMake the architecture look like a beautiful architectural sketch.\n\n2. COLOUR PALETTE\n\nUse a sophisticated combination of 3–4 soft pastel colours for the outlines.\n\nChoose colours that complement the destination’s identity, architecture and cultural character.\n\nExamples:\n\nParis: Dusty rose, lavender, soft blue and muted coral.\nLondon: Navy, muted red, sage and pale gold.\nTokyo: Vermilion, jade, blush pink and warm grey.\nItaly: Terracotta, olive, dusty blue and ochre.\nGreece: Aegean blue, turquoise, muted coral and lavender.\n\nEvery destination must have its own unique colour combination.\n\n3. FLOATING TRAVEL DETAILS\n\nAdd a few delicate decorative elements around the landmark:\n\nA small flying aeroplane with a dotted curved flight trail.\nTiny birds, clouds or stars.\nMinimal geographical coordinates.\nA small travel stamp or destination symbol.\nSubtle architectural decorative details.\n\nKeep everything light, delicate and uncluttered.\n\n4. TYPOGRAPHIC ELEMENTS\n\nAdd the landmark’s name in elegant, refined typography.\n\nInclude:\n[LANDMARK NAME]\n[CITY, COUNTRY]\n\nPlace the destination name in a beautiful decorative ribbon banner near the bottom, leaving sufficient space for the illustration.\n\nUse sophisticated serif or handwritten typography.\n\n5. BACKGROUND & COMPOSITION\n\nUse a beautiful warm ivory or soft cream background with subtle handmade-paper texture.\n\nMaintain generous negative space around the central illustration.\n\nCreate a balanced composition with the landmark as the visual focus and small decorative elements positioned naturally around it.\n\n6. ARTISTIC DIRECTION\n\nMinimalist architectural line art, Scandinavian poster design, delicate pastel illustrations, elegant travel stationery, vintage sketchbook aesthetics and contemporary gallery-style graphic design.\n\n7. FINAL FINISH\n\nA timeless, sophisticated collectible travel poster that feels delicate, artistic and beautifully handcrafted.\n\nVertical 4:5 composition, crisp fine-line artwork, premium print quality, clean spacing and refined visual hierarchy.\n\nAvoid photorealism, 3D effects, heavy colours, thick outlines, crowded compositions and unnecessary decorative elements.",
+      "adaptedPrompt": "Create a vertical portrait (4:5) illustrated travel itinerary map in the delicate minimalist architectural poster style: use thin, slightly imperfect continuous ink-like linework to define a single central map area (the illustration frame) and all internal map features. Keep a warm ivory, handmade-paper textured background with generous negative space around the central map area. Render all routes, paths and landmark icons using a coordinated set of 3–4 soft pastel colours: assign one distinct pastel to each daily route or route category so routes are immediately distinguishable. Use delicate serif or refined handwritten lettering for place names and compact day-number badges; ensure labels are legible at print sizes and avoid decorative fonts that reduce readability. Include minimal floating travel motifs (small aeroplane with dotted trail, tiny clouds, simple stamp) placed unobtrusively around the map area only. Reserve a decorative ribbon banner near the bottom margin for the map title and [CITY, COUNTRY] block; legend, north arrow and attribution may sit in small form outside the central map area. Composition rules: place every stop, route and day number exactly according to supplied itinerary coordinates/relative positions; do not reposition stops toward the composition center for aesthetics. All geographic content (routes, stops, labels, icons) must fit entirely inside the central illustrated map area. Avoid heavy fills, photorealism, thick outlines or crowded ornamentation. Output must be print-ready, premium quality, balanced, and clearly read as a travel itinerary map in this delicate pastel line-art poster aesthetic.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/8f4a5714-7774-4002-85ec-025d64b55fe8.png",
+      "likes": 114,
+      "reposts": 9,
+      "score": 221,
+      "status": "ready",
+      "evidence": {
+        "label": "popular-post",
+        "score": 24,
+        "title": "Mt. Fuji Minimalist Travel Poster",
+        "reason": "1 distinct sampled creator in 72h. Not enough collection history to measure growth. A popular post, not evidence of a widespread style.",
+        "quality": {
+          "safe": true,
+          "reason": "All required stops and numbered day sequences are present and labeled; three distinct pastel route colors with arrows connect each day's stops in order. North is at top; Kyoto Station is clearly south of the Imperial Palace, Kiyomizu‑dera and Gion lie east of the station, Nijo Castle is shown west of the Imperial Palace, and Arashiyama is far left — geography and relative positions are preserved. Typography and small legend, ribbon title, delicate ink-like linework, warm ivory texture and pastel palette match the requested aesthetic. The artwork is similar in treatment to catalogue entries (e.",
+          "styleMatches": true,
+          "labelsReadable": true,
+          "allStopsPresent": true,
+          "dailyRoutesClear": true,
+          "geographyPlausible": true,
+          "distinctFromCatalogue": false
+        },
+        "sources": [
+          {
+            "url": "https://x.com/Naiknelofar788/status/2120728394036105371",
+            "author": "Naiknelofar788",
+            "postedAt": "2026-11-12T04:00:25.000Z"
+          }
+        ],
+        "styleKey": "ink-sketch:poster:pastel",
+        "inputMode": "source-artwork-style-reference",
+        "postCount": 1,
+        "windowEnd": "2026-11-13T07:45:20.238Z",
+        "description": "Delicate hand-drawn architectural line art of Mt. Fuji and surrounding landmarks rendered with thin, slightly imperfect continuous strokes. Floating travel motifs (plane, stamp, clouds, birds) and a ribboned typographic block sit on a warm ivory textured background, keeping generous negative space f",
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "selectedAt": "2026-11-13T07:45:20.238Z",
+          "adaptationNotes": "The original poster prompt centered a single landmark; this adaptation replaces that landmark with a complete itinerary map while preserving the poster's defining composition and visual treatments. The continuous hand-drawn outline becomes the central map area rather than an architectural silhouette. The source's pastel palette is reassigned to daily routes and route categories. The ribbon banner is preserved as the title block; legend and north arrow are kept small and outside the central illustration as allowed. Because map geography must be accurate and north-up, some proportions of the original poster's central subject may be expanded or compressed to contain all stops and routes—this is intentional and noted for fidelity. Watermarks, signatures and any character-specific content are removed. This adapted prompt is destination-independent and requires the generator to place all stops and labels exactly per supplied itinerary coordinates; it does not require an external subject photo.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HW5XN5MaoAAGtV6.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2120728394036105371-f7091086692b.jpg"
+        },
+        "windowStart": "2026-11-10T07:45:20.238Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "sourceImageHash": "f7091086692bad9c094da55d01889db2a6a33b5c9ef71ef025c8a50f9e772999",
+        "independentAuthors": 1,
+        "manualUserSelected": true
+      },
+      "discoveredAt": "2026-11-13T07:45:20.256Z"
     }
   ],
   "runs": [
+    {
+      "day": "2026-10-31",
+      "status": "success",
+      "message": "Published 1 new travel-map samples.",
+      "generated": 1,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 6,
+      "searchRequests": 2,
+      "analysisRequests": 18,
+      "startedAt": "2026-10-31T00:09:37.956Z",
+      "finishedAt": "2026-10-31T00:12:30.529Z"
+    },
+    {
+      "day": "2026-11-02",
+      "status": "success",
+      "message": "Published 1 new travel-map samples.",
+      "generated": 1,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 9,
+      "searchRequests": 2,
+      "analysisRequests": 21,
+      "startedAt": "2026-11-02T00:06:13.292Z",
+      "finishedAt": "2026-11-02T00:09:10.202Z"
+    },
+    {
+      "day": "2026-10-11",
+      "status": "error",
+      "message": "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 0,
+      "searchRequests": 0,
+      "analysisRequests": 0,
+      "startedAt": "2026-10-11T22:42:52.443Z",
+      "finishedAt": "2026-10-11T22:42:53.049Z"
+    },
+    {
+      "day": "2026-11-11",
+      "status": "success",
+      "message": "Published 1 new travel-map samples.",
+      "generated": 1,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 9,
+      "searchRequests": 2,
+      "analysisRequests": 24,
+      "startedAt": "2026-11-11T17:27:37.362Z",
+      "finishedAt": "2026-11-11T17:31:49.834Z"
+    },
+    {
+      "day": "2026-11-01",
+      "status": "partial",
+      "message": "Published 1 samples. Some candidates could not be processed; no failed images are shown.",
+      "generated": 1,
+      "imageAttempts": 2,
+      "discoveryRetries": 0,
+      "xRequests": 7,
+      "searchRequests": 2,
+      "analysisRequests": 22,
+      "startedAt": "2026-11-01T18:21:30.147Z",
+      "finishedAt": "2026-11-01T18:25:57.991Z"
+    },
+    {
+      "day": "2026-11-12",
+      "status": "error",
+      "message": "X API access was denied. Update the connected X token or its search permissions.",
+      "generated": 0,
+      "imageAttempts": 0,
+      "discoveryRetries": 0,
+      "xRequests": 3,
+      "searchRequests": 2,
+      "analysisRequests": 14,
+      "startedAt": "2026-11-12T00:36:36.498Z",
+      "finishedAt": "2026-11-12T00:37:37.278Z"
+    },
+    {
+      "day": "2026-11-13",
+      "status": "success",
+      "message": "Published 1 new travel-map samples.",
+      "generated": 1,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 18,
+      "searchRequests": 4,
+      "analysisRequests": 45,
+      "startedAt": "2026-11-13T01:36:42.179Z",
+      "finishedAt": "2026-11-13T01:40:41.180Z"
+    },
     {
       "day": "2026-10-12",
       "status": "error",
@@ -2801,19 +2955,6 @@
       "analysisRequests": 26,
       "startedAt": "2026-11-10T01:59:54.260Z",
       "finishedAt": "2026-11-10T02:05:30.920Z"
-    },
-    {
-      "day": "2026-11-13",
-      "status": "success",
-      "message": "Published 1 new travel-map samples.",
-      "generated": 1,
-      "imageAttempts": 1,
-      "discoveryRetries": 0,
-      "xRequests": 17,
-      "searchRequests": 4,
-      "analysisRequests": 41,
-      "startedAt": "2026-11-13T01:36:42.179Z",
-      "finishedAt": "2026-11-13T01:40:41.180Z"
     },
     {
       "day": "2026-10-20",
@@ -2905,84 +3046,6 @@
       "analysisRequests": 0,
       "startedAt": "2026-10-10T01:30:25.479Z",
       "finishedAt": "2026-10-10T01:30:25.993Z"
-    },
-    {
-      "day": "2026-10-31",
-      "status": "success",
-      "message": "Published 1 new travel-map samples.",
-      "generated": 1,
-      "imageAttempts": 1,
-      "discoveryRetries": 0,
-      "xRequests": 6,
-      "searchRequests": 2,
-      "analysisRequests": 18,
-      "startedAt": "2026-10-31T00:09:37.956Z",
-      "finishedAt": "2026-10-31T00:12:30.529Z"
-    },
-    {
-      "day": "2026-11-02",
-      "status": "success",
-      "message": "Published 1 new travel-map samples.",
-      "generated": 1,
-      "imageAttempts": 1,
-      "discoveryRetries": 0,
-      "xRequests": 9,
-      "searchRequests": 2,
-      "analysisRequests": 21,
-      "startedAt": "2026-11-02T00:06:13.292Z",
-      "finishedAt": "2026-11-02T00:09:10.202Z"
-    },
-    {
-      "day": "2026-10-11",
-      "status": "error",
-      "message": "X requires a developer App attached to an X Project. Update the connected token using that App, then retry from the admin page.",
-      "generated": 0,
-      "imageAttempts": 0,
-      "discoveryRetries": 0,
-      "xRequests": 0,
-      "searchRequests": 0,
-      "analysisRequests": 0,
-      "startedAt": "2026-10-11T22:42:52.443Z",
-      "finishedAt": "2026-10-11T22:42:53.049Z"
-    },
-    {
-      "day": "2026-11-11",
-      "status": "success",
-      "message": "Published 1 new travel-map samples.",
-      "generated": 1,
-      "imageAttempts": 1,
-      "discoveryRetries": 0,
-      "xRequests": 9,
-      "searchRequests": 2,
-      "analysisRequests": 24,
-      "startedAt": "2026-11-11T17:27:37.362Z",
-      "finishedAt": "2026-11-11T17:31:49.834Z"
-    },
-    {
-      "day": "2026-11-01",
-      "status": "partial",
-      "message": "Published 1 samples. Some candidates could not be processed; no failed images are shown.",
-      "generated": 1,
-      "imageAttempts": 2,
-      "discoveryRetries": 0,
-      "xRequests": 7,
-      "searchRequests": 2,
-      "analysisRequests": 22,
-      "startedAt": "2026-11-01T18:21:30.147Z",
-      "finishedAt": "2026-11-01T18:25:57.991Z"
-    },
-    {
-      "day": "2026-11-12",
-      "status": "error",
-      "message": "X API access was denied. Update the connected X token or its search permissions.",
-      "generated": 0,
-      "imageAttempts": 0,
-      "discoveryRetries": 0,
-      "xRequests": 3,
-      "searchRequests": 2,
-      "analysisRequests": 14,
-      "startedAt": "2026-11-12T00:36:36.498Z",
-      "finishedAt": "2026-11-12T00:37:37.278Z"
     }
   ],
   "observations": [
@@ -7743,37 +7806,39 @@
         "promptAvailable": false,
         "textFingerprint": "キラキラ水彩illustration"
       }
+    },
+    {
+      "postId": "2120728394036105371",
+      "styleKey": "ink-sketch:poster:pastel",
+      "observedAt": "2026-11-13T07:45:20.238Z",
+      "evidence": {
+        "author": "Naiknelofar788",
+        "postId": "2120728394036105371",
+        "visual": {
+          "title": "Mt. Fuji Minimalist Travel Poster",
+          "usable": true,
+          "palette": "pastel",
+          "technique": "ink-sketch",
+          "composition": "poster",
+          "description": "Delicate hand-drawn architectural line art of Mt. Fuji and surrounding landmarks rendered with thin, slightly imperfect continuous strokes. Floating travel motifs (plane, stamp, clouds, birds) and a ribboned typographic block sit on a warm ivory textured background, keeping generous negative space f",
+          "originalArtwork": true
+        },
+        "authorId": "923953886754308096",
+        "postedAt": "2026-11-12T04:00:25.000Z",
+        "followers": 37290,
+        "imageHash": "f7091086692bad9c094da55d01889db2a6a33b5c9ef71ef025c8a50f9e772999",
+        "engagement": 221,
+        "observedDays": [
+          "2026-11-13"
+        ],
+        "lastObservedAt": "2026-11-13T07:45:20.238Z",
+        "firstObservedAt": "2026-11-13T07:45:20.238Z",
+        "promptAvailable": true,
+        "textFingerprint": "gptimage26promptcreateanelegantminimalistarchitecturaltravelposterfeaturinglandmarknamecitycountry1mainarchitecturalillustrationfeaturetheselectedlandmarkasthecentralsubjectillustratedentirelywithdelicatecontinuouslookinghanddrawnoutlinestrokespreservethelandmarksdistinctivearchitecturalsilhouetteandrecognisableproportionsusecleanthinslightlyimperfecthanddrawnlinesavoidsolidfillsheavyshadingandexcessivedetailsmakethearchitecturelooklikeabeautifularchitecturalsketch2colourpaletteuseasophisticated"
+      }
     }
   ],
   "manualRuns": [
-    {
-      "day": "2026-11-13",
-      "status": "success",
-      "message": "Published 1 new travel-map samples. Validation counts: discovery.candidates_with_photo=99, discovery.posts_received=99, eligibility.candidates_eligible=8, eligibility.prompt_candidates=8, eligibility.reason.eligible_limit=5, eligibility.reason.image_attempt_limit=4, eligibility.rejected=9, eligibility.variant_of_published_style_family=5, gallery_publication.pair_published=1, image_generation.attempts=1, image_quality.map_accepted=1, image_quality.warning.similar_catalogue_style=1, prompt_lookup.completed=4, prompt.accepted=1, prompt.reason.model_marked_unusable=3, prompt.rejected=3, prompt.source_posts=8, prompt.warning.paraphrased_preserved_features=1, ranking.observations_within_7_days=54, ranking.reason.no_post_within_72_hours=5, ranking.reason.post_older_than_7_days=2, ranking.rejected=7, ranking.style_groups=27, selection.candidates_received=99, selection.reason.visual_review_limit=83, selection.rejected=83, selection.selected_for_visual_review=16, source_artwork.saved=1, visual_review.observations_saved=15, visual_review.reason.model_marked_unusable_and_not_original_artwork=1, visual_review.rejected=1.",
-      "generated": 1,
-      "imageAttempts": 1,
-      "recoveryAttempts": 0,
-      "sourcePostIds": [
-        "2121122716099182712",
-        "2120962074142756969",
-        "2121122340180300174",
-        "2119742701902164232",
-        "2121117415027466664",
-        "2120250787678814273",
-        "2121117211486015718",
-        "2120759376063693105",
-        "2121114073010229537",
-        "2120966247407899039",
-        "2121113418677801184",
-        "2118686059126984796",
-        "2121109452304892380",
-        "2118734994726343082",
-        "2121106532934795608",
-        "2121100699761361082"
-      ],
-      "startedAt": "2026-11-13T06:54:47.688Z",
-      "finishedAt": "2026-11-13T06:57:47.615Z"
-    },
     {
       "day": "2026-10-19",
       "status": "partial",
@@ -7798,6 +7863,34 @@
       ],
       "startedAt": "2026-10-19T19:55:14.294Z",
       "finishedAt": "2026-10-19T20:00:44.778Z"
+    },
+    {
+      "day": "2026-11-13",
+      "status": "success",
+      "message": "Hawaii map generated once using the previously reserved image slot; passed.",
+      "generated": 3,
+      "imageAttempts": 3,
+      "recoveryAttempts": 0,
+      "sourcePostIds": [
+        "2121122716099182712",
+        "2120962074142756969",
+        "2121122340180300174",
+        "2119742701902164232",
+        "2121117415027466664",
+        "2120250787678814273",
+        "2121117211486015718",
+        "2120759376063693105",
+        "2121114073010229537",
+        "2120966247407899039",
+        "2121113418677801184",
+        "2118686059126984796",
+        "2121109452304892380",
+        "2118734994726343082",
+        "2121106532934795608",
+        "2121100699761361082"
+      ],
+      "startedAt": "2026-11-13T07:45:20.054Z",
+      "finishedAt": "2026-11-13T07:48:27.791Z"
     }
   ]
 }
