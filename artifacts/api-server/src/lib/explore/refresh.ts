@@ -86,7 +86,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
       },
     } : undefined, diagnostics);
     diagnostics.count("eligibility", "prompt_candidates", research.eligible.length);
-    const attemptedKeys = new Set<string>();
+    const attemptedSources = new Set<string>();
     const catalogue = research.published.map((s) => `${s.title}: ${s.description}`);
     // Serial execution keeps paid generation bounded. The batch helper has no
     // retries here: one failed image still consumes a daily image attempt.
@@ -95,8 +95,9 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         diagnostics.reject("eligibility", stopped ? "not_processed_after_run_error" : "image_attempt_limit");
         return;
       }
-      if (attemptedKeys.has(evidence.styleKey)) {
-        diagnostics.reject("eligibility", "duplicate_style_in_run");
+      const sourceKey = observation.imageHash || candidate.post.id;
+      if (attemptedSources.has(sourceKey)) {
+        diagnostics.reject("eligibility", "duplicate_artwork_in_run");
         return;
       }
       let failureStage: "prompt_lookup" | "prompt" | "style_insert" | "source_artwork" | "image_generation" |
@@ -108,7 +109,9 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         const adapted = await adaptPrompt(sources, observation.visual,
           () => reserveResearchCall(day, "analysis"),
           (reason) => diagnostics.reject("prompt", reason),
-          (reason) => diagnostics.count("prompt", `repair.${reason}`));
+          (reason) => diagnostics.count("prompt", `repair.${reason}`),
+          { sourceReferenceAvailable: !!candidate.imageUrl,
+            onWarning: (reason) => diagnostics.count("prompt", `warning.${reason}`) });
         if (!adapted) return;
         diagnostics.count("prompt", "accepted");
         observation.promptAvailable = true;
@@ -137,7 +140,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
           diagnostics.reject("style_insert", "post_already_exists");
           return;
         }
-        attemptedKeys.add(evidence.styleKey);
+        attemptedSources.add(sourceKey);
         try {
           failureStage = "source_artwork";
           const source = await prepareGallerySource(candidate, observation.imageHash);
@@ -161,6 +164,9 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
           const quality = await reviewGeneratedMap(image,
             JSON.stringify({ adaptedPrompt: adapted.adaptedPrompt, observedVisualStyle: observation.visual,
               originalPrompt: adapted.originalPrompt, adaptationNotes: adapted.adaptationNotes }), catalogue, source);
+          if (quality.distinctFromCatalogue === false) {
+            diagnostics.count("image_quality", "warning.similar_catalogue_style");
+          }
           if (!passesMapQuality(quality)) {
             diagnostics.reject("image_quality", "map_rejected");
             for (const [check, passed] of Object.entries(quality)) {
@@ -177,7 +183,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
           const pair = publicationPair(source, adapted.adaptationNotes, generated + 1, startedAt.toISOString());
           await db.update(exploreStylesTable).set({
             objectPath, status: "ready", evidence: { ...evidence, promptAvailable: true, qualityChecked: true, quality,
-              galleryPair: pair, inputMode: "source-artwork-style-reference" },
+              galleryPair: pair, sourceImageHash: source.hash, inputMode: "source-artwork-style-reference" },
           }).where(eq(exploreStylesTable.id, id));
           catalogue.push(`${adapted.title}: ${adapted.description}`);
           generated++;

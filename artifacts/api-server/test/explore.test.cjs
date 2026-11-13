@@ -20,6 +20,7 @@ function load(relative, imports, globals = {}) {
 }
 
 function worker({ imageFails = false, noPrompts = false, searchFails = false, qualityFails = false, sameStyle = false,
+  sameArtwork = false, similarToCatalogue = false,
   sourceFails = false, onPairReview, terminalWriteFailures = 0, beforeResearch, clock = Date } = {}) {
   const runs = [], styles = [], manualRuns = [], observations = [], claims = [];
   const table = (name) => Object.assign({ table: name }, Object.fromEntries([
@@ -97,14 +98,14 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   const publication = { ...load("gallery-publication.ts", {
     "./gallery-pairs": gallery, "./visual-review": {}, "./sample-storage": {},
   }), prepareGallerySource: async (_candidate, hash) => {
-    assert.equal(hash, "reviewed-source-hash");
+    assert.match(hash, /^reviewed-source-hash(?:-\d+)?$/);
     if (sourceFails) throw new Error("Source artwork changed since visual review.");
     return source;
   } };
   const visual = { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async (_image, _prompt, _catalogue, original) => {
     assert.equal(original, source, "Map QA must compare the actual original artwork");
     await onPairReview?.(styles);
-    return { pass: !qualityFails };
+    return { pass: !qualityFails, distinctFromCatalogue: !similarToCatalogue };
   } };
   const budget = { RESEARCH_LIMITS: {
     imageAttempts: 3, searchRequests: 2, totalXRequests: 12, analysisCalls: 28,
@@ -133,7 +134,8 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     } },
     "../logger": { logger: { info() {}, warn() {}, error() {} } },
     "./adapt-prompt": { SAMPLE_ITINERARY: "Example", SAMPLE_LAYOUT: "North up",
-      adaptPrompt: async (_sources, _visual, _beforeRequest, onReject) => {
+      adaptPrompt: async (_sources, _visual, _beforeRequest, onReject, _onRepair, options) => {
+        assert.equal(options.sourceReferenceAvailable, true);
         if (noPrompts) { onReject?.("model_marked_unusable"); return null; }
         return { title: "Style", description: "Style description", sourceId: "reply",
           originalPrompt: "Published prompt", adaptedPrompt: "Map prompt", adaptationNotes: "Source treatment, map subject." };
@@ -149,8 +151,10 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
         await beforeResearch?.(runs);
         if (searchFails) throw new x.XAccessError(403, "client-not-enrolled");
         return { published: [], eligible: Array.from({ length: 8 }, (_, i) => ({
-          candidate: { post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i },
-          observation: { postId: `${i}`, promptAvailable: false, imageHash: "reviewed-source-hash" },
+          candidate: { post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i,
+            imageUrl: `https://pbs.twimg.com/media/${i}.png` },
+          observation: { postId: `${i}`, promptAvailable: false,
+            imageHash: sameArtwork ? "reviewed-source-hash" : `reviewed-source-hash-${i}` },
           evidence: { styleKey: sameStyle ? "same-style" : `style-${i}`, score: 20 - i },
         })) };
       },
@@ -200,6 +204,16 @@ test("daily samples publish complete pairs into the public feed without a second
     assert.ok(style.evidence.galleryPair.selectedAt);
   }
   assert.match(w.runs[0].message, /gallery_publication.pair_published=3/);
+});
+
+test("different artworks in the same style family may publish; catalogue similarity is counted, not rejected", async () => {
+  const w = worker({ sameStyle: true, similarToCatalogue: true });
+  await w.refresh.refreshExplore(true);
+  assert.equal(w.imageCalls, 3);
+  assert.equal((await w.refresh.getExploreFeed()).styles.length, 3);
+  assert.match(w.runs[0].message, /image_quality.warning.similar_catalogue_style=3/);
+  assert.equal(await w.refresh.refreshExplore(true, true), "already-attempted");
+  assert.equal(w.imageCalls, 3, "Looser style validation never enlarges the daily image budget");
 });
 
 test("unavailable source art blocks paid generation; rejected pairs retain maps but stay outside the feed", async () => {
@@ -430,15 +444,16 @@ test("X access failure is explicit; recovery retries are admin-only and bounded"
 
 test("prompt adaptation rejects invented original prompts", async () => {
   const sources = [{ id: "123", text: "Here is a published prompt with enough words for an actual illustration technique." }];
+  let lastRequest;
   const make = (originalPrompt, metadata = {}) => load("adapt-prompt.ts", {
     "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
-      create: async (_request) => ({ choices: [{ message: { content: JSON.stringify({
+      create: async (request) => { lastRequest = request; return { choices: [{ message: { content: JSON.stringify({
         usable: true, sourceId: "123", originalPrompt, title: "Paper", description: "Layered paper map",
          sourceMedium: "static-image", requiresReferenceImage: false,
          preservedFeatures: ["Layered paper", "Soft lighting"], adaptationNotes: "Transfer the treatment, not the subject.",
          adaptedPrompt: "Layered paper. Soft lighting. " + "Adapted illustrated travel itinerary map styling with readable labels and every stop included. ".repeat(2),
         ...metadata,
-      }) } }] }),
+      }) } }] }; },
     } } } },
     "../logger": { logger: { warn() {} } },
   });
@@ -454,7 +469,17 @@ test("prompt adaptation rejects invented original prompts", async () => {
   assert.equal(await make(sources[0].text, { sourceMedium: "video" }).adaptPrompt(sources), null);
   assert.equal(await make(sources[0].text, { requiresReferenceImage: true }).adaptPrompt(sources), null);
   assert.equal(await make(sources[0].text, { preservedFeatures: [] }).adaptPrompt(sources), null);
-  assert.equal(await make(sources[0].text, { preservedFeatures: ["Lost central torn-paper composition", "Soft lighting"] }).adaptPrompt(sources), null);
+  const warnings = [];
+  const paraphrased = await make(sources[0].text, { preservedFeatures: ["Layered paper with diffused illumination"] })
+    .adaptPrompt(sources, undefined, undefined, undefined, undefined,
+      { sourceReferenceAvailable: true, onWarning: (reason) => warnings.push(reason) });
+  assert.ok(paraphrased, "A useful single feature and paraphrasing are not automatic rejections");
+  assert.deepEqual(warnings, ["paraphrased_preserved_features"]);
+  assert.match(lastRequest.messages[0].content, /original X artwork WILL be supplied/);
+  assert.doesNotMatch(lastRequest.messages[0].content, /supplies NO reference/);
+  assert.equal(await make(sources[0].text, { requiresReferenceImage: true })
+    .adaptPrompt(sources, undefined, undefined, undefined, undefined, { sourceReferenceAvailable: true }), null,
+    "A supplied style reference does not authorize inventing additional unavailable input");
 });
 
 test("missing adaptation fields get one budgeted schema-repair attempt, then reject cleanly", async () => {
@@ -500,14 +525,17 @@ test("missing adaptation fields get one budgeted schema-repair attempt, then rej
   assert.match(rejectionReasons[0], /^invalid_schema_after_repair_.*adaptedPrompt/);
 });
 
-test("visual review records the exact response field that failed its schema", async () => {
+test("visual review accepts new named techniques, uses structured output, and still rejects malformed or unsuitable sources", async () => {
+  const classification = { usable: true, originalArtwork: true, title: "Illustration", description: "A visual style",
+    technique: "digital illustration", composition: "scene", palette: "muted" };
   const visual = load("visual-review.ts", {
     "node:crypto": { createHash: () => ({ update() { return this; }, digest: () => "hash" }) },
     "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
-      create: async () => ({ choices: [{ message: { content: JSON.stringify({
-        usable: true, originalArtwork: true, title: "Illustration", description: "A visual style",
-        technique: "digital illustration", composition: "scene", palette: "muted",
-      }) } }] }),
+      create: async (request) => {
+        assert.equal(request.response_format.type, "json_schema");
+        assert.equal(request.response_format.json_schema.strict, true);
+        return { choices: [{ message: { content: JSON.stringify(classification) } }] };
+      },
     } } } },
     "./adapt-prompt": { SAMPLE_ITINERARY: "Example", SAMPLE_LAYOUT: "North up" },
   }, {
@@ -518,12 +546,24 @@ test("visual review records the exact response field that failed its schema", as
     }),
   });
   const reasons = [];
-  const result = await visual.reviewSourceVisual({
+  const candidate = {
     imageUrl: "https://pbs.twimg.com/media/example.png",
     post: { id: "post-1", text: "A sufficiently long source caption for review.", author_id: "author-1" },
-  }, reason => reasons.push(reason));
-  assert.equal(result, null);
-  assert.deepEqual(reasons, ["invalid_schema_technique"]);
+  };
+  const result = await visual.reviewSourceVisual(candidate, reason => reasons.push(reason));
+  assert.equal(result.visual.technique, "digital-art");
+  assert.equal(reasons.length, 0);
+  classification.composition = "invalid-layout";
+  assert.equal(await visual.reviewSourceVisual(candidate, reason => reasons.push(reason)), null);
+  assert.deepEqual(reasons, ["invalid_schema_composition"]);
+  classification.composition = "scene";
+  classification.usable = false;
+  assert.equal(await visual.reviewSourceVisual(candidate, reason => reasons.push(reason)), null);
+  assert.equal(reasons.at(-1), "model_marked_unusable");
+  classification.usable = true;
+  classification.originalArtwork = false;
+  assert.equal(await visual.reviewSourceVisual(candidate, reason => reasons.push(reason)), null);
+  assert.equal(reasons.at(-1), "not_original_artwork");
 });
 
 test("visual selection records per-author and review-cap rejections", () => {
@@ -536,6 +576,7 @@ test("visual selection records per-author and review-cap rejections", () => {
     "./research-budget": { RESEARCH_LIMITS: { visuallyReviewedPosts: 16 },
       reserveResearchCall: async () => {}, ResearchBudgetError: class ResearchBudgetError extends Error {} },
     "./trend-ranking": { rankStyleEvidence() {}, styleKey() {}, textFingerprint() {} },
+    "./research-eligibility": {},
   });
   const diagnostics = new (load("validation-diagnostics.ts", {}).ExploreValidationDiagnostics)();
   const candidates = Array.from({ length: 20 }, (_, i) => ({
@@ -694,8 +735,8 @@ test("itinerary drafts survive style-gallery navigation and clear intentionally"
   assert.equal(values.size, 0);
 });
 
-test("quality rejection is unpublished, uses the attempt budget, and does not regenerate the style", async () => {
-  const w = worker({ qualityFails: true, sameStyle: true });
+test("quality rejection is unpublished, uses the attempt budget, and never regenerates the same artwork", async () => {
+  const w = worker({ qualityFails: true, sameStyle: true, sameArtwork: true });
   await w.refresh.refreshExplore(true);
   assert.equal(w.imageCalls, 1);
   assert.equal(w.styles.length, 1);
@@ -783,6 +824,7 @@ test("source selection mixes recency/engagement, bounds analysis, and caps each 
     "@workspace/db": {}, "drizzle-orm": {}, "../logger": {},
     "./x-discovery": {}, "./visual-review": {},
     "./research-budget": { RESEARCH_LIMITS: { visuallyReviewedPosts: 16 } }, "./trend-ranking": {},
+    "./research-eligibility": {},
   });
   const candidates = Array.from({ length: 80 }, (_, i) => ({
     post: { id: `${i}`, author_id: `author-${Math.floor(i / 5)}`, created_at: new Date(clock.getTime() - i * 60000).toISOString() },
@@ -795,6 +837,59 @@ test("source selection mixes recency/engagement, bounds analysis, and caps each 
   assert.ok([...counts.values()].every(n => n <= 2));
   assert.ok(chosen.some(c => c.post.id === "0"));
   assert.ok(chosen.some(c => c.post.id === "79"));
+});
+
+test("published style families allow new variants but exact posts and copied artwork remain ineligible", () => {
+  const ranking = load("trend-ranking.ts", {});
+  const { selectEligibleStyleCandidates } = load("research-eligibility.ts", { "./trend-ranking": ranking });
+  const diagnostics = new (load("validation-diagnostics.ts", {}).ExploreValidationDiagnostics)();
+  const visual = { technique: "watercolor", composition: "poster", palette: "muted" };
+  const oldHash = "a".repeat(64);
+  const makeObservation = (id, hash = id.repeat(64)) => ({
+    postId: id, authorId: `author-${id}`, author: `creator-${id}`, visual, imageHash: hash, engagement: 100 - Number(id),
+  });
+  const old = makeObservation("1", oldHash);
+  const copy = makeObservation("2", oldHash);
+  const variants = [makeObservation("3"), makeObservation("4")];
+  const refreshed = [old, copy, ...variants];
+  const candidates = refreshed.map((o) => ({ post: { id: o.postId }, author: o.author }));
+  const family = ranking.styleKey(visual);
+  const published = [{ postId: old.postId, evidence: { styleKey: family, sourceImageHash: oldHash } }];
+  const selected = selectEligibleStyleCandidates([{ styleKey: family }], refreshed, candidates, published, [old], diagnostics);
+  assert.deepEqual(Array.from(selected, (entry) => entry.observation.postId), ["3", "4"]);
+  assert.equal(diagnostics.snapshot()["eligibility.reason.post_already_published"], 1);
+  assert.equal(diagnostics.snapshot()["eligibility.reason.duplicate_artwork"], 1);
+  assert.equal(diagnostics.snapshot()["eligibility.variant_of_published_style_family"], 2);
+  assert.equal(diagnostics.snapshot()["eligibility.reason.style_already_published"], undefined);
+
+  const legacyPair = [{ postId: old.postId, evidence: {
+    galleryPair: { originalObjectPath: `/bucket/explore/original-1-${oldHash.slice(0, 12)}.jpg` },
+  } }];
+  const legacySelection = selectEligibleStyleCandidates([{ styleKey: family }], [copy, ...variants], candidates,
+    legacyPair, []);
+  assert.deepEqual(Array.from(legacySelection, (entry) => entry.observation.postId), ["3", "4"],
+    "Old pairs still deduplicate their actual source image without needing fresh X requests");
+});
+
+test("looser eligibility still caps two independent creators per family and eight prompt candidates overall", () => {
+  const ranking = load("trend-ranking.ts", {});
+  const { selectEligibleStyleCandidates } = load("research-eligibility.ts", { "./trend-ranking": ranking });
+  const observations = [];
+  const ranked = [];
+  for (let family = 0; family < 6; family++) {
+    const visual = { technique: `medium-${family}`, composition: "poster", palette: "muted" };
+    ranked.push({ styleKey: ranking.styleKey(visual) });
+    for (let creator = 0; creator < 3; creator++) {
+      const id = `${family}-${creator}`;
+      observations.push({ postId: id, authorId: id, visual, imageHash: `unique-image-${id}`, engagement: 30 - creator });
+    }
+  }
+  const candidates = observations.map((o) => ({ post: { id: o.postId } }));
+  const selected = selectEligibleStyleCandidates(ranked, observations, candidates, [], []);
+  assert.equal(selected.length, 8);
+  const perFamily = new Map();
+  for (const entry of selected) perFamily.set(entry.evidence.styleKey, (perFamily.get(entry.evidence.styleKey) ?? 0) + 1);
+  assert.ok([...perFamily.values()].every((count) => count <= 2));
 });
 
 test("discovery uses two bounded searches with different ordering and deduplicates overlap", async () => {
@@ -833,7 +928,7 @@ test("discovery uses two bounded searches with different ordering and deduplicat
   assert.equal(requests.length, 3, "A denied slot must not issue another external request");
 });
 
-test("all map quality gates must pass; untrusted image hosts are never fetched", async () => {
+test("safety and map fidelity remain mandatory while catalogue similarity is advisory; untrusted hosts are blocked", async () => {
   let fetchCalls = 0;
   const visual = load("visual-review.ts", {
     "@workspace/integrations-openai-ai-server": {}, "./adapt-prompt": {},
@@ -841,7 +936,8 @@ test("all map quality gates must pass; untrusted image hosts are never fetched",
   const quality = { safe: true, allStopsPresent: true, labelsReadable: true, dailyRoutesClear: true,
     geographyPlausible: true, styleMatches: true, distinctFromCatalogue: true, reason: "Pass" };
   assert.equal(visual.passesMapQuality(quality), true);
-  for (const key of Object.keys(quality).filter(k => k !== "reason")) {
+  assert.equal(visual.passesMapQuality({ ...quality, distinctFromCatalogue: false }), true);
+  for (const key of Object.keys(quality).filter(k => k !== "reason" && k !== "distinctFromCatalogue")) {
     assert.equal(visual.passesMapQuality({ ...quality, [key]: false }), false, key);
   }
   for (const url of ["http://127.0.0.1/private", "https://pbs.twimg.com.attacker.invalid/photo", "https://user:pass@pbs.twimg.com/photo"]) {
@@ -853,7 +949,10 @@ test("all map quality gates must pass; untrusted image hosts are never fetched",
     composition: "scene", palette: "pastel" });
   assert.equal(normalized.title.length, 80);
   assert.equal(normalized.description.length, 300);
-  assert.throws(() => visual.parseSourceReview({ ...normalized, technique: "invented" }));
+  assert.equal(visual.parseSourceReview({ ...normalized, technique: "Digital Illustration" }).technique, "digital-art");
+  assert.equal(visual.parseSourceReview({ ...normalized, technique: "watercolour" }).technique, "watercolor");
+  assert.equal(visual.parseSourceReview({ ...normalized, technique: "cyanotype-print" }).technique, "cyanotype-print");
+  assert.throws(() => visual.parseSourceReview({ ...normalized, technique: [] }));
 });
 
 test("gallery source storage preserves the screened artwork hash and rejects changed art before saving", async () => {
@@ -897,6 +996,7 @@ test("combined map review sends actual source and map images in the correct orde
   assert.equal(images[1].image_url.url, `data:image/png;base64,${Buffer.from("map").toString("base64")}`);
   assert.match(request.messages[0].content, /Compare the actual pair/);
   assert.match(request.messages[0].content, /FIRST image/);
+  assert.match(request.messages[0].content, /ADVISORY flag/);
   assert.equal(visual.passesMapQuality(result), true);
   assert.equal(visual.passesMapQuality({ ...result, styleMatches: false }), false);
 });

@@ -87,7 +87,8 @@ export async function prepareFreshGalleryRound(): Promise<GalleryDraft[]> {
         const text = postText(candidate.post);
         const sources = /prompt\s*[:：]|prompt\s*[👇⤵️]|```/i.test(text)
           ? [{ id: postId, text }] : await promptSources(candidate);
-        const adapted = await adaptPrompt(sources, reviewed.visual);
+        const adapted = await adaptPrompt(sources, reviewed.visual, undefined, undefined, undefined,
+          { sourceReferenceAvailable: true });
         observation.promptAvailable = !!adapted;
         await storeObservation(observation);
         observations.push(observation);

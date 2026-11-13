@@ -67,3 +67,9 @@ Daily discovery should finish source-to-map pairing automatically when a sample 
 **Why:** The user asked to fix successful daily-generated maps being hidden because only the separate gallery workflow completed their original-to-map pairs.
 
 **How to apply:** Require the actual screened source artwork, durable copies of both images, and an actual image-to-image fidelity review before publishing. Keep provenance, quality and daily call limits intact. Reuse an existing paid map for pairing repairs rather than regenerating it; a previously passed text-only style check is not sufficient pair approval.
+
+Allow useful X-sourced variants within a previously published style family; catalogue novelty and literal adaptation-feature wording are advisory, not publication requirements.
+
+**Why:** The user explicitly asked to loosen validation after finding multiple suitable examples on X that the pipeline was rejecting. A technique/palette family is not a unique artwork, and transferable media are not a closed catalogue.
+
+**How to apply:** Accept new named or mixed-media techniques and paraphrased, meaningful art direction. Keep exact-source deduplication, verbatim published-prompt attribution, safety, complete readable maps and actual source-to-map fidelity mandatory. Supplying the original artwork as a style reference does not supply any additional missing identity photo or editing input. Keep request and paid-image caps unchanged.

@@ -6,6 +6,7 @@ import { reviewSourceVisual } from "./visual-review";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
 import { rankStyleEvidence, styleKey, textFingerprint, type Observation } from "./trend-ranking";
 import type { ExploreValidationDiagnostics } from "./validation-diagnostics";
+import { selectEligibleStyleCandidates } from "./research-eligibility";
 
 export async function readObservations() {
   const rows = await db.select().from(exploreObservationsTable)
@@ -126,47 +127,5 @@ export async function collectStyleResearch(day: string, options?: {
   diagnostics?.count("ranking", "style_groups", ranked.length);
   const published = await db.select().from(exploreStylesTable).where(eq(exploreStylesTable.status, "ready"))
     .orderBy(desc(exploreStylesTable.discoveredAt)).limit(60);
-  const existingKeys = new Set(published.flatMap((s) => {
-    const evidence = s.evidence as { styleKey?: string } | null;
-    return evidence?.styleKey ? [evidence.styleKey] : [];
-  }));
-  const knownPosts = new Set(published.map((s) => s.postId));
-  const usedHashes = new Set<string>();
-  const eligible: { candidate: Candidate; observation: Observation; evidence: typeof ranked[number] }[] = [];
-  for (const evidence of ranked) {
-    if (existingKeys.has(evidence.styleKey)) {
-      diagnostics?.reject("eligibility", "style_already_published");
-      continue;
-    }
-    // Try at most two distinct authors per style to find a published prompt.
-    const choices = refreshed.filter((o) => styleKey(o.visual) === evidence.styleKey)
-      .sort((a, b) => b.engagement - a.engagement);
-    const authors = new Set<string>();
-    for (const observation of choices) {
-      if (knownPosts.has(observation.postId)) {
-        diagnostics?.reject("eligibility", "post_already_published");
-        continue;
-      }
-      if (usedHashes.has(observation.imageHash)) {
-        diagnostics?.reject("eligibility", "duplicate_artwork");
-        continue;
-      }
-      if (authors.has(observation.authorId)) {
-        diagnostics?.reject("eligibility", "duplicate_author_for_style");
-        continue;
-      }
-      const candidate = candidates.find((c) => c.post.id === observation.postId);
-      if (!candidate) {
-        diagnostics?.reject("eligibility", "candidate_missing_from_search_results");
-        continue;
-      }
-      eligible.push({ candidate, observation, evidence });
-      usedHashes.add(observation.imageHash); authors.add(observation.authorId);
-      if (authors.size >= 2) break;
-    }
-  }
-  const selectedEligible = eligible.slice(0, 8);
-  diagnostics?.count("eligibility", "candidates_eligible", selectedEligible.length);
-  diagnostics?.reject("eligibility", "eligible_limit", Math.max(0, eligible.length - selectedEligible.length));
-  return { eligible: selectedEligible, published };
+  return { eligible: selectEligibleStyleCandidates(ranked, refreshed, candidates, published, previous, diagnostics), published };
 }
