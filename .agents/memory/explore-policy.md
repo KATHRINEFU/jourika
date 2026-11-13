@@ -61,3 +61,9 @@ Show only eight source-to-map pairs on the homepage, with fresh ranked selection
 **Why:** The user requested eight current styles on the homepage, then clarified that the old ones can stay in the full gallery. Each comparison must still show actual source artwork and the corresponding generated itinerary image.
 
 **How to apply:** Preserve original image attribution and save both images durably. Limit only the homepage selection, not the full gallery. Do not fill slots with legacy unpaired samples or unrelated source art. Compare actual source and generated images, not only prompt text. Keep default presets separate and unchanged.
+
+Daily discovery should finish source-to-map pairing automatically when a sample passes all required checks; a separate manual gallery batch is not a required publication step.
+
+**Why:** The user asked to fix successful daily-generated maps being hidden because only the separate gallery workflow completed their original-to-map pairs.
+
+**How to apply:** Require the actual screened source artwork, durable copies of both images, and an actual image-to-image fidelity review before publishing. Keep provenance, quality and daily call limits intact. Reuse an existing paid map for pairing repairs rather than regenerating it; a previously passed text-only style check is not sufficient pair approval.

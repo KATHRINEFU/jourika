@@ -9,7 +9,9 @@ export type ValidationStage =
   | "style_insert"
   | "image_quality"
   | "image_generation"
-  | "sample_storage";
+  | "sample_storage"
+  | "source_artwork"
+  | "gallery_publication";
 
 export class ExploreValidationDiagnostics {
   private readonly counts = new Map<string, number>();

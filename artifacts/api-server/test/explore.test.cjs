@@ -20,14 +20,16 @@ function load(relative, imports, globals = {}) {
 }
 
 function worker({ imageFails = false, noPrompts = false, searchFails = false, qualityFails = false, sameStyle = false,
-  terminalWriteFailures = 0, beforeResearch, clock = Date } = {}) {
-  const runs = [], styles = [], manualRuns = [];
+  sourceFails = false, onPairReview, terminalWriteFailures = 0, beforeResearch, clock = Date } = {}) {
+  const runs = [], styles = [], manualRuns = [], observations = [], claims = [];
   const table = (name) => Object.assign({ table: name }, Object.fromEntries([
     "day", "status", "startedAt", "discoveryRetries", "imageAttempts", "generated", "searchRequests", "xRequests",
-    "analysisRequests", "postId", "id", "score", "discoveredAt",
+    "analysisRequests", "postId", "id", "score", "discoveredAt", "origin", "objectPath", "adaptedPrompt", "evidence",
   ].map((key) => [key, key])));
-  const runTable = table("runs"), styleTable = table("styles"), manualTable = table("manual");
-  const rows = (t) => t.table === "runs" ? runs : t.table === "manual" ? manualRuns : styles;
+  const runTable = table("runs"), styleTable = table("styles"), manualTable = table("manual"),
+    observationTable = table("observations");
+  const rows = (t) => t.table === "runs" ? runs : t.table === "manual" ? manualRuns
+    : t.table === "observations" ? observations : styles;
   const drizzle = {
     eq: (key, value) => (row) => row[key] === value,
     lt: (key, value) => (row) => row[key] < value,
@@ -35,7 +37,8 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     and: (...p) => (row) => p.every((fn) => fn(row)),
     or: (...p) => (row) => p.some((fn) => fn(row)),
     desc: (key) => key,
-    sql: (_text, key) => (row) => row[key] + 1,
+    sql: (text, key) => text.join("").includes("galleryPair")
+      ? (row) => !!row.evidence?.galleryPair : (row) => row[key] + 1,
   };
   const db = {
     insert: (t) => ({
@@ -44,7 +47,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
           returning: async () => {
             const data = rows(t);
             if (data.some((r) => t !== styleTable ? r.day === v.day : r.postId === v.postId)) return [];
-            const row = { status: t !== styleTable ? "running" : "pending", imageAttempts: 0, discoveryRetries: 0,
+            const row = { origin: "x", status: t !== styleTable ? "running" : "pending", imageAttempts: 0, discoveryRetries: 0,
               generated: 0, searchRequests: 0, xRequests: 0, analysisRequests: 0,
               startedAt: new Date(), discoveredAt: new Date(), ...v };
             data.push(row);
@@ -88,9 +91,32 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
   let imageCalls = 0, sourceCalls = 0;
   const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
   const ranking = load("trend-ranking.ts", {});
+  const gallery = load("gallery-pairs.ts", {});
+  const source = { bytes: Buffer.from("original source artwork"), mime: "image/png",
+    originalObjectPath: "/test/source.png", originalPhotoUrl: "https://pbs.twimg.com/media/source.png" };
+  const publication = { ...load("gallery-publication.ts", {
+    "./gallery-pairs": gallery, "./visual-review": {}, "./sample-storage": {},
+  }), prepareGallerySource: async (_candidate, hash) => {
+    assert.equal(hash, "reviewed-source-hash");
+    if (sourceFails) throw new Error("Source artwork changed since visual review.");
+    return source;
+  } };
+  const visual = { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async (_image, _prompt, _catalogue, original) => {
+    assert.equal(original, source, "Map QA must compare the actual original artwork");
+    await onPairReview?.(styles);
+    return { pass: !qualityFails };
+  } };
+  const budget = { RESEARCH_LIMITS: {
+    imageAttempts: 3, searchRequests: 2, totalXRequests: 12, analysisCalls: 28,
+  }, reserveResearchCall: async (_day, kind) => { claims.push(kind); },
+  ResearchBudgetError: class ResearchBudgetError extends Error {} };
+  const storage = { storeSample: async (id) => `/test/${id}.png`,
+    getSampleFile: () => ({ download: async () => [Buffer.from("existing saved map")] }) };
+  const recovery = load("run-recovery.ts", { "node:timers/promises": { setTimeout: async () => {} } });
   const refresh = load("refresh.ts", {
-    "./gallery-pairs": load("gallery-pairs.ts", {}),
-    "./run-recovery": load("run-recovery.ts", { "node:timers/promises": { setTimeout: async () => {} } }),
+    "./gallery-pairs": gallery,
+    "./gallery-publication": publication,
+    "./run-recovery": recovery,
     "./sample-image-url": load("sample-image-url.ts", {}),
     "node:crypto": { randomUUID: () => `sample-${styles.length}` },
     "@workspace/db": { db, exploreRunsTable: runTable, exploreStylesTable: styleTable, exploreManualRunsTable: manualTable },
@@ -98,6 +124,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     "./validation-diagnostics": load("validation-diagnostics.ts", {}),
     "@workspace/integrations-openai-ai-server/image": { generateImageBuffer: async (_p, _s, _q, options) => {
       imageCalls++; assert.equal(options.maxRetries, 0);
+      assert.equal(options.referenceImage, source);
       if (imageFails) throw new Error("Generation failed");
       return Buffer.from("test image bytes, never stored in a real feed");
     } },
@@ -109,21 +136,21 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
       adaptPrompt: async (_sources, _visual, _beforeRequest, onReject) => {
         if (noPrompts) { onReject?.("model_marked_unusable"); return null; }
         return { title: "Style", description: "Style description", sourceId: "reply",
-          originalPrompt: "Published prompt", adaptedPrompt: "Map prompt" };
+          originalPrompt: "Published prompt", adaptedPrompt: "Map prompt", adaptationNotes: "Source treatment, map subject." };
       },
     },
     "./x-discovery": { ...x, discoverCandidates: async () => {
       if (searchFails) throw new x.XAccessError(403, "client-not-enrolled");
       return Array.from({ length: 20 }, (_, i) => ({ post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i }));
     }, promptSources: async () => { sourceCalls++; return []; } },
-    "./sample-storage": { storeSample: async (id) => `/test/${id}.png` },
+    "./sample-storage": storage,
     "./research": {
       collectStyleResearch: async () => {
         await beforeResearch?.(runs);
         if (searchFails) throw new x.XAccessError(403, "client-not-enrolled");
         return { published: [], eligible: Array.from({ length: 8 }, (_, i) => ({
           candidate: { post: { id: `${i}`, public_metrics: {} }, author: "creator", score: 20 - i },
-          observation: { postId: `${i}`, promptAvailable: false },
+          observation: { postId: `${i}`, promptAvailable: false, imageHash: "reviewed-source-hash" },
           evidence: { styleKey: sameStyle ? "same-style" : `style-${i}`, score: 20 - i },
         })) };
       },
@@ -131,13 +158,20 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
       readObservations: async () => [],
     },
     "./trend-ranking": ranking,
-    "./research-budget": { RESEARCH_LIMITS: {
-      imageAttempts: 3, searchRequests: 2, totalXRequests: 12, analysisCalls: 28,
-    }, reserveResearchCall: async () => {},
-      ResearchBudgetError: class ResearchBudgetError extends Error {} },
-    "./visual-review": { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async () => ({ pass: !qualityFails }) },
+    "./research-budget": budget,
+    "./visual-review": visual,
   }, { Date: clock });
-  return { refresh, runs, styles, manualRuns, get imageCalls() { return imageCalls; }, get sourceCalls() { return sourceCalls; } };
+  const savedPair = load("recover-gallery-pair.ts", {
+    "@workspace/db": { db, exploreStylesTable: styleTable, exploreObservationsTable: observationTable, exploreRunsTable: runTable },
+    "drizzle-orm": drizzle, "./gallery-pairs": gallery, "./gallery-publication": publication,
+    "./run-recovery": recovery, "./research-budget": budget, "./sample-storage": storage, "./visual-review": visual,
+    "./x-discovery": { lookupReviewCandidates: async (ids, before) => {
+      await before();
+      return [{ post: { id: ids[0], author_id: "creator-id" }, author: "creator" }];
+    } },
+  });
+  return { refresh, savedPair, runs, styles, manualRuns, observations, claims,
+    get imageCalls() { return imageCalls; }, get sourceCalls() { return sourceCalls; } };
 }
 
 test("hard limit: three image attempts; concurrent daily claims do not duplicate paid calls", async () => {
@@ -148,6 +182,108 @@ test("hard limit: three image attempts; concurrent daily claims do not duplicate
   assert.equal(w.styles.filter((s) => s.status === "ready").length, 3);
   assert.equal(await w.refresh.refreshExplore(true, true), "already-attempted");
   assert.equal(w.imageCalls, 3);
+});
+
+test("daily samples publish complete pairs into the public feed without a second QA call", async () => {
+  const w = worker();
+  await w.refresh.refreshExplore(true);
+  const feed = await w.refresh.getExploreFeed();
+  assert.equal(feed.styles.length, 3);
+  assert.equal(new Set(feed.styles.map((style) => style.evidence.galleryPair.selectedAt)).size, 1,
+    "A refresh is one ranked round, so later completions must not overtake better-ranked candidates");
+  assert.equal(w.claims.filter((kind) => kind === "analysis").length, 3, "one combined map/pair review per image");
+  for (const style of feed.styles) {
+    assert.match(style.imageUrl, /\/image/);
+    assert.match(style.originalImageUrl, /\/original-image/);
+    assert.equal(style.adaptationNotes, "Source treatment, map subject.");
+    assert.equal(style.evidence.galleryPair.originalObjectPath, "/test/source.png");
+    assert.ok(style.evidence.galleryPair.selectedAt);
+  }
+  assert.match(w.runs[0].message, /gallery_publication.pair_published=3/);
+});
+
+test("unavailable source art blocks paid generation; rejected pairs retain maps but stay outside the feed", async () => {
+  const changed = worker({ sourceFails: true });
+  await changed.refresh.refreshExplore(true);
+  assert.equal(changed.imageCalls, 0);
+  assert.equal((await changed.refresh.getExploreFeed()).styles.length, 0);
+  assert.match(changed.runs[0].message, /source_artwork.rejected=8/);
+
+  const rejected = worker({ qualityFails: true });
+  await rejected.refresh.refreshExplore(true);
+  assert.equal(rejected.imageCalls, 3);
+  assert.ok(rejected.styles.every((style) => style.status === "rejected" && style.objectPath));
+  assert.equal((await rejected.refresh.getExploreFeed()).styles.length, 0);
+});
+
+function savedMapFixture(w) {
+  w.runs.push({ day: w.refresh.utcDay(), status: "success", imageAttempts: 1, searchRequests: 2,
+    startedAt: new Date(), finishedAt: new Date() });
+  w.styles.push({ id: "saved", postId: "123", origin: "x", author: "creator", status: "ready",
+    originalPrompt: "Verified public prompt", promptSourceUrl: "https://x.com/creator/status/124",
+    objectPath: "/test/existing.png", adaptedPrompt: "Existing adapted prompt", discoveredAt: new Date(),
+    evidence: { promptAvailable: true, qualityChecked: true }, sampleItinerary: "Kyoto" });
+  w.observations.push({ postId: "123", evidence: { author: "creator", authorId: "creator-id",
+    imageHash: "reviewed-source-hash", promptAvailable: true } });
+}
+
+test("saved-map recovery publishes a real pair with one lookup and one review, without generating a new image", async () => {
+  const w = worker();
+  savedMapFixture(w);
+  const result = await w.savedPair.recoverSavedGalleryPair("saved");
+  assert.equal(result.status, "published");
+  assert.equal(w.imageCalls, 0);
+  assert.deepEqual(w.claims, ["x", "analysis"]);
+  assert.equal(w.runs[0].imageAttempts, 1);
+  assert.equal(w.runs[0].searchRequests, 2);
+  assert.equal(w.styles[0].objectPath, "/test/existing.png");
+  assert.equal((await w.refresh.getExploreFeed()).styles.length, 1);
+  assert.equal((await w.savedPair.recoverSavedGalleryPair("saved")).status, "already-paired");
+  assert.deepEqual(w.claims, ["x", "analysis"]);
+});
+
+test("a rejected saved pair cannot be repeatedly reviewed and never becomes a gallery card", async () => {
+  const w = worker({ qualityFails: true });
+  savedMapFixture(w);
+  assert.equal((await w.savedPair.recoverSavedGalleryPair("saved")).status, "rejected");
+  assert.equal(w.styles[0].objectPath, "/test/existing.png");
+  assert.equal(w.styles[0].evidence.galleryPair, undefined);
+  await assert.rejects(w.savedPair.recoverSavedGalleryPair("saved"), /already claimed/);
+  assert.deepEqual(w.claims, ["x", "analysis"]);
+  assert.equal(w.imageCalls, 0);
+});
+
+test("saved-pair recovery does not overwrite a map edited during review", async () => {
+  const w = worker({ onPairReview: (styles) => { styles[0].adaptedPrompt = "Newer edited prompt"; } });
+  savedMapFixture(w);
+  await assert.rejects(w.savedPair.recoverSavedGalleryPair("saved"), /changed during review/);
+  assert.equal(w.styles[0].evidence.galleryPair, undefined);
+  assert.equal(w.styles[0].adaptedPrompt, "Newer edited prompt");
+  assert.equal(w.imageCalls, 0);
+});
+
+test("concurrent saved-pair recoveries share one durable review claim", async () => {
+  const w = worker();
+  savedMapFixture(w);
+  const results = await Promise.allSettled([
+    w.savedPair.recoverSavedGalleryPair("saved"), w.savedPair.recoverSavedGalleryPair("saved"),
+  ]);
+  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(results.filter((result) => result.status === "rejected").length, 1);
+  assert.deepEqual(w.claims, ["x", "analysis"]);
+  assert.equal(w.imageCalls, 0);
+});
+
+test("saved-pair recovery cannot promote missing provenance or run alongside active daily work", async () => {
+  const w = worker();
+  savedMapFixture(w);
+  w.styles[0].evidence.promptAvailable = false;
+  await assert.rejects(w.savedPair.recoverSavedGalleryPair("saved"), /provenance/);
+  w.styles[0].evidence.promptAvailable = true;
+  w.runs[0].status = "running";
+  await assert.rejects(w.savedPair.recoverSavedGalleryPair("saved"), /daily research run/);
+  assert.equal(w.claims.length, 0);
+  assert.equal(w.imageCalls, 0);
 });
 
 test("interrupted zero-image claims become errors, preserve counters, and permit only an explicit retry", async () => {
@@ -718,6 +854,51 @@ test("all map quality gates must pass; untrusted image hosts are never fetched",
   assert.equal(normalized.title.length, 80);
   assert.equal(normalized.description.length, 300);
   assert.throws(() => visual.parseSourceReview({ ...normalized, technique: "invented" }));
+});
+
+test("gallery source storage preserves the screened artwork hash and rejects changed art before saving", async () => {
+  const saved = [];
+  let hash = "screened-image-hash";
+  const publication = load("gallery-publication.ts", {
+    "./gallery-pairs": load("gallery-pairs.ts", {}),
+    "./visual-review": { readPublicPhoto: async () => ({ bytes: Buffer.from("source"), mime: "image/jpeg", hash }) },
+    "./sample-storage": { sampleObjectPath: (id) => `/test/${id}.png`,
+      getSampleFile: (p) => ({ save: async (_bytes, options) => saved.push({ path: p, mime: options.metadata.contentType }) }) },
+  });
+  const candidate = { post: { id: "123" }, imageUrl: "https://pbs.twimg.com/media/source.jpg" };
+  const source = await publication.prepareGallerySource(candidate, hash);
+  assert.equal(source.originalPhotoUrl, candidate.imageUrl);
+  assert.match(source.originalObjectPath, /\.jpg$/);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].mime, "image/jpeg");
+  hash = "changed-image-hash";
+  await assert.rejects(publication.prepareGallerySource(candidate, "screened-image-hash"), /changed since visual review/);
+  assert.equal(saved.length, 1, "Never publish a replacement source image under the original observation");
+  await assert.rejects(publication.prepareGallerySource(candidate, ""), /Reviewed source artwork is required/);
+});
+
+test("combined map review sends actual source and map images in the correct order and preserves every quality gate", async () => {
+  let request, calls = 0;
+  const quality = { safe: true, allStopsPresent: true, labelsReadable: true, dailyRoutesClear: true,
+    geographyPlausible: true, styleMatches: true, distinctFromCatalogue: true, reason: "Pass" };
+  const visual = load("visual-review.ts", {
+    "@workspace/integrations-openai-ai-server": { openai: { chat: { completions: {
+      create: async (r) => { calls++; request = r;
+        return { choices: [{ message: { content: JSON.stringify(quality) } }] }; },
+    } } } },
+    "./adapt-prompt": { SAMPLE_ITINERARY: "Required stops", SAMPLE_LAYOUT: "North up" },
+  });
+  const result = await visual.reviewGeneratedMap(Buffer.from("map"), "Map prompt", [],
+    { bytes: Buffer.from("original"), mime: "image/jpeg" });
+  assert.equal(calls, 1);
+  const images = request.messages[1].content.filter((part) => part.type === "image_url");
+  assert.equal(images.length, 2);
+  assert.equal(images[0].image_url.url, `data:image/jpeg;base64,${Buffer.from("original").toString("base64")}`);
+  assert.equal(images[1].image_url.url, `data:image/png;base64,${Buffer.from("map").toString("base64")}`);
+  assert.match(request.messages[0].content, /Compare the actual pair/);
+  assert.match(request.messages[0].content, /FIRST image/);
+  assert.equal(visual.passesMapQuality(result), true);
+  assert.equal(visual.passesMapQuality({ ...result, styleMatches: false }), false);
 });
 
 test("research caps are atomic across concurrent claims and spent slots remain spent", async () => {

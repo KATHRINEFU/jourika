@@ -10,6 +10,7 @@
     "explore:daily": "node --enable-source-maps ./dist/explore-job.mjs",
     "explore:curated": "node --enable-source-maps ./dist/explore-curated-job.mjs",
     "explore:test-once": "node --enable-source-maps ./dist/explore-test-job.mjs --one-extra-image",
+    "explore:recover-pair": "node --enable-source-maps ./dist/explore-pair-recovery-job.mjs",
     "test:explore": "node --test test/explore.test.cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

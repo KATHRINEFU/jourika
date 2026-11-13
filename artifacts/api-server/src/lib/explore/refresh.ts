@@ -15,6 +15,7 @@ import { sampleImageUrl } from "./sample-image-url";
 import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
 import { RUN_STALE_MS, persistRunResult } from "./run-recovery";
 import { ExploreValidationDiagnostics } from "./validation-diagnostics";
+import { prepareGallerySource, publicationPair } from "./gallery-publication";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
@@ -98,7 +99,7 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         diagnostics.reject("eligibility", "duplicate_style_in_run");
         return;
       }
-      let failureStage: "prompt_lookup" | "prompt" | "style_insert" | "image_generation" |
+      let failureStage: "prompt_lookup" | "prompt" | "style_insert" | "source_artwork" | "image_generation" |
         "image_quality" | "sample_storage" = "prompt_lookup";
       try {
         const sources = await promptSources(candidate, () => reserveResearchCall(day, "x"), diagnostics);
@@ -138,19 +139,28 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
         }
         attemptedKeys.add(evidence.styleKey);
         try {
+          failureStage = "source_artwork";
+          const source = await prepareGallerySource(candidate, observation.imageHash);
+          diagnostics.count("source_artwork", "saved");
           // Reserve the QA slot before spending on an image.
           failureStage = "image_generation";
           await reserveResearchCall(day, "analysis");
           attempts = await reserveImageAttempt();
           diagnostics.count("image_generation", "attempts");
           const image = await generateImageBuffer(
-            `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${adapted.adaptedPrompt}\n\nFINAL CHECK: Draw a complete itinerary map, not the unrelated source subject. Geography and legibility override decoration.`,
-            "1536x1152", "medium", { maxRetries: 0, timeout: 300000 },
+            `${SAMPLE_LAYOUT}\n\nITINERARY:\n${SAMPLE_ITINERARY}\n\nART DIRECTION:\n${adapted.adaptedPrompt}\n\nThe supplied original artwork is a STYLE reference only. Replace its subject with the required map, preserving its defining composition, materials, palette and marks. Do not copy source text, signatures or watermarks.\n\nFINAL CHECK: Draw a complete itinerary map, not the unrelated source subject. Geography and legibility override decoration.`,
+            "1536x1152", "medium", { maxRetries: 0, timeout: 300000, referenceImage: source },
           );
           if (!image.length) throw new Error("Image generation returned no image.");
+          // Retain paid output even if subsequent screening fails; never
+          // regenerate merely to complete a missing source-to-map pairing.
+          failureStage = "sample_storage";
+          const objectPath = await storeSample(id, image);
+          await db.update(exploreStylesTable).set({ objectPath }).where(eq(exploreStylesTable.id, id));
           failureStage = "image_quality";
           const quality = await reviewGeneratedMap(image,
-            JSON.stringify({ adaptedPrompt: adapted.adaptedPrompt, observedVisualStyle: observation.visual }), catalogue);
+            JSON.stringify({ adaptedPrompt: adapted.adaptedPrompt, observedVisualStyle: observation.visual,
+              originalPrompt: adapted.originalPrompt, adaptationNotes: adapted.adaptationNotes }), catalogue, source);
           if (!passesMapQuality(quality)) {
             diagnostics.reject("image_quality", "map_rejected");
             for (const [check, passed] of Object.entries(quality)) {
@@ -164,14 +174,15 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
             failed++;
             return;
           }
-          failureStage = "sample_storage";
-          const objectPath = await storeSample(id, image);
+          const pair = publicationPair(source, adapted.adaptationNotes, generated + 1, startedAt.toISOString());
           await db.update(exploreStylesTable).set({
-            objectPath, status: "ready", evidence: { ...evidence, promptAvailable: true, qualityChecked: true, quality },
+            objectPath, status: "ready", evidence: { ...evidence, promptAvailable: true, qualityChecked: true, quality,
+              galleryPair: pair, inputMode: "source-artwork-style-reference" },
           }).where(eq(exploreStylesTable.id, id));
           catalogue.push(`${adapted.title}: ${adapted.description}`);
           generated++;
           diagnostics.count("image_quality", "map_accepted");
+          diagnostics.count("gallery_publication", "pair_published");
           await updateRun({ generated });
         } catch (error) {
           await db.update(exploreStylesTable).set({ status: "failed" }).where(eq(exploreStylesTable.id, id));

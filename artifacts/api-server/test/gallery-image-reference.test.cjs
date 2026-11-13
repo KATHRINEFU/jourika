@@ -39,7 +39,7 @@ test("source-guided gallery rendering makes exactly one image edit with native d
   assert.equal(client.calls.length, 1);
   const call = client.calls[0];
   assert.equal(call.method, "edit");
-  assert.equal(call.body.model, "gpt-image-2");
+  assert.equal(call.body.model, "gpt-image-2.6-sunburst");
   assert.equal(call.body.size, "1152x1536");
   assert.equal(call.body.quality, "medium");
   assert.equal(call.body.image.bytes, bytes);

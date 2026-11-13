@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-30T23:54:15.884Z",
+  "generatedAt": "2026-11-13T06:11:29.413Z",
   "styles": [
     {
       "id": "explore-curated-watercolor",
@@ -2175,6 +2175,116 @@
         "previousAdaptedPrompt": ""
       },
       "discoveredAt": "2026-10-30T23:51:40.597Z"
+    },
+    {
+      "id": "saved-pair-review-03929cd1-c126-435f-a307-d1435e755f38",
+      "postId": "saved-pair-review:03929cd1-c126-435f-a307-d1435e755f38",
+      "origin": "system",
+      "title": "Saved source-to-map review",
+      "description": "One review of an existing map; no image generation.",
+      "author": "Jourika",
+      "sourceUrl": "https://x.com/dalidaddyy/status/2121045163422466261",
+      "promptSourceUrl": "https://x.com/dalidaddyy/status/2121045163422466261",
+      "originalPrompt": "",
+      "adaptedPrompt": "",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": null,
+      "likes": 0,
+      "reposts": 0,
+      "score": 0,
+      "status": "pair-ready",
+      "evidence": {
+        "day": "2026-11-13",
+        "kind": "saved-pair-review",
+        "quality": {
+          "safe": true,
+          "reason": "Map fully contains all required stops and numbered day labels; routes use distinct color per day and connect stops in order. North is up and relative geography is correct (Station south of Imperial Palace, Kiyomizu/Gion east, Nijo west of Imperial, Arashiyama far west). Title, subtitle and small legend are present; labels and route lines are legible inside the glass object. The image preserves the required photorealistic transparent object with pencil-line figures and muted textured-paper palette, and its treatment is not a verbatim match to any single catalogue entry.",
+          "styleMatches": true,
+          "labelsReadable": true,
+          "allStopsPresent": true,
+          "dailyRoutesClear": true,
+          "geographyPlausible": true,
+          "distinctFromCatalogue": true
+        },
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "selectedAt": "2026-11-13T06:11:29.225Z",
+          "adaptationNotes": "Existing saved map compared with the original X artwork. The source subject is replaced with the Kyoto itinerary; no map was regenerated.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HW93Tbha4AAm8eQ.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2121045163422466261-8e5f432fc55e.jpg"
+        },
+        "imageAttempts": 0,
+        "sourceStyleId": "03929cd1-c126-435f-a307-d1435e755f38",
+        "reviewAttempts": 1
+      },
+      "discoveredAt": "2026-11-13T06:11:15.092Z"
+    },
+    {
+      "id": "03929cd1-c126-435f-a307-d1435e755f38",
+      "postId": "2121045163422466261",
+      "origin": "x",
+      "title": "Pencil-Figures with Photoreal Object Poster — Map Adaptation",
+      "description": "Vertical 3:4 poster treatment that places a complete travel itinerary map inside a single prominent photorealistic transparent/reflective object, with tiny pencil-line watercolor figures interacting with its surfaces, muted warm paper background, and space for one–two handwritten title lines.",
+      "author": "dalidaddyy",
+      "sourceUrl": "https://x.com/dalidaddyy/status/2121045163422466261",
+      "promptSourceUrl": "https://x.com/dalidaddyy/status/2121045163422466261",
+      "originalPrompt": "【中文提示词】\n制作一张竖版 3:4 海报，把写实的【物品】和二维铅笔淡彩小人放在同一画面里。使用参考照片时，保留物品的形状、颜色和材质。让【人数】个小人在【具体位置】做【动作】，利用物品原有的结构安排互动，比如坐在镜框边、站在伞下或在灯下读书。\n物品保留真实的纹理、透光、反射和阴影。小人用细铅笔线和少量低饱和水彩绘制，脚下或手边要有自然支撑。透明部分按真实光学关系表现，比如放大镜里的花比镜片外更大。背景用浅暖米色细纹纸，采用柔和自然光，上方留出空间排一到两行中文手写短句【画面文案】。",
+      "adaptedPrompt": "Create a vertical 3:4 illustrated travel-itinerary poster. Composition: one prominent photorealistic transparent or reflective object occupies the central area; the object's visible interior or its immediate surface must contain the complete travel map (all routes, stops and numbered day labels). Preserve clear photorealistic optical effects (accurate reflections, refractions, translucency and caustics) so the object visibly alters how routes, icons and labels appear. Preserve the following visual rules exactly:\n\nUse a vertical 3:4 poster layout and confine the complete travel itinerary map inside the object's visible interior or on its immediate surface; only title, legend and attribution may sit outside.\n\nRender one prominent photorealistic transparent or reflective object with accurate reflections, refractions, translucency and caustics that affect how routes, icons and labels appear.\n\nDepict multiple tiny two-dimensional pencil-line figures colored with low-saturation watercolor interacting with the object's edges and surfaces (sitting on rim, peeking through lens, standing under canopy).\n\nUse a muted warm textured paper background with soft natural top lighting and leave top margin space for one to two handwritten title lines.\n\nKeep all route lines, numbered day labels and stop icons fully readable inside the object's interior; use distinct route colors and ensure north-up orientation.\n\nMap-specific rules: accept arbitrary itinerary data at generation time and preserve every supplied stop and day number exactly; do NOT move stops toward the visual center for compositional effect — place them according to true geography with north-up. Use high-contrast, legible typography for labels (clean sans serif), route lines clearly separated and colorblind-safe, small illustrated stop icons with day numbers, and a compact legend/scale/attribution placed outside at the bottom margin. Tiny pencil-line figures are decorative and may interact with rims/handles/surfaces but must never obscure or replace stop icons or labels. If the supplied itinerary is dense, subtly enlarge the object's interior area while keeping the object's photoreal appearance so all labels remain readable. Output high-resolution PNG, 3:4 vertical.",
+      "sampleItinerary": "Kyoto, Japan — 3 days\nDay 1: Kyoto Station → Sanjusangen-do → Kiyomizu-dera → Gion\nDay 2: Nishiki Market → Nijo Castle → Kyoto Imperial Palace\nDay 3: Arashiyama Bamboo Grove → Tenryu-ji → Togetsukyo Bridge",
+      "objectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/03929cd1-c126-435f-a307-d1435e755f38.png",
+      "likes": 1,
+      "reposts": 0,
+      "score": 35,
+      "status": "ready",
+      "evidence": {
+        "label": "emerging",
+        "score": 35,
+        "title": "Tiny Pencil Figures with Real Glass Object",
+        "reason": "2 distinct sampled creators in 72h. Not enough collection history to measure growth.",
+        "quality": {
+          "safe": true,
+          "reason": "Map fully contains all required stops and numbered day labels; routes use distinct color per day and connect stops in order. North is up and relative geography is correct (Station south of Imperial Palace, Kiyomizu/Gion east, Nijo west of Imperial, Arashiyama far west). Title, subtitle and small legend are present; labels and route lines are legible inside the glass object. The image preserves the required photorealistic transparent object with pencil-line figures and muted textured-paper palette, and its treatment is not a verbatim match to any single catalogue entry.",
+          "styleMatches": true,
+          "labelsReadable": true,
+          "allStopsPresent": true,
+          "dailyRoutesClear": true,
+          "geographyPlausible": true,
+          "distinctFromCatalogue": true
+        },
+        "sources": [
+          {
+            "url": "https://x.com/dalidaddyy/status/2121045163422466261",
+            "author": "dalidaddyy",
+            "postedAt": "2026-11-13T00:59:08.000Z"
+          },
+          {
+            "url": "https://x.com/Sairah_0/status/2120759376063693105",
+            "author": "Sairah_0",
+            "postedAt": "2026-11-12T06:03:31.000Z"
+          }
+        ],
+        "styleKey": "collage:poster:muted",
+        "postCount": 2,
+        "windowEnd": "2026-11-13T01:37:48.511Z",
+        "pairReview": "saved-map-no-regeneration",
+        "description": "A vertical poster-style image combining a photorealistic glass cup (with accurate reflections, refractions and caustics) and small two-dimensional pencil-line figures colored with low-saturation watercolor. The figures interact with the object's surfaces and transparent optics (one sitting on the ri",
+        "galleryPair": {
+          "version": 1,
+          "position": 1,
+          "selectedAt": "2026-11-13T06:11:29.225Z",
+          "adaptationNotes": "Existing saved map compared with the original X artwork. The source subject is replaced with the Kyoto itinerary; no map was regenerated.",
+          "originalPhotoUrl": "https://pbs.twimg.com/media/HW93Tbha4AAm8eQ.jpg",
+          "originalObjectPath": "/replit-objstore-2de82c0c-895c-4289-b9d0-65d81dfb7d1c/.private/explore/original-2121045163422466261-8e5f432fc55e.jpg"
+        },
+        "windowStart": "2026-11-10T01:37:48.511Z",
+        "historyReady": false,
+        "growthPercent": null,
+        "qualityChecked": true,
+        "promptAvailable": true,
+        "independentAuthors": 2
+      },
+      "discoveredAt": "2026-11-13T01:39:02.648Z"
     }
   ],
   "runs": [
@@ -2346,6 +2456,19 @@
       "analysisRequests": 0,
       "startedAt": "2026-10-08T20:04:06.216Z",
       "finishedAt": "2026-10-08T20:04:09.693Z"
+    },
+    {
+      "day": "2026-11-13",
+      "status": "success",
+      "message": "Published 1 new travel-map samples.",
+      "generated": 1,
+      "imageAttempts": 1,
+      "discoveryRetries": 0,
+      "xRequests": 11,
+      "searchRequests": 2,
+      "analysisRequests": 25,
+      "startedAt": "2026-11-13T01:36:42.179Z",
+      "finishedAt": "2026-11-13T01:40:41.180Z"
     }
   ],
   "observations": [
@@ -4664,6 +4787,36 @@
         "firstObservedAt": "2026-10-30T23:41:59.462Z",
         "promptAvailable": true,
         "textFingerprint": "createdbygptimage25onpromptcreateaminimalelegantwatercolorandinkillustrationposterwithasofthandmadeartistsketchbookaestheticshowayoungwomanstandingorslowlywalkingawayfromtheviewerfullbodyvisiblewithlongnaturallyflowingdarkhairwearingmodestrelaxedneutralclothingsuchasaloosecreamshirtbeigewidelegtrousersandsimplesneakerscarryingasmallcanvastotewithdelicateflowersplaceherinapeacefuleuropeanmediterraneaninspiredstreetorcountrysidesettingwithsubtleoldarchitectureavintagestreetlampclimbingflowerssmall"
+      }
+    },
+    {
+      "postId": "2121045163422466261",
+      "styleKey": "collage:poster:muted",
+      "observedAt": "2026-11-13T01:37:05.971Z",
+      "evidence": {
+        "author": "dalidaddyy",
+        "postId": "2121045163422466261",
+        "visual": {
+          "title": "Tiny Pencil Figures with Real Glass Object",
+          "usable": true,
+          "palette": "muted",
+          "technique": "collage",
+          "composition": "poster",
+          "description": "A vertical poster-style image combining a photorealistic glass cup (with accurate reflections, refractions and caustics) and small two-dimensional pencil-line figures colored with low-saturation watercolor. The figures interact with the object's surfaces and transparent optics (one sitting on the ri",
+          "originalArtwork": true
+        },
+        "authorId": "1970017940809588736",
+        "postedAt": "2026-11-13T00:59:08.000Z",
+        "followers": 170,
+        "imageHash": "8e5f432fc55e7ec76edbe23a4a7d93f6ef9a459f51e18a3b50219df2091b0ceb",
+        "engagement": 5,
+        "observedDays": [
+          "2026-11-13"
+        ],
+        "lastObservedAt": "2026-11-13T01:37:05.971Z",
+        "firstObservedAt": "2026-11-13T01:37:05.970Z",
+        "promptAvailable": true,
+        "textFingerprint": "用ai试了下这个风格竟然超适合带货一朵小花放在镜片后面连花瓣上的纹路都能看见镜框边坐着一个小人另一个搬了张凳子在旁边画它放大镜的铜边和木柄有实拍的质感两个小人像是用铅笔画上去的同样的做法我还试了玻璃杯透明伞和台灯玻璃杯成了小泳池伞下有两个人等雨停台灯下有人翻书最有意思的是那些平常不太会留意的地方比如镜片会把花放大台灯会在桌面上照出一小圈光小人待在这些地方画面就自然了我觉得这套画法挺适合做品牌海报卖台灯可以画一个在灯下多看两页书的人要是手里有产品实拍也可以直接上传让ai照着原来的形状和材质做中文提示词制作一张竖版34海报把写实的物品和二维铅笔淡彩小人放在同一画面里使用参考照片时保留物品的形状颜色和材质让人数个小人在具体位置做动作利用物品原有的结构安排互动比如坐在镜框边站在伞下或在灯下读书物品保留真实的纹理透光反射和阴影小人用细铅笔线和少量低饱和水彩绘制脚下或手边要有自然支撑透明部分按真实光学关系表现比如放大镜里的花比镜片外更大背景用浅暖米色细纹纸采用柔和自然光上方留出空间排一到两行中文手写短句画面文案"
       }
     }
   ],
