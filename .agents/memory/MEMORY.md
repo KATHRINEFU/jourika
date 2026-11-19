@@ -1,4 +1,5 @@
 - [Map output ratios](map-output-ratios.md) — Prefer native dimensions over cropping so itinerary stops and geographic anchors remain intact.
 - [Explore discovery policy](explore-policy.md) — Require published prompt provenance, cap paid attempts across workers, and get consent before changing publishing compute.
 - [X access diagnostics](x-access-diagnostics.md) — Enrollment errors can persist for Apps inside Projects; inspect access status and connection selection before prescribing setup changes.
-- [Expo bootstrap watcher](expo-bootstrap-watcher.md) — Metro can exit on temporary dependency directories during new artifact installation; restart after installation settles.
+- [Expo bootstrap watcher](expo-bootstrap-watcher.md) — Metro can exit during installs or Vite cache optimization; start Metro last after workspace dependency changes.
+- [Dependency peer contexts](dependency-peer-contexts.md) — Type-only peer differences can duplicate runtime React contexts in pnpm; align types and verify resolved paths and rendered UI.

@@ -1,9 +1,9 @@
 ---
 name: Expo watcher during artifact bootstrap
-description: A running Metro watcher can exit while another artifact installs workspace packages.
+description: Metro can exit while workspace installs or Vite optimization replace temporary directories.
 ---
-A new artifact's package installation can make a running Expo Metro watcher exit with ENOENT on a temporary dependency directory.
+A workspace package installation or Vite dependency optimization can make a running Expo Metro watcher exit with ENOENT on a temporary dependency directory.
 
-**Why:** Video artifact bootstrap renamed a temporary react-spring dependency directory while Metro was watching it. The existing mobile app recovered after one workflow restart once installation finished.
+**Why:** Artifact bootstrap renamed a temporary dependency directory while Metro was watching it. Starting Vite services alongside Metro also removed a `deps_temp_*` directory during dependency optimization. In both cases the mobile app recovered once the other services settled.
 
-**How to apply:** If Metro exits on a dependency path ending in a temporary install suffix during artifact creation, let installation settle and restart the existing mobile workflow once. Do not change Expo dependencies or app code for this transient failure.
+**How to apply:** If Metro exits on a temporary install or Vite cache directory, let installation and Vite optimization settle, then restart the existing mobile workflow once. Start Metro last after workspace-wide dependency updates. Do not change Expo dependencies or app code for this transient failure.
