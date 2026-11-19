@@ -12,4 +12,5 @@ export const StyleOrigin = {
   preset: "preset",
   curated: "curated",
   x: "x",
+  prompt: "prompt",
 } as const;

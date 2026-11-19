@@ -8,7 +8,7 @@
 import * as zod from "zod";
 
 /**
- * @summary Discover travel-map styles adapted from popular X posts
+ * @summary Explore approved travel-map style adaptations
  */
 export const GetExploreStylesResponse = zod.object({
   styles: zod.array(
@@ -16,10 +16,10 @@ export const GetExploreStylesResponse = zod.object({
       id: zod.string(),
       title: zod.string(),
       description: zod.string(),
-      author: zod.string(),
-      origin: zod.enum(["x", "curated"]),
-      sourceUrl: zod.string(),
-      promptSourceUrl: zod.string(),
+      author: zod.string().optional(),
+      origin: zod.enum(["x", "curated", "prompt"]),
+      sourceUrl: zod.string().optional(),
+      promptSourceUrl: zod.string().optional(),
       originalPrompt: zod.string(),
       adaptedPrompt: zod.string(),
       sampleItinerary: zod.string(),
@@ -153,7 +153,7 @@ export const GetStylesResponseItem = zod.object({
     .string()
     .optional()
     .describe("Original X artwork paired with this itinerary sample"),
-  origin: zod.enum(["preset", "curated", "x"]).optional(),
+  origin: zod.enum(["preset", "curated", "x", "prompt"]).optional(),
   translations: zod
     .record(
       zod.string(),

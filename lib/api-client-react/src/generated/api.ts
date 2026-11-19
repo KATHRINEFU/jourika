@@ -47,7 +47,7 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * @summary Discover travel-map styles adapted from popular X posts
+ * @summary Explore approved travel-map style adaptations
  */
 export const getGetExploreStylesUrl = () => {
   return `/api/explore`;
@@ -98,7 +98,7 @@ export type GetExploreStylesQueryResult = NonNullable<
 export type GetExploreStylesQueryError = ErrorType<unknown>;
 
 /**
- * @summary Discover travel-map styles adapted from popular X posts
+ * @summary Explore approved travel-map style adaptations
  */
 
 export function useGetExploreStyles<

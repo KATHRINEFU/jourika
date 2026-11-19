@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { EvidenceBadge, StyleEvidence } from "@/components/style-evidence";
 
 const TITLE = "Explore travel map styles | Jourika";
-const DESC = "Discover daily illustrated travel-map styles shared by creators on X, adapted into readable itinerary maps.";
+const DESC = "Discover illustrated travel-map styles adapted from X posts and admin-approved prompts.";
 
 function fmt(iso: string | null | undefined) {
   if (!iso) return null;
@@ -53,12 +53,14 @@ function Pane({ label, src, alt, href, external, id, fallbackHref }: { label: st
           ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label}: open source post`} data-testid={`link-${id}`}>{img}</a>
           : <Link href={href} className={cls} aria-label={`${label}: use this style`} data-testid={`link-${id}`}>{img}</Link>
       ) : (
-        <div className={`${cls} flex-col gap-2 text-center text-xs text-muted-foreground`} role="alert" data-testid={`error-${id}`}>
+          <div className={`${cls} flex-col gap-2 text-center text-xs text-muted-foreground`} role="alert" data-testid={`error-${id}`}>
           <AlertTriangle className="w-5 h-5 text-primary" />
           <span>{src ? "Image failed to load" : "Image unavailable"}</span>
           <div className="flex gap-3">
             {src && <button type="button" className="text-primary underline" onClick={() => { setFailed(false); setAttempt((a) => a + 1); }} data-testid={`button-retry-${id}`}>Retry</button>}
-            <a href={fallbackHref} target="_blank" rel="noopener noreferrer" className="text-primary underline" data-testid={`link-fallback-${id}`}>View on X</a>
+              {external
+                ? <a href={fallbackHref} target="_blank" rel="noopener noreferrer" className="text-primary underline" data-testid={`link-fallback-${id}`}>View on X</a>
+                : <Link href={fallbackHref} className="text-primary underline" data-testid={`link-fallback-${id}`}>Use this style</Link>}
           </div>
         </div>
       )}
@@ -74,13 +76,17 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
       style={{ animationDelay: `${i * 120}ms` }}
       data-testid={`card-style-${s.id}`}
     >
-      <div className="grid grid-cols-2 gap-px bg-border">
-        <Pane label="Original on X" src={s.originalImageUrl} alt={`Original artwork posted by ${s.author} on X`} href={s.sourceUrl} external id={`original-${s.id}`} fallbackHref={s.sourceUrl} />
-        <Pane label="Adapted itinerary" src={s.imageUrl} alt={`Generated itinerary map in the style: ${s.title}`} href={useHref} id={`sample-${s.id}`} fallbackHref={s.sourceUrl} />
+      <div className={`grid ${s.origin === "x" && s.originalImageUrl ? "grid-cols-2" : "grid-cols-1"} gap-px bg-border`}>
+        {s.origin === "x" && s.originalImageUrl && s.sourceUrl && (
+          <Pane label="Original on X" src={s.originalImageUrl} alt={`Original artwork posted by ${s.author ?? "a creator"} on X`} href={s.sourceUrl} external id={`original-${s.id}`} fallbackHref={s.sourceUrl} />
+        )}
+        <Pane label="Generated itinerary" src={s.imageUrl} alt={`Generated itinerary map in the style: ${s.title}`} href={useHref} id={`sample-${s.id}`} fallbackHref={useHref} />
       </div>
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div>
-          <p className="text-xs uppercase tracking-widest text-primary font-medium" data-testid={`badge-origin-${s.id}`}>X original · Generated adaptation</p>
+          <p className="text-xs uppercase tracking-widest text-primary font-medium" data-testid={`badge-origin-${s.id}`}>
+            {s.origin === "x" ? "X original · Generated adaptation" : "Admin-approved prompt · Generated map"}
+          </p>
           <div className="mt-2">
             {s.evidence ? <EvidenceBadge evidence={s.evidence} /> : <span className="text-xs text-muted-foreground">Experimental adaptation · style not verified</span>}
           </div>
@@ -91,17 +97,17 @@ function StyleCard({ s, i }: { s: ExploreStyle; i: number }) {
           <Link href={useHref} className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90" data-testid={`link-use-style-${s.id}`}>Use this style <ArrowRight className="w-4 h-4" /></Link>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-secondary font-medium underline-offset-4 hover:underline" data-testid={`link-source-${s.id}`}>
-            {s.author} on X <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-          <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.likes} likes`}><Heart className="w-3.5 h-3.5" />{s.likes.toLocaleString()}</span>
-          <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.reposts} reposts`}><Repeat2 className="w-3.5 h-3.5" />{s.reposts.toLocaleString()}</span>
+          {s.sourceUrl && <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-secondary font-medium underline-offset-4 hover:underline" data-testid={`link-source-${s.id}`}>
+            {s.author || "Source"} on X <ExternalLink className="w-3.5 h-3.5" />
+          </a>}
+          {s.sourceUrl && <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.likes} likes`}><Heart className="w-3.5 h-3.5" />{s.likes.toLocaleString()}</span>}
+          {s.sourceUrl && <span className="inline-flex items-center gap-1 text-muted-foreground" aria-label={`${s.reposts} reposts`}><Repeat2 className="w-3.5 h-3.5" />{s.reposts.toLocaleString()}</span>}
         </div>
         {s.evidence && <StyleEvidence evidence={s.evidence} />}
         <details className="rounded-lg bg-accent/60 p-3 text-sm">
-          <summary className="cursor-pointer font-medium">Original prompt from X</summary>
+          <summary className="cursor-pointer font-medium">{s.origin === "x" ? "Original prompt from X" : "Original admin-entered prompt"}</summary>
           <p className="mt-2 whitespace-pre-wrap text-muted-foreground" data-testid={`text-original-${s.id}`}>{s.originalPrompt}</p>
-          <a href={s.promptSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-2 text-primary underline">Read the published prompt <ExternalLink className="w-3 h-3" /></a>
+          {s.promptSourceUrl && <a href={s.promptSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-2 text-primary underline">Read the original X post <ExternalLink className="w-3 h-3" /></a>}
         </details>
         <details className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm" data-testid={`details-adapted-${s.id}`}>
           <summary className="cursor-pointer font-medium text-primary">Adapted prompt</summary>
@@ -150,7 +156,7 @@ export default function Explore() {
     },
   });
 
-  const styles = (data?.styles ?? []).filter((style) => style.origin === "x");
+  const styles = (data?.styles ?? []).filter((style) => style.origin === "x" || style.origin === "prompt");
   const running = data?.status === "running";
   // Daily research status is separate from the full saved comparison gallery.
   const problem = isError || (styles.length === 0 && (data?.status === "error" || data?.status === "partial"));
@@ -173,7 +179,7 @@ export default function Explore() {
           <h1 className="text-4xl md:text-6xl mt-3 leading-[1.05] max-w-3xl">Fresh styles for your <em className="text-primary">next journey.</em></h1>
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground" data-testid="status-freshness">
             {running && <span role="status">Finding X styles...</span>}
-            {styles.length > 0 && <span>{styles.length} original-to-map comparisons · latest discoveries first, earlier styles kept</span>}
+            {styles.length > 0 && <span>{styles.length} approved styles · latest additions first</span>}
           </div>
         </section>
 
@@ -200,7 +206,7 @@ export default function Explore() {
         ) : !isError ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center" data-testid="empty-explore">
             <Compass className="w-10 h-10 mx-auto text-primary" />
-            <h2 className="text-2xl mt-4">{running ? "The first styles are being drawn" : "No X samples published yet"}</h2>
+            <h2 className="text-2xl mt-4">{running ? "The first styles are being drawn" : "No styles published yet"}</h2>
             <p className="text-muted-foreground mt-2 max-w-md mx-auto">
               {running ? "This page updates on its own when samples are ready." : `The next refresh is ${next ?? "scheduled soon"}. Samples appear here once they are fully generated.`}
             </p>

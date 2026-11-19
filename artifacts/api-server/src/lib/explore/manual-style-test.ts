@@ -3,9 +3,10 @@ import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { adaptPrompt, SAMPLE_ITINERARY, SAMPLE_LAYOUT } from "./adapt-prompt";
 import { prepareGallerySource } from "./gallery-publication";
+import { galleryPair } from "./gallery-pairs";
 import { lookupReviewCandidates, promptSources, xStatusIdFromUrl, type Candidate } from "./x-discovery";
 import { reserveResearchCall, ResearchBudgetError } from "./research-budget";
-import { passesMapQuality, reviewGeneratedMap, reviewSourceVisual } from "./visual-review";
+import { passesMapQuality, reviewGeneratedMap, reviewSourceVisual, type MapQuality } from "./visual-review";
 import { getSampleFile, storeSample } from "./sample-storage";
 import type { VisualStyle } from "./trend-ranking";
 
@@ -66,6 +67,7 @@ async function runManualStyleTest(day: string, input: ManualStyleTestInput) {
     let sourceImageHash: string | undefined;
     let sourceImageUrl: string | undefined;
     let sourcePostUrl: string | undefined;
+    let promptSourceUrl: string | undefined;
     let sourceAuthor: string | undefined;
 
     if (input.type === "x-url") {
@@ -113,6 +115,7 @@ async function runManualStyleTest(day: string, input: ManualStyleTestInput) {
       sourceArtwork = await prepareGallerySource(candidate, sourceImageHash ?? "");
       // Recheck the exact saved artwork against the screened visual input.
       if (!sourceArtwork.bytes.length) throw new Error("The screened X artwork is no longer available.");
+      promptSourceUrl = `https://x.com/${candidate.author}/status/${adapted.sourceId}`;
     }
 
     const [catalogueRows] = await Promise.all([
@@ -138,7 +141,9 @@ async function runManualStyleTest(day: string, input: ManualStyleTestInput) {
       adaptedPrompt: adapted.adaptedPrompt,
       adaptationNotes: adapted.adaptationNotes,
       sourcePostUrl,
+      promptSourceUrl,
       sourceImageUrl,
+      sourceObjectPath: sourceArtwork?.originalObjectPath,
       sourceAuthor,
       message: "Eligible prompt adapted. Generating one test map.",
     });
@@ -220,7 +225,8 @@ export async function startManualStyleTest(rawInput: unknown) {
       target: exploreManualStyleTestsTable.id,
       set: {
         day, status: "running", inputType: input.type, inputText: input.value,
-        sourcePostUrl: null, sourceImageUrl: null, sourceAuthor: null, title: null,
+        sourcePostUrl: null, promptSourceUrl: null, sourceImageUrl: null, sourceObjectPath: null,
+        sourceAuthor: null, title: null,
         description: null, originalPrompt: null, adaptedPrompt: null, adaptationNotes: null,
         objectPath: null, quality: null, message: "Checking prompt eligibility.",
         startedAt, finishedAt: null,
@@ -262,6 +268,7 @@ export async function getManualStyleTestStatus() {
       inputType: latest.inputType,
       inputText: latest.inputText,
       sourcePostUrl: latest.sourcePostUrl,
+      promptSourceUrl: latest.promptSourceUrl,
       sourceImageUrl: latest.sourceImageUrl,
       sourceAuthor: latest.sourceAuthor,
       title: latest.title,
@@ -274,8 +281,86 @@ export async function getManualStyleTestStatus() {
       startedAt: latest.startedAt.toISOString(),
       finishedAt: latest.finishedAt?.toISOString() ?? null,
       mapUrl: latest.objectPath ? "/api/admin/explore/test/map" : null,
+      galleryPublished: latest.status === "success" ? await isManualStyleTestPublished(latest.day) : false,
     } : null,
   };
+}
+
+function manualStylePostId(day: string) {
+  return `admin-style-test:${day}`;
+}
+
+async function isManualStyleTestPublished(day: string) {
+  const [published] = await db.select({ id: exploreStylesTable.id }).from(exploreStylesTable)
+    .where(eq(exploreStylesTable.postId, manualStylePostId(day))).limit(1);
+  return !!published;
+}
+
+export async function publishManualStyleTest() {
+  const [latest] = await db.select().from(exploreManualStyleTestsTable)
+    .where(eq(exploreManualStyleTestsTable.id, RESULT_ID));
+  if (!latest || latest.status !== "success" || !latest.objectPath || !latest.title ||
+      !latest.description || !latest.originalPrompt || !latest.adaptedPrompt) {
+    throw new Error("Only a completed test that passed all required checks can be added to Explore.");
+  }
+  const quality = latest.quality as MapQuality | null;
+  if (!quality || !passesMapQuality(quality)) {
+    throw new Error("This test did not pass all required map checks.");
+  }
+  const file = getSampleFile(latest.objectPath);
+  const [exists] = await file.exists();
+  if (!exists) throw new Error("The generated map is no longer in storage.");
+
+  const postId = manualStylePostId(latest.day);
+  const [existing] = await db.select({ id: exploreStylesTable.id, status: exploreStylesTable.status })
+    .from(exploreStylesTable).where(eq(exploreStylesTable.postId, postId)).limit(1);
+  if (existing?.status === "ready") return { published: true, alreadyPublished: true, styleId: existing.id };
+  if (existing) throw new Error("A gallery record for this test already exists but is not ready.");
+
+  const isXSource = !!latest.sourcePostUrl && !!latest.sourceObjectPath && !!latest.sourceImageUrl;
+  const selectedAt = (latest.finishedAt ?? new Date()).toISOString();
+  const pair = isXSource ? galleryPair({ galleryPair: {
+    version: 1,
+    position: 1,
+    selectedAt,
+    adaptationNotes: latest.adaptationNotes ?? "",
+    originalObjectPath: latest.sourceObjectPath,
+    originalPhotoUrl: latest.sourceImageUrl,
+  } }) : null;
+  if (isXSource && !pair) throw new Error("The screened X artwork could not be paired with the test map.");
+
+  const id = `admin-style-test-${latest.day}`;
+  const [inserted] = await db.insert(exploreStylesTable).values({
+    id,
+    postId,
+    origin: isXSource ? "x" : "prompt",
+    title: latest.title,
+    description: latest.description,
+    author: latest.sourceAuthor ?? "Jourika",
+    sourceUrl: latest.sourcePostUrl ?? "",
+    promptSourceUrl: latest.promptSourceUrl ?? latest.sourcePostUrl ?? "",
+    originalPrompt: latest.originalPrompt,
+    adaptedPrompt: latest.adaptedPrompt,
+    sampleItinerary: SAMPLE_ITINERARY,
+    objectPath: latest.objectPath,
+    likes: 0,
+    reposts: 0,
+    score: 0,
+    status: "ready",
+    evidence: {
+      qualityChecked: true,
+      quality,
+      adminApproved: true,
+      inputMode: isXSource ? "x-source" : "prompt-only",
+      ...(pair ? { galleryPair: pair } : {}),
+    },
+  }).onConflictDoNothing().returning({ id: exploreStylesTable.id });
+  if (inserted) return { published: true, alreadyPublished: false, styleId: inserted.id };
+
+  const [conflict] = await db.select({ id: exploreStylesTable.id, status: exploreStylesTable.status })
+    .from(exploreStylesTable).where(eq(exploreStylesTable.postId, postId)).limit(1);
+  if (conflict?.status === "ready") return { published: true, alreadyPublished: true, styleId: conflict.id };
+  throw new Error("The test could not be added to Explore.");
 }
 
 export async function getManualStyleTestMapFile() {

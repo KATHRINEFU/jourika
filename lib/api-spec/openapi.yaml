@@ -19,7 +19,7 @@ paths:
     get:
       operationId: getExploreStyles
       tags: [itinerary]
-      summary: Discover travel-map styles adapted from popular X posts
+      summary: Explore approved travel-map style adaptations
       responses:
         "200":
           description: Published styles and latest daily refresh status
@@ -351,7 +351,7 @@ components:
   schemas:
     ExploreStyle:
       type: object
-      required: [id, title, description, origin, author, sourceUrl, promptSourceUrl, originalPrompt, adaptedPrompt, sampleItinerary, imageUrl, likes, reposts, score, discoveredAt]
+      required: [id, title, description, origin, originalPrompt, adaptedPrompt, sampleItinerary, imageUrl, likes, reposts, score, discoveredAt]
       properties:
         id:
           type: string
@@ -363,7 +363,7 @@ components:
           type: string
         origin:
           type: string
-          enum: [x, curated]
+          enum: [x, curated, prompt]
         sourceUrl:
           type: string
         promptSourceUrl:
@@ -506,7 +506,7 @@ components:
           description: Original X artwork paired with this itinerary sample
         origin:
           type: string
-          enum: [preset, curated, x]
+          enum: [preset, curated, x, prompt]
         translations:
           type: object
           description: Map of language code to localized name/description

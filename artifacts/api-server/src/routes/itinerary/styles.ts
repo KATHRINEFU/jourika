@@ -6,7 +6,7 @@ export type Style = {
   previewEmoji: string;
   previewImageUrl?: string;
   originalImageUrl?: string;
-  origin?: "preset" | "curated" | "x";
+  origin?: "preset" | "curated" | "x" | "prompt";
   translations: Record<string, StyleTranslation>;
 };
 

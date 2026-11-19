@@ -11,6 +11,7 @@ export type ExploreStyleOrigin =
 export const ExploreStyleOrigin = {
   x: "x",
   curated: "curated",
+  prompt: "prompt",
 } as const;
 
 export type ExploreEvidenceLabel =
@@ -52,10 +53,10 @@ export interface ExploreStyle {
   id: string;
   title: string;
   description: string;
-  author: string;
+  author?: string;
   origin: ExploreStyleOrigin;
-  sourceUrl: string;
-  promptSourceUrl: string;
+  sourceUrl?: string;
+  promptSourceUrl?: string;
   originalPrompt: string;
   adaptedPrompt: string;
   sampleItinerary: string;
@@ -125,6 +126,7 @@ export const StyleOrigin = {
   preset: "preset",
   curated: "curated",
   x: "x",
+  prompt: "prompt",
 } as const;
 
 /**

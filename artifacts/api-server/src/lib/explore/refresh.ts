@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, exploreRunsTable, exploreStylesTable, exploreManualRunsTable } from "@workspace/db";
-import { and, desc, eq, gt, lt, sql, or } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, lt, sql, or } from "drizzle-orm";
 import { generateImageBuffer } from "@workspace/integrations-openai-ai-server/image";
 import { batchProcess } from "@workspace/integrations-openai-ai-server/batch";
 import { logger } from "../logger";
@@ -12,7 +12,7 @@ import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
 import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
 import { sampleImageUrl } from "./sample-image-url";
-import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
+import { galleryPair, originalImageUrl } from "./gallery-pairs";
 import { RUN_STALE_MS, persistRunResult } from "./run-recovery";
 import { ExploreValidationDiagnostics } from "./validation-diagnostics";
 import { prepareGallerySource, publicationPair } from "./gallery-publication";
@@ -306,8 +306,11 @@ export async function refreshExplore(wait = false, retryDiscovery = false): Prom
 
 export async function getExploreFeed() {
   const styles = await db.select().from(exploreStylesTable)
-    .where(and(eq(exploreStylesTable.status, "ready"), eq(exploreStylesTable.origin, "x"),
-      sql`${exploreStylesTable.evidence}->'galleryPair' IS NOT NULL`))
+    .where(and(eq(exploreStylesTable.status, "ready"), or(
+      and(eq(exploreStylesTable.origin, "x"), isNotNull(exploreStylesTable.objectPath),
+        sql`${exploreStylesTable.evidence}->'galleryPair' IS NOT NULL`),
+      and(eq(exploreStylesTable.origin, "prompt"), isNotNull(exploreStylesTable.objectPath)),
+    )))
     .orderBy(desc(exploreStylesTable.discoveredAt), desc(exploreStylesTable.score));
   const [latest] = await db.select().from(exploreRunsTable).orderBy(desc(exploreRunsTable.day)).limit(1);
   const [successful] = await db.select().from(exploreRunsTable).where(or(
@@ -317,19 +320,28 @@ export async function getExploreFeed() {
     .orderBy(desc(exploreRunsTable.day)).limit(1);
   const interrupted = latest?.status === "running" &&
     Date.now() - latest.startedAt.getTime() > RUN_STALE_MS;
-  const publishedKeys = new Set(styles.flatMap((style) => {
+  const publishedKeys = new Set(styles.filter((style) => style.origin === "x").flatMap((style) => {
     const evidence = style.evidence as { styleKey?: string } | null;
     return evidence?.styleKey ? [evidence.styleKey] : [];
   }));
   return {
-    styles: listGalleryPairs(styles).map(({ objectPath: _objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => ({
-      ...style,
-      evidence: style.evidence && "styleKey" in (style.evidence as object) ? style.evidence as TrendEvidence : undefined,
-      imageUrl: sampleImageUrl(style.id, _objectPath),
-      originalImageUrl: originalImageUrl(style.id, galleryPair(style.evidence)!.originalObjectPath),
-      adaptationNotes: galleryPair(style.evidence)!.adaptationNotes,
-      discoveredAt: discoveredAt.toISOString(),
-    })),
+    styles: styles.filter((style) => style.origin === "prompt" || !!galleryPair(style.evidence))
+      .map(({ objectPath, status: _status, postId: _postId, discoveredAt, ...style }) => {
+        const pair = galleryPair(style.evidence);
+        return {
+          ...style,
+          author: style.author || undefined,
+          sourceUrl: style.sourceUrl || undefined,
+          promptSourceUrl: style.promptSourceUrl || undefined,
+          evidence: style.evidence && "styleKey" in (style.evidence as object) ? style.evidence as TrendEvidence : undefined,
+          imageUrl: sampleImageUrl(style.id, objectPath),
+          ...(pair ? {
+            originalImageUrl: originalImageUrl(style.id, pair.originalObjectPath),
+            adaptationNotes: pair.adaptationNotes,
+          } : {}),
+          discoveredAt: discoveredAt.toISOString(),
+        };
+      }),
     status: interrupted ? "error" : latest?.status || "idle",
     lastAttemptAt: latest?.startedAt.toISOString() || null,
     lastSuccessAt: successful?.finishedAt?.toISOString() || null,

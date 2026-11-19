@@ -35,6 +35,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     eq: (key, value) => (row) => row[key] === value,
     lt: (key, value) => (row) => row[key] < value,
     gt: (key, value) => (row) => row[key] > value,
+    isNotNull: (key) => (row) => row[key] != null,
     and: (...p) => (row) => p.every((fn) => fn(row)),
     or: (...p) => (row) => p.some((fn) => fn(row)),
     desc: (key) => key,
@@ -204,6 +205,37 @@ test("daily samples publish complete pairs into the public feed without a second
     assert.ok(style.evidence.galleryPair.selectedAt);
   }
   assert.match(w.runs[0].message, /gallery_publication.pair_published=3/);
+});
+
+test("admin-approved prompt-only maps enter Explore without invented source attribution", async () => {
+  const w = worker();
+  w.styles.push({
+    id: "admin-style-test-2026-10-20",
+    postId: "admin-style-test:2026-10-20",
+    origin: "prompt",
+    author: "Jourika",
+    sourceUrl: "",
+    promptSourceUrl: "",
+    title: "Paper collage",
+    description: "Layered paper map",
+    originalPrompt: "A direct admin-entered prompt",
+    adaptedPrompt: "A readable Kyoto itinerary map",
+    sampleItinerary: "Kyoto sample",
+    objectPath: "/test/manual-map.png",
+    status: "ready",
+    likes: 0,
+    reposts: 0,
+    score: 0,
+    discoveredAt: new Date(),
+    evidence: { adminApproved: true, inputMode: "prompt-only", qualityChecked: true },
+  });
+  const feed = await w.refresh.getExploreFeed();
+  assert.equal(feed.styles.length, 1);
+  assert.equal(feed.styles[0].origin, "prompt");
+  assert.equal(feed.styles[0].imageUrl.includes("/image"), true);
+  assert.equal(feed.styles[0].sourceUrl, undefined);
+  assert.equal(feed.styles[0].promptSourceUrl, undefined);
+  assert.equal(feed.styles[0].originalImageUrl, undefined);
 });
 
 test("different artworks in the same style family may publish; catalogue similarity is counted, not rejected", async () => {
@@ -420,6 +452,7 @@ test("admin test input accepts bounded prompts and validated X URLs", () => {
     "@workspace/integrations-openai-ai-server/image": { generateImageBuffer() {} },
     "./adapt-prompt": {},
     "./gallery-publication": {},
+    "./gallery-pairs": load("gallery-pairs.ts", {}),
     "./x-discovery": { ...x },
     "./research-budget": {},
     "./visual-review": {},
@@ -437,6 +470,76 @@ test("admin test input accepts bounded prompts and validated X URLs", () => {
   assert.throws(() => api.validateManualStyleTestInput({ type: "prompt", value: "too short" }), /40 characters/);
   assert.throws(() => api.validateManualStyleTestInput({ type: "x-url", value: "https://example.com/status/1" }), /https:\/\/x.com/);
   assert.throws(() => api.validateManualStyleTestInput({ type: "prompt", value: "x".repeat(8001) }), /8,000/);
+});
+
+test("only passing admin test maps can be published, with optional X source pairing", async () => {
+  const manualTable = { name: "manual-style", id: "id" };
+  const styleTable = { name: "styles", postId: "postId", status: "status", id: "id" };
+  const sourceRow = (overrides = {}) => ({
+    id: "latest", day: "2026-10-20", status: "success", title: "Paper collage",
+    description: "Layered paper map", originalPrompt: "Original prompt text",
+    adaptedPrompt: "Adapted itinerary prompt", adaptationNotes: "Preserved the paper texture.",
+    objectPath: "/test/map.png", quality: { pass: true }, finishedAt: new Date("2026-10-20T12:00:00Z"),
+    sourcePostUrl: null, promptSourceUrl: null, sourceImageUrl: null, sourceObjectPath: null,
+    sourceAuthor: null, ...overrides,
+  });
+  async function publishFixture(testResult) {
+    const manualRows = [testResult], styleRows = [];
+    const rows = (table) => table === manualTable ? manualRows : styleRows;
+    const db = {
+      select: () => ({ from: (table) => {
+        let predicate = () => true;
+        const query = { where: (p) => { predicate = p; return query; }, limit: () => query,
+          then: (resolve) => Promise.resolve(rows(table).filter(predicate)).then(resolve) };
+        return query;
+      } }),
+      insert: (table) => ({ values: (value) => ({ onConflictDoNothing: () => ({ returning: async () => {
+        const target = rows(table);
+        if (target.some((row) => row.postId === value.postId)) return [];
+        target.push(value);
+        return [{ id: value.id }];
+      } }) }) }),
+    };
+    const api = load("manual-style-test.ts", {
+      "@workspace/db": { db, exploreManualRunsTable: {}, exploreManualStyleTestsTable: manualTable,
+        exploreRunsTable: {}, exploreStylesTable: styleTable },
+      "drizzle-orm": { and() {}, desc() {}, eq: (key, val) => (row) => row[key] === val, lt() {}, sql() {} },
+      "@workspace/integrations-openai-ai-server/image": {},
+      "./adapt-prompt": { SAMPLE_ITINERARY: "Three-day Kyoto itinerary", SAMPLE_LAYOUT: "" },
+      "./gallery-publication": {},
+      "./gallery-pairs": load("gallery-pairs.ts", {}),
+      "./x-discovery": { xStatusIdFromUrl() {}, lookupReviewCandidates() {}, promptSources() {} },
+      "./research-budget": { ResearchBudgetError: class extends Error {} },
+      "./visual-review": { passesMapQuality: (quality) => quality.pass, reviewGeneratedMap() {}, reviewSourceVisual() {} },
+      "./sample-storage": { getSampleFile: () => ({ exists: async () => [true] }) },
+    });
+    return { api, styleRows };
+  }
+
+  const promptOnly = await publishFixture(sourceRow());
+  const publishedPrompt = await promptOnly.api.publishManualStyleTest();
+  assert.equal(publishedPrompt.published, true);
+  assert.equal(promptOnly.styleRows[0].origin, "prompt");
+  assert.equal(promptOnly.styleRows[0].sourceUrl, "");
+  assert.equal(promptOnly.styleRows[0].evidence.inputMode, "prompt-only");
+  assert.equal(promptOnly.styleRows[0].evidence.galleryPair, undefined);
+  assert.equal((await promptOnly.api.publishManualStyleTest()).alreadyPublished, true);
+
+  const withX = await publishFixture(sourceRow({
+    sourcePostUrl: "https://x.com/creator/status/12345",
+    promptSourceUrl: "https://x.com/creator/status/12346",
+    sourceImageUrl: "https://pbs.twimg.com/media/source.png",
+    sourceObjectPath: "/test/source.png",
+    sourceAuthor: "creator",
+  }));
+  await withX.api.publishManualStyleTest();
+  assert.equal(withX.styleRows[0].origin, "x");
+  assert.equal(withX.styleRows[0].evidence.galleryPair.originalObjectPath, "/test/source.png");
+  assert.equal(withX.styleRows[0].promptSourceUrl, "https://x.com/creator/status/12346");
+
+  const rejected = await publishFixture(sourceRow({ quality: { pass: false } }));
+  await assert.rejects(rejected.api.publishManualStyleTest(), /did not pass/);
+  assert.equal(rejected.styleRows.length, 0);
 });
 
 test("deployment identity failure produces an actionable error without leaking internal credentials", async () => {
@@ -713,11 +816,14 @@ test("sample image URLs change with object revisions without exposing storage pa
 });
 
 test("gallery styles resolve only published IDs and use their server-owned map prompts", async () => {
-  const table = { id: "id", status: "status", origin: "origin", discoveredAt: "discoveredAt", score: "score" };
+  const table = { id: "id", status: "status", origin: "origin", discoveredAt: "discoveredAt", score: "score",
+    objectPath: "objectPath" };
   const preset = { id: "preset-watercolor", promptSuffix: "Existing preset", translations: { en: { name: "Preset" } } };
   const rows = [
     { id: "explore-curated-ghibli", title: "Ghibli-inspired", description: "Hand-painted map",
       origin: "curated", status: "ready", adaptedPrompt: "The exact persisted travel-map prompt" },
+    { id: "admin-style-test", title: "Approved prompt", description: "Prompt-only map",
+      origin: "prompt", status: "ready", objectPath: "/stored/map.png", adaptedPrompt: "Approved prompt map" },
     { id: "pending-style", title: "Pending", origin: "x", status: "pending", adaptedPrompt: "Not published" },
     { id: "failed-style", title: "Failed", origin: "x", status: "failed", adaptedPrompt: "Not published" },
   ];
@@ -734,7 +840,8 @@ test("gallery styles resolve only published IDs and use their server-owned map p
     "../../routes/itinerary/styles": { STYLES: [preset] },
     "drizzle-orm": { eq: (key, value) => (row) => row[key] === value,
       and: (...p) => (row) => p.every((fn) => fn(row)), desc: (key) => key,
-      or: (...p) => (row) => p.some((fn) => fn(row)), sql: () => () => false },
+      or: (...p) => (row) => p.some((fn) => fn(row)), isNotNull: (key) => (row) => row[key] != null,
+      sql: () => () => false },
   });
   assert.equal(await api.resolveGenerationStyle(preset.id), preset);
   const selected = await api.resolveGenerationStyle("explore-curated-ghibli");
@@ -742,13 +849,16 @@ test("gallery styles resolve only published IDs and use their server-owned map p
   assert.equal(selected.translations.en.name, "Ghibli-inspired");
   assert.equal(selected.origin, "curated");
   assert.equal(selected.previewImageUrl, "/api/explore/styles/explore-curated-ghibli/image");
+  const promptStyle = await api.resolveGenerationStyle("admin-style-test");
+  assert.equal(promptStyle.origin, "prompt");
   for (const id of ["pending-style", "failed-style", "invented-style"]) {
     assert.equal(await api.resolveGenerationStyle(id), undefined);
   }
   const available = await api.listGenerationStyles();
-  assert.equal(available.length, 2);
+  assert.equal(available.length, 3);
   assert.equal(available[0].origin, "preset");
   assert.equal(available[1].id, rows[0].id);
+  assert.equal(available[2].id, rows[1].id);
 });
 
 test("starter catalogue has eight distinct reusable itinerary-map prompts", () => {
@@ -1104,7 +1214,7 @@ test("research UI shows honest cold-start, observation-only and AI-quality discl
   assert.match(checked, /not human approval or verified map accuracy/);
 });
 
-test("Explore shows X-only samples without the large explainer and preserves source/prompt controls", () => {
+test("Explore shows X and approved prompt entries without showing authored or unknown styles", () => {
   const travelRequire = createRequire(path.resolve(__dirname, "../../travel-viz/package.json"));
   const React = travelRequire("react");
   const { renderToStaticMarkup } = travelRequire("react-dom/server");
@@ -1113,7 +1223,9 @@ test("Explore shows X-only samples without the large explainer and preserves sou
     promptSourceUrl: "https://x.com/creator/status/124", originalPrompt: "Verbatim source prompt",
     adaptedPrompt: "Experimental map prompt", sampleItinerary: "Sample itinerary",
     imageUrl: "/api/explore/styles/x-sample/image", likes: 10, reposts: 2, score: 20 };
-  const data = { styles: [source, { ...source, id: "curated", origin: "curated", title: "Authored starter" },
+  const promptOnly = { ...source, id: "prompt-only", origin: "prompt", title: "Prompt-only test",
+    author: undefined, sourceUrl: undefined, promptSourceUrl: undefined, originalImageUrl: undefined };
+  const data = { styles: [source, promptOnly, { ...source, id: "curated", origin: "curated", title: "Authored starter" },
     { ...source, id: "unknown", origin: undefined, title: "Unknown provenance" }],
     status: "success", rankingDescription: "Long methodology that must not appear" };
   const page = load("../../../../travel-viz/src/pages/explore.tsx", {
@@ -1129,13 +1241,15 @@ test("Explore shows X-only samples without the large explainer and preserves sou
   });
   let markup = renderToStaticMarkup(React.createElement(page.default));
   assert.match(markup, /data-testid="card-style-x-sample"/);
+  assert.match(markup, /data-testid="card-style-prompt-only"/);
+  assert.match(markup, /Admin-approved prompt/);
   assert.doesNotMatch(markup, /Authored starter|Unknown provenance|text-explore-explainer|text-ranking|details-research-method/);
   assert.match(markup, /Experimental adaptation/);
   assert.match(markup, /Verbatim source prompt/);
   assert.match(markup, /https:\/\/x.com\/creator\/status\/123/);
   assert.match(markup, /button-copy-prompt-x-sample/);
-  data.styles = data.styles.filter(s => s.origin !== "x");
+  data.styles = data.styles.filter(s => s.origin !== "x" && s.origin !== "prompt");
   markup = renderToStaticMarkup(React.createElement(page.default));
-  assert.match(markup, /No X samples published yet/);
+  assert.match(markup, /No styles published yet/);
   assert.doesNotMatch(markup, /data-testid="card-style-/);
 });

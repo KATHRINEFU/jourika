@@ -12,4 +12,5 @@ export type ExploreStyleOrigin =
 export const ExploreStyleOrigin = {
   x: "x",
   curated: "curated",
+  prompt: "prompt",
 } as const;

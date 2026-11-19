@@ -12,10 +12,10 @@ export interface ExploreStyle {
   id: string;
   title: string;
   description: string;
-  author: string;
+  author?: string;
   origin: ExploreStyleOrigin;
-  sourceUrl: string;
-  promptSourceUrl: string;
+  sourceUrl?: string;
+  promptSourceUrl?: string;
   originalPrompt: string;
   adaptedPrompt: string;
   sampleItinerary: string;

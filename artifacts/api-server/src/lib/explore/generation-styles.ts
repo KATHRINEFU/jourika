@@ -1,5 +1,5 @@
 import { db, exploreStylesTable } from "@workspace/db";
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
 import { STYLES, type Style } from "../../routes/itinerary/styles";
 import { sampleImageUrl } from "./sample-image-url";
 import { galleryPair, originalImageUrl, listGalleryPairs } from "./gallery-pairs";
@@ -12,7 +12,7 @@ function asGenerationStyle(row: typeof exploreStylesTable.$inferSelect): Style {
     previewImageUrl: sampleImageUrl(row.id, row.objectPath),
     originalImageUrl: galleryPair(row.evidence)
       ? originalImageUrl(row.id, galleryPair(row.evidence)!.originalObjectPath) : undefined,
-    origin: row.origin === "curated" ? "curated" : "x",
+    origin: row.origin === "curated" ? "curated" : row.origin === "prompt" ? "prompt" : "x",
     translations: { en: { name: row.title, description: row.description } },
   };
 }
@@ -20,10 +20,13 @@ function asGenerationStyle(row: typeof exploreStylesTable.$inferSelect): Style {
 export async function listGenerationStyles(): Promise<Style[]> {
   const published = await db.select().from(exploreStylesTable)
     .where(and(eq(exploreStylesTable.status, "ready"), or(eq(exploreStylesTable.origin, "curated"),
-      sql`${exploreStylesTable.evidence}->'galleryPair' IS NOT NULL`)))
+      and(eq(exploreStylesTable.origin, "prompt"), isNotNull(exploreStylesTable.objectPath)),
+      and(isNotNull(exploreStylesTable.objectPath),
+        sql`${exploreStylesTable.evidence}->'galleryPair' IS NOT NULL`))))
     .orderBy(desc(exploreStylesTable.discoveredAt), desc(exploreStylesTable.score));
   return [...STYLES.map((s) => ({ ...s, origin: "preset" as const })),
     ...published.filter((s) => s.origin === "curated").map(asGenerationStyle),
+    ...published.filter((s) => s.origin === "prompt").map(asGenerationStyle),
     ...listGalleryPairs(published).map(asGenerationStyle)];
 }
 

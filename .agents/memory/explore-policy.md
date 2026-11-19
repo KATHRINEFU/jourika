@@ -2,11 +2,11 @@
 name: Explore discovery policy
 description: Prompt provenance and automatic-generation safeguards for Explore.
 ---
-Explore must show X-sourced discoveries only. Authored starter styles may remain stored and available elsewhere, but must not appear as cards on the Explore page.
+Autonomous Explore discoveries must remain X-sourced, but an admin may explicitly approve a prompt-only test result for the public gallery. Authored starter styles still must not appear as cards.
 
-**Why:** The user explicitly removed non-X cards from Explore. X attribution promises a transparent original-to-travel-map adaptation, not a mixed starter catalogue.
+**Why:** The user approved prompt-only admin tests as public gallery entries while retaining the X attribution standard for X-based discoveries.
 
-**How to apply:** Filter Explore by explicit X provenance, without deleting authored styles or changing the default picker. Skip inaccessible or prompt-less X posts rather than inventing sources. Keep original post engagement separate from the author's prompt-reply link.
+**How to apply:** Keep daily discovery limited to X provenance. Treat prompt-origin entries as a separate, explicitly approved origin, with no invented source link or X attribution; omit the original-art pane and only show entries after passing checks and admin approval. Keep original post engagement separate from the author's prompt-reply link.
 
 An explicitly requested one-time starter-gallery generation batch or manual discovery test is separate from autonomous daily X discovery. Reopening the gallery, restarting, or publishing must reuse saved results, not regenerate them.
 
