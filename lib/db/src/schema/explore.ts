@@ -65,6 +65,29 @@ export const exploreManualRunsTable = pgTable("explore_manual_runs", {
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 });
 
+// The admin prompt test is a single latest-result record. The existing
+// explore_manual_runs day row remains the durable one-image-per-day claim.
+export const exploreManualStyleTestsTable = pgTable("explore_manual_style_tests", {
+  id: text("id").primaryKey(),
+  day: date("day", { mode: "string" }).notNull(),
+  status: text("status").notNull().default("running"),
+  inputType: text("input_type").notNull(),
+  inputText: text("input_text").notNull(),
+  sourcePostUrl: text("source_post_url"),
+  sourceImageUrl: text("source_image_url"),
+  sourceAuthor: text("source_author"),
+  title: text("title"),
+  description: text("description"),
+  originalPrompt: text("original_prompt"),
+  adaptedPrompt: text("adapted_prompt"),
+  adaptationNotes: text("adaptation_notes"),
+  objectPath: text("object_path"),
+  quality: jsonb("quality"),
+  message: text("message"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+});
+
 export const exploreStyleSnapshotSchema = createSelectSchema(exploreStylesTable, {
   discoveredAt: z.coerce.date(),
 });

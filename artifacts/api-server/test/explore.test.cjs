@@ -397,6 +397,48 @@ test("the direct X path uses a bounded request and never falls back after an X e
   assert.equal(calls, 1);
 });
 
+test("admin X URL parsing accepts only post links on X's HTTPS domains", () => {
+  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
+  assert.equal(x.xStatusIdFromUrl("https://x.com/SethCritchley/status/2123043346948170037"), "2123043346948170037");
+  assert.equal(x.xStatusIdFromUrl("https://twitter.com/example/status/1234567890/photo/1"), "1234567890");
+  for (const value of [
+    "http://x.com/example/status/1234567890",
+    "https://x.com.evil.example/example/status/1234567890",
+    "https://example.com/example/status/1234567890",
+    "https://x.com/home",
+  ]) assert.throws(() => x.xStatusIdFromUrl(value));
+});
+
+test("admin test input accepts bounded prompts and validated X URLs", () => {
+  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
+  const api = load("manual-style-test.ts", {
+    "@workspace/db": {
+      db: {}, exploreManualRunsTable: {}, exploreManualStyleTestsTable: {},
+      exploreRunsTable: {}, exploreStylesTable: {},
+    },
+    "drizzle-orm": { and() {}, desc() {}, eq() {}, lt() {}, sql() {} },
+    "@workspace/integrations-openai-ai-server/image": { generateImageBuffer() {} },
+    "./adapt-prompt": {},
+    "./gallery-publication": {},
+    "./x-discovery": { ...x },
+    "./research-budget": {},
+    "./visual-review": {},
+    "./sample-storage": {},
+  });
+  const prompt = "A sufficiently detailed static-image prompt with transferable visual style.";
+  const validPrompt = api.validateManualStyleTestInput({ type: "prompt", value: ` ${prompt} ` });
+  assert.equal(validPrompt.type, "prompt");
+  assert.equal(validPrompt.value, prompt);
+  const validUrl = api.validateManualStyleTestInput({
+    type: "x-url", value: "https://x.com/SethCritchley/status/2123043346948170037",
+  });
+  assert.equal(validUrl.type, "x-url");
+  assert.equal(validUrl.value, "https://x.com/SethCritchley/status/2123043346948170037");
+  assert.throws(() => api.validateManualStyleTestInput({ type: "prompt", value: "too short" }), /40 characters/);
+  assert.throws(() => api.validateManualStyleTestInput({ type: "x-url", value: "https://example.com/status/1" }), /https:\/\/x.com/);
+  assert.throws(() => api.validateManualStyleTestInput({ type: "prompt", value: "x".repeat(8001) }), /8,000/);
+});
+
 test("deployment identity failure produces an actionable error without leaking internal credentials", async () => {
   const x = load("x-discovery.ts", { "@replit/connectors-sdk": {
     ReplitConnectors: class { async proxy() { throw new Error("Could not mint an audience-scoped deployment identity."); } },
@@ -480,6 +522,9 @@ test("prompt adaptation rejects invented original prompts", async () => {
   assert.equal(await make(sources[0].text, { requiresReferenceImage: true })
     .adaptPrompt(sources, undefined, undefined, undefined, undefined, { sourceReferenceAvailable: true }), null,
     "A supplied style reference does not authorize inventing additional unavailable input");
+  assert.ok(await make(sources[0].text).adaptPrompt(sources, undefined, undefined, undefined, undefined,
+    { manualPrompt: true }), "Admin-entered prompts use the same adaptation checks without requiring X authorship");
+  assert.match(lastRequest.messages[0].content, /admin supplied a prompt directly/i);
 });
 
 test("missing adaptation fields get one budgeted schema-repair attempt, then reject cleanly", async () => {

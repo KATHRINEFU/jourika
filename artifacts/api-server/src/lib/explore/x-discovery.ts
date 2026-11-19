@@ -82,6 +82,23 @@ export function postText(post: XPost): string {
   return post.note_tweet?.text || post.text;
 }
 
+export function xStatusIdFromUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new Error("Enter a valid X post URL.");
+  }
+  const allowedHosts = new Set(["x.com", "www.x.com", "twitter.com", "www.twitter.com"]);
+  if (url.protocol !== "https:" || !allowedHosts.has(url.hostname) ||
+      url.username || url.password || (url.port && url.port !== "443")) {
+    throw new Error("Use an https://x.com or https://twitter.com post URL.");
+  }
+  const match = /^\/[A-Za-z0-9_]{1,15}\/status\/(\d+)(?:\/.*)?\/?$/.exec(url.pathname);
+  if (!match) throw new Error("The URL must point to an X post.");
+  return match[1];
+}
+
 export function engagementScore(post: XPost): number {
   const metrics = post.public_metrics;
   return (metrics?.like_count || 0) + 3 * (metrics?.retweet_count || 0) +
