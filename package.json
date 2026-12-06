@@ -8,11 +8,20 @@
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "test:dependencies": "pnpm --filter @workspace/scripts run test:dependencies",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "build:railway": "NODE_ENV=production pnpm --filter @workspace/travel-viz run build && NODE_ENV=production pnpm --filter @workspace/api-server run build",
+    "start": "node --enable-source-maps artifacts/api-server/dist/index.mjs"
   },
   "private": true,
   "devDependencies": {
     "prettier": "^3.10.1",
     "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

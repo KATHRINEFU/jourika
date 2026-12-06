@@ -91,7 +91,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     }),
   };
   let imageCalls = 0, sourceCalls = 0;
-  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
+  const x = load("x-discovery.ts", {});
   const ranking = load("trend-ranking.ts", {});
   const gallery = load("gallery-pairs.ts", {});
   const source = { bytes: Buffer.from("original source artwork"), mime: "image/png",
@@ -413,9 +413,7 @@ test("transient database disconnects retry only the status write, not discovery 
 
 test("the direct X path uses a bounded request and never falls back after an X error", async () => {
   let calls = 0;
-  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {
-    ReplitConnectors: class { constructor() { throw new Error("must not use connector fallback"); } },
-  } }, {
+  const x = load("x-discovery.ts", {}, {
     process: { env: { X_BEARER_TOKEN: "unit-test-placeholder" } },
     fetch: async (url, init) => {
       calls++;
@@ -430,7 +428,7 @@ test("the direct X path uses a bounded request and never falls back after an X e
 });
 
 test("admin X URL parsing accepts only post links on X's HTTPS domains", () => {
-  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
+  const x = load("x-discovery.ts", {});
   assert.equal(x.xStatusIdFromUrl("https://x.com/SethCritchley/status/2123043346948170037"), "2123043346948170037");
   assert.equal(x.xStatusIdFromUrl("https://twitter.com/example/status/1234567890/photo/1"), "1234567890");
   for (const value of [
@@ -442,7 +440,7 @@ test("admin X URL parsing accepts only post links on X's HTTPS domains", () => {
 });
 
 test("admin test input accepts bounded prompts and validated X URLs", () => {
-  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {} });
+  const x = load("x-discovery.ts", {});
   const api = load("manual-style-test.ts", {
     "@workspace/db": {
       db: {}, exploreManualRunsTable: {}, exploreManualStyleTestsTable: {},
@@ -542,16 +540,16 @@ test("only passing admin test maps can be published, with optional X source pair
   assert.equal(rejected.styleRows.length, 0);
 });
 
-test("deployment identity failure produces an actionable error without leaking internal credentials", async () => {
-  const x = load("x-discovery.ts", { "@replit/connectors-sdk": {
-    ReplitConnectors: class { async proxy() { throw new Error("Could not mint an audience-scoped deployment identity."); } },
-  } });
+test("a missing X token produces an actionable error without making a request", async () => {
+  let calls = 0;
+  const x = load("x-discovery.ts", {}, { fetch: async () => { calls++; throw new Error("must not fetch"); } });
   await assert.rejects(x.xRequest("/2/tweets/search/recent?query=art"), (e) => {
     assert.ok(e instanceof x.XConnectionError);
     assert.equal(e.reason, "identity");
-    assert.match(x.publicFailure(e), /production X connector/);
+    assert.match(x.publicFailure(e), /X_BEARER_TOKEN/);
     return true;
   });
+  assert.equal(calls, 0);
 });
 
 test("failed images consume the limit, are unpublished, and cannot be retried by admin", async () => {
@@ -1050,8 +1048,9 @@ test("looser eligibility still caps two independent creators per family and eigh
 test("discovery uses two bounded searches with different ordering and deduplicates overlap", async () => {
   const requests = [];
   let claims = 0;
-  const api = load("x-discovery.ts", { "@replit/connectors-sdk": { ReplitConnectors: class {
-    async proxy(_slug, url) {
+  const api = load("x-discovery.ts", {}, {
+    process: { env: { X_BEARER_TOKEN: "unit-test-placeholder" } },
+    async fetch(url) {
       requests.push(url);
       return { ok: true, json: async () => ({
         data: [{ id: "post", text: "My original watercolor illustration and published workflow prompt",
@@ -1059,8 +1058,8 @@ test("discovery uses two bounded searches with different ordering and deduplicat
         includes: { users: [{ id: "author", username: "creator", public_metrics: { followers_count: 10 } }],
           media: [{ media_key: "photo", type: "photo", url: "https://pbs.twimg.com/media/example.jpg" }] },
       }) };
-    }
-  } } });
+    },
+  });
   const diagnostics = new (load("validation-diagnostics.ts", {}).ExploreValidationDiagnostics)();
   const candidates = await api.discoverCandidates(async () => { claims++; }, diagnostics);
   assert.equal(claims, 2);

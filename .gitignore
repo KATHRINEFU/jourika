@@ -44,7 +44,14 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
-# Replit
-.cache/
-.local/
+# Scratch output (Explore experiments)
 /generated-artifacts/
+
+# Secrets
+.env
+.env.*
+!.env.example
+.neon
+
+# Local backup of pre-migration files
+/.migration-backup/

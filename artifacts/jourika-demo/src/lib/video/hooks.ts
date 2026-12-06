@@ -187,7 +187,7 @@ export function useVideoAudio(): VideoAudioState {
  * Marks the scaffold's placeholder scene. The playback registered while it
  * is mounted is published to the workspace as "no scenes", so the control
  * bar stays hidden until real scenes replace the placeholder. Only
- * ReplitLoadingScene calls this.
+ * The scaffold placeholder scene calls this.
  */
 export function useVideoPlaceholder() {
   useEffect(() => {

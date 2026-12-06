@@ -1,4 +1,3 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import type { ExploreValidationDiagnostics } from "./validation-diagnostics";
 
 export interface XPost {
@@ -53,16 +52,15 @@ export async function xRequest(path: string, beforeRequest?: () => Promise<void>
   await beforeRequest?.();
   if (!path.startsWith("/2/") || path.includes("\\")) throw new Error("Invalid X API path");
   const signal = AbortSignal.timeout(30_000);
+  const token = process.env.X_BEARER_TOKEN;
+  if (!token) throw new XConnectionError("identity", new Error("X_BEARER_TOKEN is not set"));
   try {
-    // A direct server-side connection avoids the deployment identity mint
-    // required by legacy Replit connectors. Never expose this key to clients,
-    // and never retry through another connection after a provider rejection.
-    const response = process.env.X_BEARER_TOKEN
-      ? await fetch(`https://api.x.com${path}`, {
-        method: "GET", signal,
-        headers: { Authorization: `Bearer ${process.env.X_BEARER_TOKEN}` },
-      })
-      : await new ReplitConnectors().proxy("x", path, { method: "GET", signal });
+    // Server-side only: never expose this token to clients, and never retry
+    // through another connection after a provider rejection.
+    const response = await fetch(`https://api.x.com${path}`, {
+      method: "GET", signal,
+      headers: { Authorization: `Bearer ${token}` },
+    });
     if (!response.ok) {
       const problem = await response.json().catch(() => null) as { reason?: string } | null;
       throw new XAccessError(response.status, problem?.reason);
@@ -70,11 +68,7 @@ export async function xRequest(path: string, beforeRequest?: () => Promise<void>
     return await response.json() as XResponse;
   } catch (error) {
     if (error instanceof XAccessError) throw error;
-    const message = error && typeof error === "object" && "message" in error ? String(error.message) : "";
-    const reason = signal.aborted ? "timeout"
-      : /audience-scoped deployment identity|Replit identity token not found/.test(message) ? "identity"
-      : "unavailable";
-    throw new XConnectionError(reason, error);
+    throw new XConnectionError(signal.aborted ? "timeout" : "unavailable", error);
   }
 }
 
@@ -213,7 +207,7 @@ export async function promptSources(
 export function publicFailure(error: unknown): string {
   if (error instanceof XConnectionError) {
     if (error.reason === "identity")
-      return "The production X connector could not authenticate with Replit. Configure a direct X API connection or restore the deployment connector identity. Existing samples are kept.";
+      return "X discovery is not configured: set X_BEARER_TOKEN on the server. Existing samples are kept.";
     if (error.reason === "timeout")
       return "The X request timed out. Existing samples are kept; an admin can retry discovery if no image was attempted.";
     return "The X connection is temporarily unavailable. Existing samples are kept.";
