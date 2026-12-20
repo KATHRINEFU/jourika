@@ -72,7 +72,7 @@ export async function adaptPrompt(
   for (let attempt = 0; attempt < 2; attempt++) {
     await beforeRequest?.();
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-6.1-terra",
       reasoning_effort: "medium",
       response_format: {
         type: "json_schema",
