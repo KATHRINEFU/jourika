@@ -119,7 +119,7 @@ async function reviewPair(draft: Draft, image: Buffer) {
   const [original] = await getSampleFile(draft.originalPath).download();
   const [metadata] = await getSampleFile(draft.originalPath).getMetadata();
   const response = await openai.chat.completions.create({
-    model: "gpt-5-mini", reasoning_effort: "medium", max_completion_tokens: 3500,
+    model: "gpt-6.1-terra", reasoning_effort: "medium", max_completion_tokens: 3500,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: `Compare the actual ORIGINAL artwork (first image) with its adapted itinerary MAP (second image).
