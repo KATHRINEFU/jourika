@@ -10,7 +10,7 @@ import { storeSample } from "./sample-storage";
 import { collectStyleResearch, readObservations, storeObservation } from "./research";
 import { rankStyleEvidence, type TrendEvidence } from "./trend-ranking";
 import { RESEARCH_LIMITS, reserveResearchCall, ResearchBudgetError } from "./research-budget";
-import { passesMapQuality, reviewGeneratedMap } from "./visual-review";
+import { ADVISORY_MAP_CHECKS, passesMapQuality, reviewGeneratedMap } from "./visual-review";
 import { sampleImageUrl } from "./sample-image-url";
 import { galleryPair, originalImageUrl } from "./gallery-pairs";
 import { RUN_STALE_MS, persistRunResult } from "./run-recovery";
@@ -166,6 +166,11 @@ async function processRun(day: string, manual = false, recoveryPostIds?: string[
               originalPrompt: adapted.originalPrompt, adaptationNotes: adapted.adaptationNotes }), catalogue, source);
           if (quality.distinctFromCatalogue === false) {
             diagnostics.count("image_quality", "warning.similar_catalogue_style");
+          }
+          for (const check of ADVISORY_MAP_CHECKS) {
+            if (check !== "distinctFromCatalogue" && quality[check] === false) {
+              diagnostics.count("image_quality", `warning.${check}`);
+            }
           }
           if (!passesMapQuality(quality)) {
             diagnostics.reject("image_quality", "map_rejected");

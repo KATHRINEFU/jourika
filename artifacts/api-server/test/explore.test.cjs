@@ -103,7 +103,7 @@ function worker({ imageFails = false, noPrompts = false, searchFails = false, qu
     if (sourceFails) throw new Error("Source artwork changed since visual review.");
     return source;
   } };
-  const visual = { passesMapQuality: (q) => q.pass, reviewGeneratedMap: async (_image, _prompt, _catalogue, original) => {
+  const visual = { ADVISORY_MAP_CHECKS: ["dailyRoutesClear", "geographyPlausible", "distinctFromCatalogue"], passesMapQuality: (q) => q.pass, reviewGeneratedMap: async (_image, _prompt, _catalogue, original) => {
     assert.equal(original, source, "Map QA must compare the actual original artwork");
     await onPairReview?.(styles);
     return { pass: !qualityFails, distinctFromCatalogue: !similarToCatalogue };
@@ -508,7 +508,7 @@ test("only passing admin test maps can be published, with optional X source pair
       "./gallery-pairs": load("gallery-pairs.ts", {}),
       "./x-discovery": { xStatusIdFromUrl() {}, lookupReviewCandidates() {}, promptSources() {} },
       "./research-budget": { ResearchBudgetError: class extends Error {} },
-      "./visual-review": { passesMapQuality: (quality) => quality.pass, reviewGeneratedMap() {}, reviewSourceVisual() {} },
+      "./visual-review": { ADVISORY_MAP_CHECKS: ["dailyRoutesClear", "geographyPlausible", "distinctFromCatalogue"], passesMapQuality: (quality) => quality.pass, reviewGeneratedMap() {}, reviewSourceVisual() {} },
       "./sample-storage": { getSampleFile: () => ({ exists: async () => [true] }) },
     });
     return { api, styleRows };
@@ -708,8 +708,14 @@ test("visual review accepts new named techniques, uses structured output, and st
   assert.equal(reasons.at(-1), "model_marked_unusable");
   classification.usable = true;
   classification.originalArtwork = false;
+  const advisory = await visual.reviewSourceVisual(candidate, reason => reasons.push(reason));
+  assert.equal(advisory.visual.originalArtwork, false, "originalArtwork is advisory, not a rejection");
+  classification.originalArtwork = true;
+  classification.usable = false;
+  classification.title = ""; classification.description = ""; classification.technique = "";
+  const before = reasons.length;
   assert.equal(await visual.reviewSourceVisual(candidate, reason => reasons.push(reason)), null);
-  assert.equal(reasons.at(-1), "not_original_artwork");
+  assert.deepEqual(reasons.slice(before), ["model_marked_unusable"], "empty fields on an unusable source are not a schema error");
 });
 
 test("visual selection records per-author and review-cap rejections", () => {
@@ -1097,8 +1103,11 @@ test("safety and map fidelity remain mandatory while catalogue similarity is adv
     geographyPlausible: true, styleMatches: true, distinctFromCatalogue: true, reason: "Pass" };
   assert.equal(visual.passesMapQuality(quality), true);
   assert.equal(visual.passesMapQuality({ ...quality, distinctFromCatalogue: false }), true);
-  for (const key of Object.keys(quality).filter(k => k !== "reason" && k !== "distinctFromCatalogue")) {
+  for (const key of ["safe", "allStopsPresent", "labelsReadable", "styleMatches"]) {
     assert.equal(visual.passesMapQuality({ ...quality, [key]: false }), false, key);
+  }
+  for (const key of ["dailyRoutesClear", "geographyPlausible", "distinctFromCatalogue"]) {
+    assert.equal(visual.passesMapQuality({ ...quality, [key]: false }), true, `${key} is advisory`);
   }
   for (const url of ["http://127.0.0.1/private", "https://pbs.twimg.com.attacker.invalid/photo", "https://user:pass@pbs.twimg.com/photo"]) {
     await assert.rejects(visual.reviewSourceVisual({ imageUrl: url, post: { text: "" } }), /Only X-hosted/);
