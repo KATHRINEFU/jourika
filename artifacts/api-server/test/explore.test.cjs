@@ -1072,7 +1072,7 @@ test("discovery uses two bounded searches with different ordering and deduplicat
   assert.equal(requests.length, 2);
   assert.ok(requests[0].includes("sort_order=recency"));
   assert.ok(requests[1].includes("sort_order=relevancy"));
-  assert.ok(requests.every(r => r.includes("max_results=50")));
+  assert.ok(requests.every(r => r.includes("max_results=25")));
   const firstQuery = new URL(requests[0], "https://x.test").searchParams.get("query");
   const secondQuery = new URL(requests[1], "https://x.test").searchParams.get("query");
   assert.match(firstQuery, /line art/);
@@ -1260,4 +1260,15 @@ test("Explore shows X and approved prompt entries without showing authored or un
   markup = renderToStaticMarkup(React.createElement(page.default));
   assert.match(markup, /No styles published yet/);
   assert.doesNotMatch(markup, /data-testid="card-style-/);
+});
+
+test("automatic refresh is weekly on the scheduled UTC weekday", () => {
+  const { refresh } = worker();
+  const monday = new Date("2026-12-28T00:05:00Z");
+  const wednesday = new Date("2026-12-23T19:00:00Z");
+  assert.equal(refresh.REFRESH_WEEKDAY_UTC, 1);
+  assert.equal(refresh.isScheduledRefreshDay(monday), true);
+  assert.equal(refresh.isScheduledRefreshDay(wednesday), false);
+  assert.equal(refresh.nextRefreshDate(wednesday).toISOString(), "2026-12-28T00:00:00.000Z");
+  assert.equal(refresh.nextRefreshDate(monday).toISOString(), "2027-01-04T00:00:00.000Z");
 });

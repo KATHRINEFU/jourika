@@ -151,7 +151,7 @@ export async function discoverCandidates(
   const candidates = new Map<string, Candidate>();
   for (const [index, query] of DISCOVERY_QUERIES.entries()) {
     const params = new URLSearchParams({
-      query, max_results: "50", sort_order: index === 0 ? "recency" : "relevancy",
+      query, max_results: "25", sort_order: index === 0 ? "recency" : "relevancy",
       "tweet.fields": "author_id,conversation_id,created_at,public_metrics,note_tweet,attachments",
       expansions: "author_id,attachments.media_keys",
       "user.fields": "username,public_metrics", "media.fields": "url,type",

@@ -19,14 +19,21 @@ import { prepareGallerySource, publicationPair } from "./gallery-publication";
 
 export const DAILY_LIMIT = 3;
 export const RANKING_DESCRIPTION =
-  "Sampled style discovery, not an X-wide trends chart. Up to 100 posts searched and 16 visually reviewed. Scores: creator spread 40%, measured growth 30%, adjusted engagement 20%, freshness 10%. Trend labels require collection history; published prompts and AI-assisted map checks are separate gates.";
+  "Sampled style discovery, not an X-wide trends chart. Up to 50 posts searched and 16 visually reviewed. Scores: creator spread 40%, measured growth 30%, adjusted engagement 20%, freshness 10%. Trend labels require collection history; published prompts and AI-assisted map checks are separate gates.";
 
 export function utcDay(now = new Date()) {
   return now.toISOString().slice(0, 10);
 }
+// Automatic X discovery runs once a week to keep X API spend low.
+// 1 = Monday (UTC), i.e. Sunday afternoon in US time zones. Admin retries still work any day.
+export const REFRESH_WEEKDAY_UTC = 1;
+export function isScheduledRefreshDay(now = new Date()) {
+  return now.getUTCDay() === REFRESH_WEEKDAY_UTC;
+}
 export function nextRefreshDate(now = new Date()) {
   const next = new Date(`${utcDay(now)}T00:00:00.000Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
+  do next.setUTCDate(next.getUTCDate() + 1);
+  while (next.getUTCDay() !== REFRESH_WEEKDAY_UTC);
   return next;
 }
 
@@ -361,6 +368,7 @@ export async function getExploreFeed() {
 
 export function startExploreScheduler() {
   const tick = () => {
+    if (!isScheduledRefreshDay()) return;
     void refreshExplore().catch((err) => logger.error({ err }, "Explore scheduler could not claim daily refresh"));
   };
   tick();
